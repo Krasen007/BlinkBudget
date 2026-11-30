@@ -287,7 +287,7 @@ export function createGoalsList(
           currentFld.value = goal.currentSavings;
           currentFld.setAttribute(
             'aria-label',
-            'Manually reported current balance'
+            goal.inverted ? 'Amount paid' : 'Current balance'
           );
 
           // Inverted checkbox
@@ -327,7 +327,21 @@ export function createGoalsList(
           form.appendChild(createField('Name', nameFld, true));
           form.appendChild(createField('Target', targetFld));
           form.appendChild(createField('Date', dateFld));
-          form.appendChild(createField('Current balance', currentFld, true));
+          const currentField = createField(
+            goal.inverted ? 'Amount paid' : 'Current balance',
+            currentFld,
+            true
+          );
+          form.appendChild(currentField);
+          const currentLabel = currentField.querySelector('label');
+          const updateCurrentLabel = () => {
+            const label = editInvertedCheck.checked
+              ? 'Amount paid'
+              : 'Current balance';
+            currentLabel.textContent = label;
+            currentFld.setAttribute('aria-label', label);
+          };
+          editInvertedCheck.addEventListener('change', updateCurrentLabel);
           form.appendChild(editInvertedWrapper);
           form.appendChild(formActions);
           li.appendChild(form);

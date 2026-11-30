@@ -1,0 +1,374 @@
+/* Financial Planning - Replaces inline styles with design-token-based classes */
+
+/* Shared card pattern used by StatsCard, ForecastCard, emergency fund card */
+.fp-card {
+  padding: var(--spacing-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.fp-card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.fp-title-group {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.fp-icon-lg {
+  font-size: 1.25rem;
+}
+
+.fp-title-sm {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.fp-status-badge {
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: #fff;
+}
+
+.fp-message {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-main);
+}
+
+.fp-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-md);
+  padding-top: var(--spacing-sm);
+  border-top: 1px solid var(--color-border);
+}
+
+.fp-detail-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  margin-bottom: var(--spacing-xs);
+}
+
+.fp-detail-value {
+  font-weight: 600;
+  color: var(--color-text-main);
+  font-size: var(--font-size-base);
+}
+
+.fp-recommendation {
+  margin-top: var(--spacing-sm);
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.fp-recommendation-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  margin-bottom: var(--spacing-xs);
+  font-weight: 500;
+}
+
+.fp-recommendation-text {
+  font-weight: 500;
+  color: var(--color-text-main);
+  font-size: var(--font-size-sm);
+}
+
+/* Stats grid used by OverviewSection and ForecastsSection */
+.fp-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-md);
+}
+
+/* Chart section wrapper used by createChartSection */
+.fp-chart-section {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+}
+
+.fp-chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-md);
+}
+
+.fp-chart-title {
+  margin: 0;
+  color: var(--color-text-main);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.fp-chart-div {
+  position: relative;
+  margin-bottom: var(--spacing-md);
+}
+
+.fp-chart-canvas {
+  max-height: 100%;
+}
+
+/* Balance summary used by createBalanceSummary */
+.fp-balance-summary {
+  display: grid;
+  /* 150px minmax has no design token; kept as a deliberate layout constant */
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--color-background);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.fp-stat-div {
+  text-align: center;
+}
+
+.fp-stat-label {
+  font-size: var(--font-size-xs);
+  color: hsl(220, 10%, 75%);
+  margin-bottom: var(--spacing-xs);
+}
+
+.fp-stat-value {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+}
+
+/* Goal details used by createGoalDetails */
+.fp-goal-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  background: var(--color-background);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.fp-goal-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-sm);
+  background: hsl(240, 10%, 10%);
+  border-radius: var(--radius-sm);
+}
+
+.fp-goal-name {
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: var(--spacing-xxs);
+}
+
+.fp-target-date {
+  font-size: var(--font-size-xs);
+  color: hsl(220, 10%, 75%);
+}
+
+.fp-right-side {
+  text-align: right;
+}
+
+.fp-progress-text {
+  font-weight: 600;
+  margin-bottom: var(--spacing-xxs);
+}
+
+.fp-amounts {
+  font-size: var(--font-size-xs);
+  color: hsl(220, 10%, 75%);
+}
+
+/* Goal insights block used by GoalsSection */
+.goal-insights {
+  margin-top: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.goal-insights-heading {
+  margin-top: 0;
+}
+
+/* Goal recommendations section used by GoalsSection */
+.goal-recommendations-section {
+  margin-top: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.fp-recommendation-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.fp-recommendation-content {
+  flex: 1;
+}
+
+.fp-recommendation-title {
+  font-weight: 600;
+  color: var(--color-text-main);
+}
+
+.fp-recommendation-description {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin-top: var(--spacing-xxs);
+}
+
+.fp-create-btn {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-size: 0.85rem;
+}
+
+/* Forecast summary grid used by ForecastsSection */
+.forecast-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-md);
+}
+
+.forecast-refresh-btn {
+  margin-top: var(--spacing-md);
+}
+
+/* Goals list and summary card */
+.goals-summary-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.gs-metric-div {
+  text-align: center;
+}
+
+.gs-metric-value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.gs-metric-label {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.goal-list {
+  margin-top: var(--spacing-md);
+}
+
+.goal-list-ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--spacing-sm);
+}
+
+.goal-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.goal-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.goal-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.goal-title-container {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.goal-meta {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.goal-funding-note {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.goal-time-rem {
+  font-size: 0.8rem;
+  color: var(--color-primary);
+}
+
+.goal-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.goal-progress-container {
+  width: 100%;
+  margin-top: var(--spacing-xs);
+}
+
+.goal-prog-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  margin-bottom: var(--spacing-xs);
+}
+
+.goal-prog-bg {
+  height: var(--spacing-sm);
+  background: var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.goal-prog-fill {
+  height: 100%;
+}

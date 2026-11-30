@@ -1,0 +1,407 @@
+/* Miscellaneous inline style replacements */
+
+/* DashboardView - sum label color states */
+.sum-label-neg {
+  color: var(--color-primary);
+}
+
+.sum-label-pos {
+  color: var(--color-success);
+}
+
+.sum-label-muted {
+  color: var(--color-text-muted);
+}
+
+/* CategorySelector - empty state */
+.cat-empty-state {
+  color: var(--color-text-muted);
+  font-style: italic;
+  padding: var(--spacing-sm) 0;
+}
+
+/* CategoryCard - insight text */
+.cat-insight {
+  font-size: var(--font-size-xs);
+  margin-top: var(--spacing-xs);
+  font-style: italic;
+  text-align: center;
+}
+
+.cat-insight-warning {
+  color: var(--color-warning);
+}
+
+.cat-insight-success {
+  color: var(--color-success);
+}
+
+/* InsightCard - recommendation */
+.insight-recommendation {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-style: italic;
+  margin-top: var(--spacing-sm);
+  padding-top: var(--spacing-sm);
+  border-top: none;
+}
+
+/* StatsCard - shared card pattern children */
+.fp-stats-card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.fp-stats-card-icon {
+  font-size: 1.25rem;
+}
+
+.fp-stats-card-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.fp-stats-card-value {
+  font-size: 1.75rem;
+  font-weight: bold;
+}
+
+.fp-stats-card-subtitle {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.fp-stats-card-help {
+  margin-top: var(--spacing-sm);
+  padding-top: var(--spacing-xs);
+  border-top: 1px solid var(--color-border);
+}
+
+.fp-stats-card-help-title {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  margin-bottom: var(--spacing-xs);
+}
+
+.fp-stats-card-help-text {
+  font-size: 0.825rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.fp-stats-card-toggle {
+  margin-left: var(--spacing-xs);
+  font-size: 0.5rem;
+  color: var(--color-text-muted);
+  transition: transform 0.2s ease;
+}
+
+.fp-stats-card-help-details {
+  font-size: 0.825rem;
+  color: var(--color-text-muted);
+  line-height: 1.3;
+  display: none;
+}
+
+/* ForecastCard - forecast-specific children */
+.fp-forecast-card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.fp-forecast-card-icon {
+  font-size: 1.25rem;
+}
+
+.fp-forecast-card-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.fp-forecast-card-value {
+  font-size: 1.75rem;
+  font-weight: bold;
+}
+
+.fp-forecast-card-subtitle {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.fp-forecast-card-range {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+  font-style: italic;
+  margin-top: var(--spacing-xxs);
+}
+
+/* InvestmentsSection - form controls */
+.inv-form-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  margin: 0;
+}
+
+.inv-form-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.inv-btn-hidden {
+  display: none;
+}
+
+.inv-form {
+  display: none;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.inv-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxs);
+  flex: 1 1 9rem;
+}
+
+.inv-field-label {
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.inv-input-full {
+  width: 100%;
+}
+
+.inv-input-resize {
+  resize: vertical;
+}
+
+.inv-list {
+  margin: 0;
+}
+
+.inv-holdings {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--spacing-xl);
+}
+
+.inv-group {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.inv-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.inv-summary-left {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxs);
+  min-width: 0;
+}
+
+.inv-symbol-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+.inv-holding-name {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.inv-summary-center {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxs);
+  flex: 1;
+  min-width: 0;
+}
+
+.inv-cost-line {
+  font-weight: 600;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.inv-total-line {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.inv-summary-right {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex-shrink: 0;
+}
+
+.inv-delete-btn {
+  color: var(--color-error);
+}
+
+.inv-lots {
+  display: grid;
+  gap: 0;
+  overflow-x: auto;
+}
+
+.inv-lot-header {
+  display: grid;
+  gap: var(--spacing-xxs);
+  align-items: center;
+  padding: var(--spacing-xxs) var(--spacing-md);
+  background: var(--color-surface-hover);
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.inv-lot {
+  display: grid;
+  gap: var(--spacing-xxs);
+  align-items: center;
+  padding: var(--spacing-xxs) var(--spacing-md);
+  border-bottom: 1px solid var(--color-border);
+  min-height: 2.25rem;
+}
+
+.inv-lot-date-text {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.inv-lot-notes {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+  font-style: italic;
+  margin-top: var(--spacing-xxs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inv-lot-value {
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.inv-lot-actions-cell {
+  display: flex;
+  gap: var(--spacing-xxs);
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.inv-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md) var(--spacing-md);
+  background: var(--color-surface-hover);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.inv-edit-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxs);
+}
+
+.inv-edit-input {
+  width: 100%;
+  padding: var(--spacing-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  background: var(--color-background);
+  color: var(--color-text-main);
+  box-sizing: border-box;
+}
+
+.inv-edit-label {
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  margin-bottom: 2px;
+}
+
+.inv-edit-btn-row {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.inv-edit-btn {
+  flex: 1;
+}
+
+/* Transactions - moved span */
+.tx-moved-span {
+  white-space: nowrap;
+}
+
+/* Portfolio stats */
+.portfolio-stats {
+  display: flex;
+  gap: var(--spacing-md);
+  margin: 0;
+  flex-wrap: wrap;
+}
+
+/* Transaction selection */
+.tx-selected-bg {
+  background: var(--color-surface-hover);
+}
+
+/* Dynamic status badge backgrounds (set via class at runtime) */
+.bg-success {
+  background-color: var(--color-success);
+}
+
+.bg-warning {
+  background-color: var(--color-warning);
+}
+
+.bg-error {
+  background-color: var(--color-error);
+}
+
+.bg-muted {
+  background-color: var(--color-text-muted);
+}
+
+.text-white {
+  color: #fff;
+}

@@ -42,7 +42,7 @@ export function createGoalFormControls(onGoalSaved) {
   goalCurrent.name = 'goalCurrent';
   goalCurrent.type = 'number';
   goalCurrent.placeholder = 'Manually reported current balance';
-  goalCurrent.setAttribute('aria-label', 'Manually reported current balance');
+  goalCurrent.setAttribute('aria-label', 'Current balance');
 
   // Inverted mode: progress counts down from 100% to 0 (debt/payback goals)
   const invertedWrapper = document.createElement('label');
@@ -80,16 +80,18 @@ export function createGoalFormControls(onGoalSaved) {
     goalDate.value = '';
     goalCurrent.value = '';
     invertedCheck.checked = false;
-    nameError.style.display = 'none';
-    targetError.style.display = 'none';
-    dateError.style.display = 'none';
-    currentError.style.display = 'none';
+    updateCurrentLabel();
+    setFieldError(goalName, nameError);
+    setFieldError(goalTarget, targetError);
+    setFieldError(goalDate, dateError);
+    setFieldError(goalCurrent, currentError);
   });
 
   const createError = name => {
     const error = document.createElement('div');
     error.className = 'goal-form__error';
     error.setAttribute('name', name);
+    error.id = `goal-error-${name}`;
     error.style.display = 'none';
     return error;
   };
@@ -108,10 +110,18 @@ export function createGoalFormControls(onGoalSaved) {
     label.textContent = labelText;
 
     input.className = 'goal-form__input';
+    input.setAttribute('aria-describedby', error.id);
+    input.setAttribute('aria-invalid', 'false');
     field.appendChild(label);
     field.appendChild(input);
     field.appendChild(error);
     return field;
+  };
+
+  const setFieldError = (input, error, message = '') => {
+    error.textContent = message;
+    error.style.display = message ? 'block' : 'none';
+    input.setAttribute('aria-invalid', String(Boolean(message)));
   };
 
   const formHeading = document.createElement('div');
@@ -138,14 +148,21 @@ export function createGoalFormControls(onGoalSaved) {
   );
   goalForm.appendChild(createField('Target amount', goalTarget, targetError));
   goalForm.appendChild(createField('Target date', goalDate, dateError));
-  goalForm.appendChild(
-    createField(
-      'Current balance',
-      goalCurrent,
-      currentError,
-      'goal-form__field--wide'
-    )
+  const currentField = createField(
+    'Current balance',
+    goalCurrent,
+    currentError,
+    'goal-form__field--wide'
   );
+  goalForm.appendChild(currentField);
+  const currentLabel = currentField.querySelector('label');
+
+  const updateCurrentLabel = () => {
+    const label = invertedCheck.checked ? 'Amount paid' : 'Current balance';
+    currentLabel.textContent = label;
+    goalCurrent.setAttribute('aria-label', label);
+  };
+  invertedCheck.addEventListener('change', updateCurrentLabel);
   goalForm.appendChild(invertedWrapper);
   goalForm.appendChild(formActions);
 
@@ -161,35 +178,41 @@ export function createGoalFormControls(onGoalSaved) {
     const current = Number(goalCurrent.value) || 0;
 
     let valid = true;
-    nameError.style.display = 'none';
-    targetError.style.display = 'none';
-    currentError.style.display = 'none';
-    dateError.style.display = 'none';
+    setFieldError(goalName, nameError);
+    setFieldError(goalTarget, targetError);
+    setFieldError(goalCurrent, currentError);
+    setFieldError(goalDate, dateError);
 
     if (!name) {
-      nameError.textContent =
-        'Goal name is required (e.g., "Emergency Fund", "Vacation")';
-      nameError.style.display = 'block';
+      setFieldError(
+        goalName,
+        nameError,
+        'Goal name is required (e.g., "Emergency Fund", "Vacation")'
+      );
       valid = false;
     }
     if (!(target > 0)) {
-      targetError.textContent = 'Target amount must be greater than 0';
-      targetError.style.display = 'block';
+      setFieldError(
+        goalTarget,
+        targetError,
+        'Target amount must be greater than 0'
+      );
       valid = false;
     }
     if (!tdate || isNaN(tdate.getTime())) {
-      dateError.textContent = 'Please choose a valid target date';
-      dateError.style.display = 'block';
+      setFieldError(goalDate, dateError, 'Please choose a valid target date');
       valid = false;
     } else if (tdate < new Date(new Date().setHours(0, 0, 0, 0))) {
-      dateError.textContent = 'Target date must be in the future';
-      dateError.style.display = 'block';
+      setFieldError(goalDate, dateError, 'Target date must be in the future');
       valid = false;
     }
 
     if (current < 0) {
-      currentError.textContent = 'Current savings cannot be negative';
-      currentError.style.display = 'block';
+      setFieldError(
+        goalCurrent,
+        currentError,
+        'Current savings cannot be negative'
+      );
       valid = false;
     }
 
@@ -211,10 +234,11 @@ export function createGoalFormControls(onGoalSaved) {
     goalDate.value = '';
     goalCurrent.value = '';
     invertedCheck.checked = false;
-    nameError.style.display = 'none';
-    targetError.style.display = 'none';
-    currentError.style.display = 'none';
-    dateError.style.display = 'none';
+    updateCurrentLabel();
+    setFieldError(goalName, nameError);
+    setFieldError(goalTarget, targetError);
+    setFieldError(goalCurrent, currentError);
+    setFieldError(goalDate, dateError);
 
     try {
       await onGoalSaved();
@@ -226,30 +250,39 @@ export function createGoalFormControls(onGoalSaved) {
 
   goalName.addEventListener('blur', () => {
     if (!goalName.value.trim()) {
-      nameError.textContent =
-        'Goal name is required (e.g., "Emergency Fund", "Vacation")';
-      nameError.style.display = 'block';
+      setFieldError(
+        goalName,
+        nameError,
+        'Goal name is required (e.g., "Emergency Fund", "Vacation")'
+      );
     } else {
-      nameError.style.display = 'none';
+      setFieldError(goalName, nameError);
     }
   });
 
   goalTarget.addEventListener('blur', () => {
     const target = Number(goalTarget.value) || 0;
     if (!(target > 0)) {
-      targetError.textContent = 'Target amount must be greater than 0';
-      targetError.style.display = 'block';
+      setFieldError(
+        goalTarget,
+        targetError,
+        'Target amount must be greater than 0'
+      );
     } else {
-      targetError.style.display = 'none';
-      dateError.style.display = 'block';
+      setFieldError(goalTarget, targetError);
     }
   });
 
   goalCurrent.addEventListener('blur', () => {
     const current = Number(goalCurrent.value) || 0;
     if (current < 0) {
-      currentError.textContent = 'Current savings cannot be negative';
-      currentError.style.display = 'block';
+      setFieldError(
+        goalCurrent,
+        currentError,
+        'Current savings cannot be negative'
+      );
+    } else {
+      setFieldError(goalCurrent, currentError);
     }
   });
 

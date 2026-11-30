@@ -6,44 +6,32 @@
  */
 
 // Chart.js renders on HTML Canvas, which doesn't understand CSS variables like `var(--color-success)`. When these variables were passed as chart colors, Canvas couldn't resolve them and defaulted to black.
-import { COLORS, SPACING, DIMENSIONS } from './constants.js';
+import { DIMENSIONS } from './constants.js';
 import { formatDateForDisplay } from './date-utils.js';
 import { formatCurrency } from './financial-planning-helpers.js';
 
 const createChartSection = ({ className, chartType, title, canvasId }) => {
   const section = document.createElement('div');
-  section.className = `chart-section ${className}`;
+  section.className = `fp-chart-section chart-section ${className}`;
   section.setAttribute('data-chart-type', chartType);
-  section.style.background = COLORS.SURFACE;
-  section.style.borderRadius = 'var(--radius-lg)';
-  section.style.border = `1px solid ${COLORS.BORDER}`;
-  section.style.padding = SPACING.LG;
-  section.style.marginBottom = SPACING.LG;
 
   const header = document.createElement('div');
-  header.style.display = 'flex';
-  header.style.justifyContent = 'space-between';
-  header.style.alignItems = 'center';
-  header.style.marginBottom = SPACING.MD;
+  header.className = 'fp-chart-header';
 
   const titleEl = document.createElement('h3');
   titleEl.textContent = title;
-  titleEl.style.margin = '0';
-  titleEl.style.color = COLORS.TEXT_MAIN;
-  titleEl.style.fontSize = '1.125rem';
-  titleEl.style.fontWeight = '600';
+  titleEl.className = 'fp-chart-title';
 
   header.appendChild(titleEl);
   section.appendChild(header);
 
   const chartDiv = document.createElement('div');
-  chartDiv.style.position = 'relative';
+  chartDiv.className = 'fp-chart-div';
   chartDiv.style.height = DIMENSIONS.CHART_HEIGHT_LINE;
-  chartDiv.style.marginBottom = SPACING.MD;
 
   const canvas = document.createElement('canvas');
   canvas.id = canvasId;
-  canvas.style.maxHeight = '100%';
+  canvas.className = 'fp-chart-canvas';
   chartDiv.appendChild(canvas);
 
   section.appendChild(chartDiv);
@@ -420,15 +408,7 @@ export async function createForecastComparisonChart(
  */
 function createBalanceSummary(balanceProjections) {
   const container = document.createElement('div');
-  container.className = 'balance-summary';
-  container.style.display = 'grid';
-  // eslint-disable-next-line local/no-raw-style-values -- 150px grid minmax has no design token; snapping would be a design change
-  container.style.gridTemplateColumns = 'repeat(auto-fit, minmax(150px, 1fr))';
-  container.style.gap = SPACING.MD;
-  container.style.padding = SPACING.MD;
-  container.style.background = 'var(--color-background)';
-  container.style.borderRadius = 'var(--radius-md)';
-  container.style.border = `1px solid ${COLORS.BORDER}`;
+  container.className = 'fp-balance-summary balance-summary';
 
   const currentBalance = balanceProjections[0]?.projectedBalance || 0;
   const finalBalance =
@@ -458,18 +438,15 @@ function createBalanceSummary(balanceProjections) {
 
   stats.forEach(stat => {
     const statDiv = document.createElement('div');
-    statDiv.style.textAlign = 'center';
+    statDiv.className = 'fp-stat-div';
 
     const label = document.createElement('div');
     label.textContent = stat.label;
-    label.style.fontSize = '0.75rem';
-    label.style.color = 'hsl(220, 10%, 75%)';
-    label.style.marginBottom = SPACING.XS;
+    label.className = 'fp-stat-label';
 
     const value = document.createElement('div');
     value.textContent = stat.value;
-    value.style.fontSize = '1rem';
-    value.style.fontWeight = '600';
+    value.className = 'fp-stat-value';
     value.style.color = stat.color;
 
     statDiv.appendChild(label);
@@ -487,42 +464,27 @@ function createBalanceSummary(balanceProjections) {
  */
 function createGoalDetails(goals) {
   const container = document.createElement('div');
-  container.className = 'goal-details';
-  container.style.display = 'flex';
-  container.style.flexDirection = 'column';
-  container.style.gap = SPACING.SM;
-  container.style.padding = SPACING.MD;
-  container.style.background = 'var(--color-background)';
-  container.style.borderRadius = 'var(--radius-md)';
-  container.style.border = `1px solid ${COLORS.BORDER}`;
+  container.className = 'fp-goal-details goal-details';
 
   goals.forEach(goal => {
     const goalDiv = document.createElement('div');
-    goalDiv.style.display = 'flex';
-    goalDiv.style.justifyContent = 'space-between';
-    goalDiv.style.alignItems = 'center';
-    goalDiv.style.padding = SPACING.SM;
-    goalDiv.style.background = 'hsl(240, 10%, 10%)';
-    goalDiv.style.borderRadius = 'var(--radius-sm)';
+    goalDiv.className = 'fp-goal-item';
 
     const leftSide = document.createElement('div');
 
     const goalName = document.createElement('div');
     goalName.textContent = goal.name;
-    goalName.style.fontWeight = '600';
-    goalName.style.color = 'hsl(0, 0%, 100%)';
-    goalName.style.marginBottom = SPACING.XXS;
+    goalName.className = 'fp-goal-name';
 
     const targetDate = document.createElement('div');
     targetDate.textContent = `Target: ${formatDateForDisplay(goal.targetDate)}`;
-    targetDate.style.fontSize = '0.75rem';
-    targetDate.style.color = 'hsl(220, 10%, 75%)';
+    targetDate.className = 'fp-target-date';
 
     leftSide.appendChild(goalName);
     leftSide.appendChild(targetDate);
 
     const rightSide = document.createElement('div');
-    rightSide.style.textAlign = 'right';
+    rightSide.className = 'fp-right-side';
 
     const progress =
       goal.targetAmount > 0
@@ -530,21 +492,19 @@ function createGoalDetails(goals) {
         : 0;
     const progressText = document.createElement('div');
     progressText.textContent = `${progress.toFixed(1)}%`;
-    progressText.style.fontWeight = '600';
+    progressText.className = 'fp-progress-text';
     progressText.style.color =
       progress >= 80
         ? 'hsl(150, 70%, 45%)'
         : progress >= 50
           ? 'hsl(250, 84%, 60%)'
           : 'hsl(0, 75%, 60%)';
-    progressText.style.marginBottom = SPACING.XXS;
 
     const amounts = document.createElement('div');
     const currentFormatted = formatCurrency(goal.currentSavings);
     const targetFormatted = formatCurrency(goal.targetAmount);
     amounts.textContent = `${currentFormatted} / ${targetFormatted}`;
-    amounts.style.fontSize = '0.75rem';
-    amounts.style.color = 'hsl(220, 10%, 75%)';
+    amounts.className = 'fp-amounts';
 
     rightSide.appendChild(progressText);
     rightSide.appendChild(amounts);

@@ -11,7 +11,7 @@
  * - Risk calculation and display
  */
 
-import { COLORS, SPACING } from '../../utils/constants.js';
+import { COLORS } from '../../utils/constants.js';
 import { StatsCard } from '../../components/financial-planning/StatsCard.js';
 import {
   createSectionContainer,
@@ -175,10 +175,7 @@ export const OverviewSection = planningData => {
 
   // Quick stats cards
   const statsGrid = document.createElement('div');
-  statsGrid.className = 'stats-grid';
-  statsGrid.style.display = 'grid';
-  statsGrid.style.gridTemplateColumns = 'repeat(2, 1fr)';
-  statsGrid.style.gap = SPACING.MD;
+  statsGrid.className = 'stats-grid fp-stats-grid';
 
   // Calculate real stats from transaction data - SAME LOGIC AS DASHBOARD
   if (!planningData) {
@@ -328,36 +325,21 @@ export const OverviewSection = planningData => {
  */
 function createEmergencyFundCard(assessment) {
   const card = document.createElement('div');
-  card.className = 'card';
-  card.style.padding = SPACING.LG;
-  card.style.background = COLORS.SURFACE;
-  card.style.border = `1px solid ${COLORS.BORDER}`;
-  card.style.borderRadius = 'var(--radius-lg)';
-  card.style.display = 'flex';
-  card.style.flexDirection = 'column';
-  card.style.gap = SPACING.MD;
+  card.className = 'fp-card';
 
   const header = document.createElement('div');
-  header.style.display = 'flex';
-  header.style.alignItems = 'center';
-  header.style.justifyContent = 'space-between';
-  header.style.gap = SPACING.SM;
+  header.className = 'fp-card-header';
 
   const titleGroup = document.createElement('div');
-  titleGroup.style.display = 'flex';
-  titleGroup.style.alignItems = 'center';
-  titleGroup.style.gap = SPACING.SM;
+  titleGroup.className = 'fp-title-group';
 
   const icon = document.createElement('span');
   icon.textContent = '🛡️';
-  icon.style.fontSize = '1.25rem';
+  icon.className = 'fp-icon-lg';
 
   const title = document.createElement('h3');
   title.textContent = 'Emergency Fund';
-  title.style.margin = '0';
-  title.style.fontSize = '0.875rem';
-  title.style.fontWeight = '500';
-  title.style.color = COLORS.TEXT_MUTED;
+  title.className = 'fp-title-sm';
 
   titleGroup.appendChild(icon);
   titleGroup.appendChild(title);
@@ -365,35 +347,25 @@ function createEmergencyFundCard(assessment) {
   const statusBadge = document.createElement('span');
   statusBadge.textContent =
     assessment.status.charAt(0).toUpperCase() + assessment.status.slice(1);
-  statusBadge.style.padding = `${SPACING.XS} ${SPACING.MD}`;
-  statusBadge.style.borderRadius = 'var(--radius-full)';
-  statusBadge.style.fontSize = '0.75rem';
-  statusBadge.style.fontWeight = '600';
-  statusBadge.style.backgroundColor =
+  statusBadge.className = `fp-status-badge ${
     assessment.riskLevel === 'low'
-      ? COLORS.SUCCESS
+      ? 'bg-success text-white'
       : assessment.riskLevel === 'moderate'
-        ? COLORS.WARNING
+        ? 'bg-warning text-white'
         : assessment.riskLevel === 'critical'
-          ? COLORS.ERROR
-          : COLORS.TEXT_MUTED;
-  statusBadge.style.color = 'white';
+          ? 'bg-error text-white'
+          : 'bg-muted text-white'
+  }`;
 
   header.appendChild(titleGroup);
   header.appendChild(statusBadge);
 
   const message = document.createElement('p');
   message.textContent = assessment.message;
-  message.style.margin = '0';
-  message.style.fontSize = '0.875rem';
-  message.style.color = COLORS.TEXT_MAIN;
+  message.className = 'fp-message';
 
   const details = document.createElement('div');
-  details.style.display = 'grid';
-  details.style.gridTemplateColumns = 'repeat(2, 1fr)';
-  details.style.gap = SPACING.MD;
-  details.style.paddingTop = SPACING.SM;
-  details.style.borderTop = `1px solid ${COLORS.BORDER}`;
+  details.className = 'fp-details';
 
   const detailItems = [
     {
@@ -420,14 +392,10 @@ function createEmergencyFundCard(assessment) {
   detailItems.forEach(item => {
     const detail = document.createElement('div');
     const detailLabel = document.createElement('div');
-    detailLabel.style.fontSize = '0.75rem';
-    detailLabel.style.color = COLORS.TEXT_MUTED;
-    detailLabel.style.marginBottom = SPACING.XS;
+    detailLabel.className = 'fp-detail-label';
     detailLabel.textContent = item.label;
     const detailValue = document.createElement('div');
-    detailValue.style.fontWeight = '600';
-    detailValue.style.color = COLORS.TEXT_MAIN;
-    detailValue.style.fontSize = '1rem';
+    detailValue.className = 'fp-detail-value';
     detailValue.textContent = item.value;
     detail.appendChild(detailLabel);
     detail.appendChild(detailValue);
@@ -437,21 +405,14 @@ function createEmergencyFundCard(assessment) {
   const riskStyle =
     RISK_LEVEL_STYLES[assessment.riskLevel] ?? RISK_LEVEL_STYLES.unknown;
   const recommendation = document.createElement('div');
-  recommendation.style.marginTop = SPACING.SM;
-  recommendation.style.padding = SPACING.MD;
+  recommendation.className = 'fp-recommendation';
   recommendation.style.background = riskStyle.background;
-  recommendation.style.borderRadius = 'var(--radius-md)';
   recommendation.style.border = `1px solid ${riskStyle.border}`;
   const recommendationLabel = document.createElement('div');
-  recommendationLabel.style.fontSize = '0.75rem';
-  recommendationLabel.style.color = COLORS.TEXT_MUTED;
-  recommendationLabel.style.marginBottom = SPACING.XS;
-  recommendationLabel.style.fontWeight = '500';
+  recommendationLabel.className = 'fp-recommendation-label';
   recommendationLabel.textContent = 'Recommendation';
   const recommendationText = document.createElement('div');
-  recommendationText.style.fontWeight = '500';
-  recommendationText.style.color = COLORS.TEXT_MAIN;
-  recommendationText.style.fontSize = '0.875rem';
+  recommendationText.className = 'fp-recommendation-text';
   recommendationText.textContent = assessment.recommendation;
   recommendation.appendChild(recommendationLabel);
   recommendation.appendChild(recommendationText);

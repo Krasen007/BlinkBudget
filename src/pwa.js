@@ -20,75 +20,30 @@ export const hasPendingUpdate = () => pendingUpdate;
 function showUpdateConfirmation(onConfirm) {
   const overlay = document.createElement('div');
   overlay.className = 'update-dialog-overlay';
-  // eslint-disable-next-line local/no-raw-style-values -- overlay renders before tokens.css loads; 20px padding has no matching token and is a load-bearing fallback
-  overlay.style.cssText = `
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.7);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 10000;
-    padding: 20px;
-  `;
 
   const dialog = document.createElement('div');
   dialog.className = 'update-dialog';
-  // eslint-disable-next-line local/no-raw-style-values -- color/px fallbacks are deliberate; dialog can render before tokens.css loads (see todo/ai-slop-inspection-guide.md §5c)
-  dialog.style.cssText = `
-    background: var(--color-surface, #1a1a1a);
-    border: 1px solid var(--color-border, #333);
-    border-radius: 12px;
-    padding: 24px;
-    max-width: 400px;
-    width: 100%;
-    text-align: center;
-  `;
+
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
   // safe-anything:ignore
   dialog.innerHTML = `
-    <div style="font-size: 48px; margin-bottom: 16px;">🎉</div>
-    <h2 style="margin: 0 0 12px 0; font-size: 1.5rem; color: var(--color-text, #fff);">
-      Update Available
-    </h2>
-    <p style="margin: 0 0 16px 0; color: var(--color-text-muted, #888); line-height: 1.5;">
-      A new version of BlinkBudget is ready to install.
-    </p>
+    <div class="pwa-emoji">🎉</div>
+    <h2 class="pwa-dialog-title">Update Available</h2>
+
+
+    <p class="pwa-dialog-text">A new version of BlinkBudget is ready to install.</p>
+
+
     <a href="${GITHUB_RELEASES_URL}" 
        target="_blank" 
        rel="noopener noreferrer"
-       class="update-releases-link"
-       style="
-         display: inline-block;
-         margin-bottom: 20px;
-         color: var(--color-primary, #00d084);
-         text-decoration: none;
-         font-size: 0.9rem;
-       ">
+       class="update-releases-link pwa-releases-link">
       📋 View Release Notes on GitHub
     </a>
-    <div style="display: flex; gap: 12px; justify-content: center;">
-      <button class="update-later-btn" style="
-        padding: 10px 20px;
-        border: 1px solid var(--color-border, #333);
-        background: transparent;
-        color: var(--color-text, #fff);
-        border-radius: 8px;
-        cursor: pointer;
-      ">Later</button>
-      <button class="update-now-btn" style="
-        padding: 10px 20px;
-        border: none;
-        background: var(--color-primary, #00d084);
-        color: #000;
-        border-radius: 8px;
-        cursor: pointer;
-        font-weight: 600;
-      ">Update Now</button>
+    <div class="pwa-emoji">🎉</div>
+      <button class="update-later-btn pwa-btn-later">>Later</button>
+      <button class="update-now-btn pwa-btn-now">>Update Now</button>
     </div>
   `;
 
@@ -199,7 +154,6 @@ function checkFirstLaunchAfterUpdate() {
 
 const updateSW = registerSW({
   onNeedRefresh() {
-    console.log('[PWA Update] onNeedRefresh triggered - update available!');
     pendingUpdate = true;
 
     // If manual check is waiting, notify it

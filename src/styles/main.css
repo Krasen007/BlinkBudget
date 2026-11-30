@@ -20,6 +20,9 @@
 @import './components/enhanced-input.css';
 @import './components/loading-indicators.css';
 @import './components/performance-accessibility.css';
+@import './components/financial-planning.css';
+@import './components/pwa.css';
+@import './components/inline-replacements.css';
 
 /* 4. Mobile-specific styles (depends on tokens, base, components) */
 @import './mobile.css';

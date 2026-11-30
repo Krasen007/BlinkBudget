@@ -90,4 +90,65 @@ describe('BudgetsSection', () => {
       section.querySelector('[aria-label="Dismiss suggestion"]')
     ).toBeNull();
   });
+
+  it('keeps a dismissed suggestion hidden after localStorage read fails', async () => {
+    const suggestion = {
+      category: 'Food',
+      suggestedAmount: 100,
+      basedOnTransactions: 30,
+      averageMonthly: 100,
+    };
+    localStorage.getItem.mockReturnValue('[]');
+    BudgetPlanner.suggestBudgets.mockResolvedValue([suggestion]);
+    const section = await BudgetsSection({
+      transactions: Array.from({ length: 30 }, () => ({})),
+    });
+
+    localStorage.getItem.mockImplementationOnce(() => {
+      throw new Error('Storage unavailable');
+    });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    section.querySelector('[aria-label="Dismiss suggestion"]').click();
+
+    await vi.waitFor(() => {
+      expect(
+        section.querySelector('[aria-label="Dismiss suggestion"]')
+      ).toBeNull();
+    });
+  });
+
+  it('merges dismissals with the latest set stored by another section', async () => {
+    let storedDismissals = '[]';
+    localStorage.getItem.mockImplementation(() => storedDismissals);
+    localStorage.setItem.mockImplementation((key, value) => {
+      storedDismissals = value;
+    });
+
+    const firstSuggestion = {
+      category: 'Food',
+      suggestedAmount: 100,
+      basedOnTransactions: 30,
+      averageMonthly: 100,
+    };
+    const secondSuggestion = {
+      category: 'Transport',
+      suggestedAmount: 50,
+      basedOnTransactions: 30,
+      averageMonthly: 50,
+    };
+    BudgetPlanner.suggestBudgets.mockResolvedValue([firstSuggestion]);
+
+    const firstSection = await BudgetsSection({
+      transactions: Array.from({ length: 30 }, () => ({})),
+    });
+    BudgetPlanner.suggestBudgets.mockResolvedValue([secondSuggestion]);
+    const secondSection = await BudgetsSection({
+      transactions: Array.from({ length: 30 }, () => ({})),
+    });
+
+    firstSection.querySelector('[aria-label="Dismiss suggestion"]').click();
+    secondSection.querySelector('[aria-label="Dismiss suggestion"]').click();
+
+    expect(JSON.parse(storedDismissals)).toEqual(['Food', 'Transport']);
+  });
 });

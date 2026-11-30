@@ -188,7 +188,15 @@ describe('GoalsSection', () => {
     );
     expect(checkbox.checked).toBe(false);
     countdownToggle.querySelector('.goal-inverted-toggle__label').click();
+    checkbox.dispatchEvent(new dom.window.Event('change'));
     expect(checkbox.checked).toBe(true);
+    expect(currentBalanceLabel.textContent).toBe('Amount paid');
+    expect(
+      section.querySelector('#goal-current').getAttribute('aria-label')
+    ).toBe('Amount paid');
+    countdownToggle.querySelector('.goal-inverted-toggle__label').click();
+    checkbox.dispatchEvent(new dom.window.Event('change'));
+    expect(currentBalanceLabel.textContent).toBe('Current balance');
   });
 
   it('keeps the edited debt balance field full-width and countdown toggle usable', async () => {
@@ -215,8 +223,35 @@ describe('GoalsSection', () => {
       currentBalance.closest('.goal-edit-form__field').classList
     ).toContain('goal-edit-form__field--wide');
     expect(checkbox.checked).toBe(true);
+    expect(
+      goal.querySelector('label[for="edit-goal-current-debt-goal"]').textContent
+    ).toBe('Amount paid');
     countdownToggle.querySelector('.goal-inverted-toggle__label').click();
+    checkbox.dispatchEvent(new dom.window.Event('change'));
     expect(checkbox.checked).toBe(false);
+    expect(
+      goal.querySelector('label[for="edit-goal-current-debt-goal"]').textContent
+    ).toBe('Current balance');
+    expect(currentBalance.getAttribute('aria-label')).toBe('Current balance');
+  });
+
+  it('associates goal validation errors with their inputs and clears invalid state', async () => {
+    mockStorageService.getGoals.mockReturnValue([]);
+    const section = await GoalsSection(mockChartRenderer, mockActiveCharts);
+    section.querySelector('.add-goal-btn').click();
+    const target = section.querySelector('#goal-target');
+
+    target.value = '0';
+    target.dispatchEvent(new dom.window.Event('blur'));
+    const targetError = section.querySelector('[name="target"]');
+    expect(targetError.id).toBeTruthy();
+    expect(target.getAttribute('aria-describedby')).toBe(targetError.id);
+    expect(target.getAttribute('aria-invalid')).toBe('true');
+
+    target.value = '100';
+    target.dispatchEvent(new dom.window.Event('blur'));
+    expect(target.getAttribute('aria-invalid')).toBe('false');
+    expect(targetError.style.display).toBe('none');
   });
 
   it('discloses that goal progress uses manually maintained balances', async () => {

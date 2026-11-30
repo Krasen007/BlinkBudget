@@ -83,11 +83,28 @@ export const BudgetsSection = async planningData => {
 
   const dismissedCategories = getDismissed();
 
-  const saveDismissed = set => {
+  const updateDismissed = (category, dismissed) => {
+    if (dismissed) {
+      dismissedCategories.add(category);
+    } else {
+      dismissedCategories.delete(category);
+    }
+
     try {
+      const raw = localStorage.getItem(
+        STORAGE_KEYS.BUDGET_DISMISSED_SUGGESTIONS
+      );
+      const latest = new Set(raw ? JSON.parse(raw) : []);
+      if (dismissed) {
+        latest.add(category);
+      } else {
+        latest.delete(category);
+      }
+      dismissedCategories.clear();
+      latest.forEach(value => dismissedCategories.add(value));
       localStorage.setItem(
         STORAGE_KEYS.BUDGET_DISMISSED_SUGGESTIONS,
-        JSON.stringify([...set])
+        JSON.stringify([...latest])
       );
     } catch (err) {
       console.error(
@@ -98,13 +115,11 @@ export const BudgetsSection = async planningData => {
   };
 
   const dismissCategory = category => {
-    dismissedCategories.add(category);
-    saveDismissed(dismissedCategories);
+    updateDismissed(category, true);
   };
 
   const undismissCategory = category => {
-    dismissedCategories.delete(category);
-    saveDismissed(dismissedCategories);
+    updateDismissed(category, false);
   };
 
   const render = async () => {

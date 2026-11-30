@@ -897,7 +897,8 @@ function createInvestmentsList(onAddHolding) {
       const newSymbol = symbolFld.value.trim().toUpperCase();
       if (!newSymbol) {
         try {
-          const { AlertDialog } = await import('../../components/ConfirmDialog.js');
+          const { AlertDialog } =
+            await import('../../components/ConfirmDialog.js');
           AlertDialog({
             title: 'Invalid input',
             message: 'Symbol is required.',

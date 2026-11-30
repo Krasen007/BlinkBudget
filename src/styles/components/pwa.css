@@ -1,0 +1,72 @@
+/* PWA Update Dialog - Replaces inline styles in src/pwa.js */
+
+.update-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgb(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 20px;
+}
+
+.update-dialog {
+  background: var(--color-surface, #1a1a1a);
+  border: 1px solid var(--color-border, #333);
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+}
+
+.pwa-emoji {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.pwa-dialog-title {
+  margin: 0 0 12px;
+  font-size: 1.5rem;
+  color: var(--color-text, #fff);
+}
+
+.pwa-dialog-text {
+  margin: 0 0 16px;
+  color: var(--color-text-muted, #888);
+  line-height: 1.5;
+}
+
+.pwa-releases-link {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: var(--color-primary, #00d084);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.pwa-btn-group {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.pwa-btn-later {
+  padding: 10px 20px;
+  border: 1px solid var(--color-border, #333);
+  background: transparent;
+  color: var(--color-text, #fff);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.pwa-btn-now {
+  padding: 10px 20px;
+  border: none;
+  background: var(--color-primary, #00d084);
+  color: #000;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
