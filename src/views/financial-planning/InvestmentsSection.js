@@ -896,14 +896,16 @@ function createInvestmentsList(onAddHolding) {
     saveBtn.addEventListener('click', async () => {
       const newSymbol = symbolFld.value.trim().toUpperCase();
       if (!newSymbol) {
-        import('../../components/ConfirmDialog.js')
-          .then(({ AlertDialog }) => {
-            AlertDialog({
-              title: 'Invalid input',
-              message: 'Symbol is required.',
-            });
-          })
-          .catch(err => console.error('Failed to show alert:', err));
+        try {
+          const { AlertDialog } = await import('../../components/ConfirmDialog.js');
+          AlertDialog({
+            title: 'Invalid input',
+            message: 'Symbol is required.',
+          });
+        } catch (error) {
+          console.error('Failed to show alert:', error);
+          showErrorToast('Failed to show alert. Please try again.');
+        }
         return;
       }
       try {
