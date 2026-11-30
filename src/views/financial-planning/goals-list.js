@@ -241,25 +241,20 @@ export function createGoalsList(
           actions.style.display = 'none';
 
           const form = document.createElement('div');
-          form.style.display = 'flex';
-          form.style.gap = SPACING.SM;
-          form.style.flexWrap = 'wrap';
-          form.style.width = '100%';
+          form.className = 'goal-edit-form';
 
-          const createField = (labelText, input, sizeStyle) => {
-            const wrapper = document.createElement('label');
-            wrapper.style.display = 'flex';
-            wrapper.style.alignItems = 'center';
-            wrapper.style.gap = SPACING.XS;
-            wrapper.style.fontSize = '0.75rem';
-            wrapper.style.color = COLORS.TEXT_MUTED;
-            wrapper.style.whiteSpace = 'nowrap';
-            Object.assign(wrapper.style, sizeStyle);
+          const createField = (labelText, input, isWide = false) => {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'goal-edit-form__field';
+            if (isWide) {
+              wrapper.classList.add('goal-edit-form__field--wide');
+            }
 
-            const label = document.createElement('span');
+            const label = document.createElement('label');
+            label.htmlFor = input.id;
+            label.className = 'goal-edit-form__label';
             label.textContent = labelText;
-            input.style.flex = '1';
-            input.style.minWidth = '0';
+            input.className = 'goal-edit-form__input';
             wrapper.appendChild(label);
             wrapper.appendChild(input);
             return wrapper;
@@ -297,18 +292,13 @@ export function createGoalsList(
 
           // Inverted checkbox
           const editInvertedWrapper = document.createElement('label');
-          editInvertedWrapper.style.display = 'flex';
-          editInvertedWrapper.style.alignItems = 'center';
-          editInvertedWrapper.style.gap = SPACING.XS;
-          editInvertedWrapper.style.fontSize = '0.75rem';
-          editInvertedWrapper.style.cursor = 'pointer';
-          editInvertedWrapper.style.width = '100%';
-          editInvertedWrapper.style.color = COLORS.TEXT_MUTED;
+          editInvertedWrapper.className = 'goal-inverted-toggle';
 
           const editInvertedCheck = document.createElement('input');
           editInvertedCheck.type = 'checkbox';
           editInvertedCheck.id = `edit-goal-inverted-${goal.id}`;
           editInvertedCheck.name = 'goalInverted';
+          editInvertedCheck.className = 'goal-inverted-toggle__input';
           editInvertedCheck.checked = !!goal.inverted;
           editInvertedCheck.setAttribute(
             'aria-label',
@@ -316,6 +306,7 @@ export function createGoalsList(
           );
 
           const editInvertedLabel = document.createElement('span');
+          editInvertedLabel.className = 'goal-inverted-toggle__label';
           editInvertedLabel.textContent = 'Count down (debt / payback)';
 
           editInvertedWrapper.appendChild(editInvertedCheck);
@@ -329,33 +320,16 @@ export function createGoalsList(
           cancelBtn.textContent = 'Cancel';
           cancelBtn.className = 'btn btn-ghost';
 
-          form.appendChild(
-            createField('Name', nameFld, {
-              flex: '1 1 160px',
-              minWidth: '160px',
-            })
-          );
-          form.appendChild(
-            createField('Target', targetFld, {
-              flex: '0 0 130px',
-              minWidth: '120px',
-            })
-          );
-          form.appendChild(
-            createField('Date', dateFld, {
-              flex: '0 0 170px',
-              minWidth: '150px',
-            })
-          );
-          form.appendChild(
-            createField('Manual balance', currentFld, {
-              flex: '0 0 130px',
-              minWidth: '120px',
-            })
-          );
+          const formActions = document.createElement('div');
+          formActions.className = 'goal-edit-form__actions';
+          formActions.append(saveBtn, cancelBtn);
+
+          form.appendChild(createField('Name', nameFld, true));
+          form.appendChild(createField('Target', targetFld));
+          form.appendChild(createField('Date', dateFld));
+          form.appendChild(createField('Current balance', currentFld, true));
           form.appendChild(editInvertedWrapper);
-          form.appendChild(saveBtn);
-          form.appendChild(cancelBtn);
+          form.appendChild(formActions);
           li.appendChild(form);
 
           const cleanupEdit = () => {

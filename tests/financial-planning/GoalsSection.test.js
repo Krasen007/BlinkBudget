@@ -170,6 +170,55 @@ describe('GoalsSection', () => {
     expect(mockChartRenderer.createBarChart).not.toHaveBeenCalled();
   });
 
+  it('shows a labeled goal form with a clickable countdown option', async () => {
+    mockStorageService.getGoals.mockReturnValue([]);
+
+    const section = await GoalsSection(mockChartRenderer, mockActiveCharts);
+    section.querySelector('.add-goal-btn').click();
+
+    const currentBalanceLabel = section.querySelector(
+      'label[for="goal-current"]'
+    );
+    const countdownToggle = section.querySelector('.goal-inverted-toggle');
+    const checkbox = section.querySelector('#goal-inverted');
+
+    expect(currentBalanceLabel.textContent).toBe('Current balance');
+    expect(section.querySelector('.goal-form__title').textContent).toBe(
+      'Create a goal'
+    );
+    expect(checkbox.checked).toBe(false);
+    countdownToggle.querySelector('.goal-inverted-toggle__label').click();
+    expect(checkbox.checked).toBe(true);
+  });
+
+  it('keeps the edited debt balance field full-width and countdown toggle usable', async () => {
+    mockStorageService.getGoals.mockReturnValue([
+      {
+        id: 'debt-goal',
+        name: 'Debt Payback',
+        targetAmount: 1000,
+        currentSavings: 250,
+        targetDate: '2027-06-01',
+        inverted: true,
+      },
+    ]);
+
+    const section = await GoalsSection(mockChartRenderer, mockActiveCharts);
+    const goal = section.querySelector('.goal-item');
+    goal.querySelector('.edit-goal').click();
+
+    const currentBalance = goal.querySelector('#edit-goal-current-debt-goal');
+    const countdownToggle = goal.querySelector('.goal-inverted-toggle');
+    const checkbox = goal.querySelector('#edit-goal-inverted-debt-goal');
+
+    expect(
+      currentBalance.closest('.goal-edit-form__field').classList
+    ).toContain('goal-edit-form__field--wide');
+    expect(checkbox.checked).toBe(true);
+    countdownToggle.querySelector('.goal-inverted-toggle__label').click();
+    expect(checkbox.checked).toBe(false);
+  });
+
   it('discloses that goal progress uses manually maintained balances', async () => {
     mockStorageService.getGoals.mockReturnValue([
       {
@@ -283,7 +332,7 @@ describe('GoalsSection', () => {
       );
     });
 
-    expect(section.querySelector('.goal-form').style.display).toBe('flex');
+    expect(section.querySelector('.goal-form').style.display).toBe('grid');
     expect(section.querySelector('#goal-name').value).toBe('Emergency Fund');
     expect(section.querySelector('#goal-target').value).toBe('1000');
     expect(section.querySelector('#goal-date').value).toBe('2027-06-01');

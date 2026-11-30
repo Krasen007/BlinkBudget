@@ -9,6 +9,7 @@
 /* 3. Component styles (depends on tokens and base) */
 @import './components/ui.css';
 @import './components/forms-dialogs.css';
+@import './components/goals.css';
 @import './components/reports.css';
 @import './components/category-history.css';
 @import './components/inflation-trends.css';

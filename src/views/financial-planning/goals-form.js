@@ -1,4 +1,3 @@
-import { COLORS, SPACING } from '../../utils/constants.js';
 import { StorageService } from '../../core/storage.js';
 import { showErrorToast } from '../../utils/toast-notifications.js';
 
@@ -7,11 +6,7 @@ import { showErrorToast } from '../../utils/toast-notifications.js';
  */
 export function createGoalFormControls(onGoalSaved) {
   const goalControls = document.createElement('div');
-  goalControls.style.display = 'flex';
-  goalControls.style.gap = SPACING.SM;
-  goalControls.style.alignItems = 'center';
-  goalControls.style.flexWrap = 'wrap';
-  goalControls.style.marginTop = SPACING.MD;
+  goalControls.className = 'goal-controls';
 
   const addGoalBtn = document.createElement('button');
   addGoalBtn.textContent = 'Add Goal';
@@ -19,13 +14,13 @@ export function createGoalFormControls(onGoalSaved) {
 
   const goalForm = document.createElement('div');
   goalForm.className = 'goal-form';
+  goalForm.setAttribute('aria-labelledby', 'goal-form-title');
   goalForm.style.display = 'none';
-  goalForm.style.gap = SPACING.SM;
-  goalForm.style.marginTop = SPACING.SM;
 
   const goalName = document.createElement('input');
   goalName.id = 'goal-name';
   goalName.name = 'goalName';
+  goalName.type = 'text';
   goalName.placeholder = 'Goal name';
   goalName.setAttribute('aria-label', 'Goal name');
 
@@ -51,23 +46,20 @@ export function createGoalFormControls(onGoalSaved) {
 
   // Inverted mode: progress counts down from 100% to 0 (debt/payback goals)
   const invertedWrapper = document.createElement('label');
-  invertedWrapper.style.display = 'flex';
-  invertedWrapper.style.alignItems = 'center';
-  invertedWrapper.style.gap = SPACING.XS;
-  invertedWrapper.style.fontSize = '0.85rem';
-  invertedWrapper.style.cursor = 'pointer';
-  invertedWrapper.style.width = '100%';
+  invertedWrapper.className = 'goal-inverted-toggle';
 
   const invertedCheck = document.createElement('input');
   invertedCheck.id = 'goal-inverted';
   invertedCheck.name = 'goalInverted';
   invertedCheck.type = 'checkbox';
+  invertedCheck.className = 'goal-inverted-toggle__input';
   invertedCheck.setAttribute(
     'aria-label',
     'Count down — track debt or payback progress'
   );
 
   const invertedLabel = document.createElement('span');
+  invertedLabel.className = 'goal-inverted-toggle__label';
   invertedLabel.textContent =
     'Count down (debt / payback — progress goes from 100% to 0%)';
 
@@ -89,46 +81,77 @@ export function createGoalFormControls(onGoalSaved) {
     goalCurrent.value = '';
     invertedCheck.checked = false;
     nameError.style.display = 'none';
+    targetError.style.display = 'none';
     dateError.style.display = 'none';
     currentError.style.display = 'none';
   });
 
-  const nameError = document.createElement('div');
-  nameError.className = 'error';
-  nameError.setAttribute('name', 'name');
-  nameError.style.color = COLORS.ERROR;
-  nameError.style.fontSize = '0.8rem';
-  nameError.style.display = 'none';
+  const createError = name => {
+    const error = document.createElement('div');
+    error.className = 'goal-form__error';
+    error.setAttribute('name', name);
+    error.style.display = 'none';
+    return error;
+  };
 
-  const currentError = document.createElement('div');
-  currentError.className = 'error';
-  currentError.setAttribute('name', 'current');
-  currentError.style.color = COLORS.ERROR;
-  currentError.style.fontSize = '0.8rem';
-  currentError.style.display = 'none';
+  const nameError = createError('name');
+  const targetError = createError('target');
+  const currentError = createError('current');
+  const dateError = createError('deadline');
 
-  const dateError = document.createElement('div');
-  dateError.className = 'error';
-  dateError.setAttribute('name', 'deadline');
-  dateError.style.color = COLORS.ERROR;
-  dateError.style.fontSize = '0.8rem';
-  dateError.style.display = 'none';
+  const createField = (labelText, input, error, className = '') => {
+    const field = document.createElement('div');
+    field.className = `goal-form__field ${className}`.trim();
 
-  goalForm.appendChild(goalName);
-  goalForm.appendChild(nameError);
-  goalForm.appendChild(goalTarget);
-  goalForm.appendChild(goalDate);
-  goalForm.appendChild(dateError);
-  goalForm.appendChild(goalCurrent);
-  goalForm.appendChild(currentError);
+    const label = document.createElement('label');
+    label.htmlFor = input.id;
+    label.textContent = labelText;
+
+    input.className = 'goal-form__input';
+    field.appendChild(label);
+    field.appendChild(input);
+    field.appendChild(error);
+    return field;
+  };
+
+  const formHeading = document.createElement('div');
+  formHeading.className = 'goal-form__heading';
+
+  const formTitle = document.createElement('h3');
+  formTitle.id = 'goal-form-title';
+  formTitle.className = 'goal-form__title';
+  formTitle.textContent = 'Create a goal';
+
+  const formDescription = document.createElement('p');
+  formDescription.className = 'goal-form__description';
+  formDescription.textContent =
+    'Set a target and keep your progress up to date.';
+  formHeading.append(formTitle, formDescription);
+
+  const formActions = document.createElement('div');
+  formActions.className = 'goal-form__actions';
+  formActions.append(saveGoalBtn, cancelGoalBtn);
+
+  goalForm.appendChild(formHeading);
+  goalForm.appendChild(
+    createField('Goal name', goalName, nameError, 'goal-form__field--wide')
+  );
+  goalForm.appendChild(createField('Target amount', goalTarget, targetError));
+  goalForm.appendChild(createField('Target date', goalDate, dateError));
+  goalForm.appendChild(
+    createField(
+      'Current balance',
+      goalCurrent,
+      currentError,
+      'goal-form__field--wide'
+    )
+  );
   goalForm.appendChild(invertedWrapper);
-  goalForm.appendChild(saveGoalBtn);
-  goalForm.appendChild(cancelGoalBtn);
+  goalForm.appendChild(formActions);
 
   addGoalBtn.addEventListener('click', () => {
     goalForm.style.display =
-      goalForm.style.display === 'none' ? 'flex' : 'none';
-    goalForm.style.flexWrap = 'wrap';
+      goalForm.style.display === 'none' ? 'grid' : 'none';
   });
 
   saveGoalBtn.addEventListener('click', async () => {
@@ -139,6 +162,7 @@ export function createGoalFormControls(onGoalSaved) {
 
     let valid = true;
     nameError.style.display = 'none';
+    targetError.style.display = 'none';
     currentError.style.display = 'none';
     dateError.style.display = 'none';
 
@@ -149,8 +173,8 @@ export function createGoalFormControls(onGoalSaved) {
       valid = false;
     }
     if (!(target > 0)) {
-      currentError.textContent = 'Target amount must be greater than 0';
-      currentError.style.display = 'block';
+      targetError.textContent = 'Target amount must be greater than 0';
+      targetError.style.display = 'block';
       valid = false;
     }
     if (!tdate || isNaN(tdate.getTime())) {
@@ -188,6 +212,7 @@ export function createGoalFormControls(onGoalSaved) {
     goalCurrent.value = '';
     invertedCheck.checked = false;
     nameError.style.display = 'none';
+    targetError.style.display = 'none';
     currentError.style.display = 'none';
     dateError.style.display = 'none';
 
@@ -212,10 +237,10 @@ export function createGoalFormControls(onGoalSaved) {
   goalTarget.addEventListener('blur', () => {
     const target = Number(goalTarget.value) || 0;
     if (!(target > 0)) {
-      currentError.textContent = 'Target amount must be greater than 0';
-      currentError.style.display = 'block';
+      targetError.textContent = 'Target amount must be greater than 0';
+      targetError.style.display = 'block';
     } else {
-      currentError.style.display = 'none';
+      targetError.style.display = 'none';
       dateError.style.display = 'block';
     }
   });
