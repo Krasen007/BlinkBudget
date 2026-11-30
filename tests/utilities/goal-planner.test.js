@@ -23,6 +23,25 @@ describe('GoalPlanner', () => {
     expect(goal.requiredMonthlySavings).toBeGreaterThanOrEqual(0);
   });
 
+  it('persists inverted goals and restores them after reload', () => {
+    const storedGoals = new Map();
+    localStorage.getItem.mockImplementation(
+      key => storedGoals.get(key) || null
+    );
+    localStorage.setItem.mockImplementation((key, value) =>
+      storedGoals.set(key, value)
+    );
+    const targetDate = new Date();
+    targetDate.setFullYear(targetDate.getFullYear() + 2);
+
+    planner.createGoal('Debt Payback', 12000, targetDate, 2000, {
+      inverted: true,
+    });
+
+    expect(planner.getAllGoals()[0].inverted).toBe(true);
+    expect(new GoalPlanner().getAllGoals()[0].inverted).toBe(true);
+  });
+
   it('projects wealth accumulation over years', () => {
     const projections = planner.projectWealthAccumulation(200, 0.05, 5, 1000);
     expect(Array.isArray(projections)).toBe(true);

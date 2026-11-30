@@ -5,7 +5,12 @@
  * Supports budget suggestions for users with 30+ transactions.
  */
 
-import { COLORS, SPACING, FONT_SIZES, STORAGE_KEYS } from '../../utils/constants.js';
+import {
+  COLORS,
+  SPACING,
+  FONT_SIZES,
+  STORAGE_KEYS,
+} from '../../utils/constants.js';
 import { formatCurrency } from '../../utils/financial-planning-helpers.js';
 import { MetricsService } from '../../core/analytics/MetricsService.js';
 import { getCurrentMonthPeriod } from '../../utils/reports-utils.js';
@@ -67,12 +72,16 @@ export const BudgetsSection = async planningData => {
   // Persist dismissed suggestion categories across navigation using localStorage.
   const getDismissed = () => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEYS.BUDGET_DISMISSED_SUGGESTIONS);
+      const raw = localStorage.getItem(
+        STORAGE_KEYS.BUDGET_DISMISSED_SUGGESTIONS
+      );
       return new Set(raw ? JSON.parse(raw) : []);
     } catch {
       return new Set();
     }
   };
+
+  const dismissedCategories = getDismissed();
 
   const saveDismissed = set => {
     try {
@@ -81,20 +90,21 @@ export const BudgetsSection = async planningData => {
         JSON.stringify([...set])
       );
     } catch (err) {
-      console.error('[BudgetsSection] Failed to persist dismissed suggestions:', err);
+      console.error(
+        '[BudgetsSection] Failed to persist dismissed suggestions:',
+        err
+      );
     }
   };
 
   const dismissCategory = category => {
-    const set = getDismissed();
-    set.add(category);
-    saveDismissed(set);
+    dismissedCategories.add(category);
+    saveDismissed(dismissedCategories);
   };
 
   const undismissCategory = category => {
-    const set = getDismissed();
-    set.delete(category);
-    saveDismissed(set);
+    dismissedCategories.delete(category);
+    saveDismissed(dismissedCategories);
   };
 
   const render = async () => {
@@ -123,9 +133,8 @@ export const BudgetsSection = async planningData => {
     ) {
       suggestions = await BudgetPlanner.suggestBudgets(transactions);
       // Filter out dismissed categories
-      const dismissed = getDismissed();
       suggestions = suggestions.filter(
-        s => !dismissed.has(s.category)
+        s => !dismissedCategories.has(s.category)
       );
       // Filter out categories that already have budgets
       const existingBudgets = StorageService.getBudgets();

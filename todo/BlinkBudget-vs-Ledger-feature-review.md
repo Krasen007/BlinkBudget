@@ -114,20 +114,20 @@ Yes: BlinkBudget should improve using selected Ledger ideas. The strongest produ
 
 ## References
 
-[1]: https://github.com/Krasen007/BlinkBudget "BlinkBudget repository"
-[2]: https://github.com/moeckjeremy/ledger-home-finance "Ledger repository"
-[3]: https://github.com/Krasen007/BlinkBudget/tree/master/src "BlinkBudget source tree"
-[4]: https://github.com/Krasen007/BlinkBudget/blob/master/src/core/recurring-detector.js "BlinkBudget recurring detector"
-[5]: https://github.com/moeckjeremy/ledger-home-finance/blob/main/ledger/src/pages/Recurring.tsx "Ledger recurring bills page"
-[6]: https://github.com/moeckjeremy/ledger-home-finance/blob/main/ledger/server/cashflow.js "Ledger cash-flow forecast"
-[7]: https://github.com/Krasen007/BlinkBudget/blob/master/src/core/forecast-engine.js "BlinkBudget forecast engine"
-[8]: https://github.com/moeckjeremy/ledger-home-finance/blob/main/ledger/server/importer.js "Ledger CSV importer"
-[9]: https://github.com/moeckjeremy/ledger-home-finance/blob/main/ledger/server/reconcile.js "Ledger statement reconciliation"
-[10]: https://github.com/moeckjeremy/ledger-home-finance/blob/main/ledger/src/pages/Debt.tsx "Ledger debt planner UI"
-[11]: https://github.com/moeckjeremy/ledger-home-finance/blob/main/ledger/src/pages/Budgets.tsx "Ledger budgets and zero-based mode"
-[12]: https://github.com/Krasen007/BlinkBudget/blob/master/src/core/investment-tracker.js "BlinkBudget investment tracker"
-[13]: https://github.com/moeckjeremy/ledger-home-finance/blob/main/ledger/src/pages/Investments.tsx "Ledger investment holdings UI"
-[14]: https://github.com/moeckjeremy/ledger-home-finance/blob/main/ledger/server/holdings.js "Ledger investment holdings service"
-[15]: https://github.com/Krasen007/BlinkBudget/blob/master/src/views/financial-planning/OverviewSection.js "BlinkBudget financial overview"
-[16]: https://github.com/Krasen007/BlinkBudget/blob/master/src/core/savings-goals-service.js "BlinkBudget savings goal service"
-[17]: https://github.com/Krasen007/BlinkBudget/blob/master/todo/views-audit-deferred-items-2026-11-23.md "BlinkBudget deferred code-quality audit"
+[1]: https://github.com/Krasen007/BlinkBudget 'BlinkBudget repository'
+[2]: https://github.com/moeckjeremy/ledger-home-finance 'Ledger repository'
+[3]: https://github.com/Krasen007/BlinkBudget/tree/master/src 'BlinkBudget source tree'
+[4]: https://github.com/Krasen007/BlinkBudget/blob/master/src/core/recurring-detector.js 'BlinkBudget recurring detector'
+[5]: https://github.com/moeckjeremy/ledger-home-finance/blob/main/ledger/src/pages/Recurring.tsx 'Ledger recurring bills page'
+[6]: https://github.com/moeckjeremy/ledger-home-finance/blob/main/ledger/server/cashflow.js 'Ledger cash-flow forecast'
+[7]: https://github.com/Krasen007/BlinkBudget/blob/master/src/core/forecast-engine.js 'BlinkBudget forecast engine'
+[8]: https://github.com/moeckjeremy/ledger-home-finance/blob/main/ledger/server/importer.js 'Ledger CSV importer'
+[9]: https://github.com/moeckjeremy/ledger-home-finance/blob/main/ledger/server/reconcile.js 'Ledger statement reconciliation'
+[10]: https://github.com/moeckjeremy/ledger-home-finance/blob/main/ledger/src/pages/Debt.tsx 'Ledger debt planner UI'
+[11]: https://github.com/moeckjeremy/ledger-home-finance/blob/main/ledger/src/pages/Budgets.tsx 'Ledger budgets and zero-based mode'
+[12]: https://github.com/Krasen007/BlinkBudget/blob/master/src/core/investment-tracker.js 'BlinkBudget investment tracker'
+[13]: https://github.com/moeckjeremy/ledger-home-finance/blob/main/ledger/src/pages/Investments.tsx 'Ledger investment holdings UI'
+[14]: https://github.com/moeckjeremy/ledger-home-finance/blob/main/ledger/server/holdings.js 'Ledger investment holdings service'
+[15]: https://github.com/Krasen007/BlinkBudget/blob/master/src/views/financial-planning/OverviewSection.js 'BlinkBudget financial overview'
+[16]: https://github.com/Krasen007/BlinkBudget/blob/master/src/core/savings-goals-service.js 'BlinkBudget savings goal service'
+[17]: https://github.com/Krasen007/BlinkBudget/blob/master/todo/views-audit-deferred-items-2026-11-23.md 'BlinkBudget deferred code-quality audit'

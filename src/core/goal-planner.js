@@ -91,6 +91,7 @@ export class GoalPlanner {
         expectedReturn: options.expectedReturn || defaults.expectedReturn,
         inflationRate: options.inflationRate || defaults.inflationRate,
         description: options.description || '',
+        inverted: Boolean(options.inverted),
         createdDate: new Date(),
         updatedDate: new Date(),
       };

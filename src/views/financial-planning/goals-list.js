@@ -47,12 +47,15 @@ export function createGoalsList(
         const isInverted = !!goal.inverted;
         // Inverted goals (debt/payback): progress = remaining debt ratio,
         // starts at 100% and counts down to 0 as currentSavings increases.
-        const progress = goal.targetAmount > 0
-          ? isInverted
-            ? (1 - goal.currentSavings / goal.targetAmount) * 100
-            : (goal.currentSavings / goal.targetAmount) * 100
-          : 0;
-        const isCompleted = isInverted ? goal.currentSavings >= goal.targetAmount : progress >= 100;
+        const progress =
+          goal.targetAmount > 0
+            ? isInverted
+              ? (1 - goal.currentSavings / goal.targetAmount) * 100
+              : (goal.currentSavings / goal.targetAmount) * 100
+            : 0;
+        const isCompleted = isInverted
+          ? goal.currentSavings >= goal.targetAmount
+          : progress >= 100;
         const targetDate = new Date(goal.targetDate);
         const isOverdue = !isCompleted && targetDate < new Date();
 
@@ -307,7 +310,10 @@ export function createGoalsList(
           editInvertedCheck.id = `edit-goal-inverted-${goal.id}`;
           editInvertedCheck.name = 'goalInverted';
           editInvertedCheck.checked = !!goal.inverted;
-          editInvertedCheck.setAttribute('aria-label', 'Count down — track debt or payback progress');
+          editInvertedCheck.setAttribute(
+            'aria-label',
+            'Count down — track debt or payback progress'
+          );
 
           const editInvertedLabel = document.createElement('span');
           editInvertedLabel.textContent = 'Count down (debt / payback)';

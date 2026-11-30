@@ -62,10 +62,14 @@ export function createGoalFormControls(onGoalSaved) {
   invertedCheck.id = 'goal-inverted';
   invertedCheck.name = 'goalInverted';
   invertedCheck.type = 'checkbox';
-  invertedCheck.setAttribute('aria-label', 'Count down — track debt or payback progress');
+  invertedCheck.setAttribute(
+    'aria-label',
+    'Count down — track debt or payback progress'
+  );
 
   const invertedLabel = document.createElement('span');
-  invertedLabel.textContent = 'Count down (debt / payback — progress goes from 100% to 0%)';
+  invertedLabel.textContent =
+    'Count down (debt / payback — progress goes from 100% to 0%)';
 
   invertedWrapper.appendChild(invertedCheck);
   invertedWrapper.appendChild(invertedLabel);
@@ -168,7 +172,9 @@ export function createGoalFormControls(onGoalSaved) {
     if (!valid) return;
 
     try {
-      StorageService.createGoal(name, target, tdate, current, { inverted: invertedCheck.checked });
+      StorageService.createGoal(name, target, tdate, current, {
+        inverted: invertedCheck.checked,
+      });
     } catch (err) {
       console.error('Failed to save goal', err);
       showErrorToast('Failed to save goal. Please try again.');
