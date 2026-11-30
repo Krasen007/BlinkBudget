@@ -181,6 +181,7 @@ export class GoalPlanner {
         'expectedReturn',
         'inflationRate',
         'description',
+        'inverted',
       ];
       allowed.forEach(key => {
         if (updates[key] !== undefined) {

@@ -27,10 +27,12 @@ export function createGoalsSummaryCard(goals) {
     (sum, goal) => sum + Number(goal.currentSavings || 0),
     0
   );
-  const completedGoals = goals.filter(
-    goal =>
-      goal.targetAmount > 0 && goal.currentSavings / goal.targetAmount >= 1
-  ).length;
+  const completedGoals = goals.filter(goal => {
+    if (goal.targetAmount <= 0) return false;
+    return goal.inverted
+      ? goal.currentSavings >= goal.targetAmount
+      : goal.currentSavings / goal.targetAmount >= 1;
+  }).length;
   const activeGoals = goals.length - completedGoals;
   const overallProgress =
     totalTarget > 0 ? (totalReported / totalTarget) * 100 : 0;

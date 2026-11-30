@@ -44,11 +44,15 @@ export function createGoalsList(
       ul.style.gap = SPACING.SM;
 
       items.forEach(goal => {
-        const progress =
-          goal.targetAmount > 0
-            ? (goal.currentSavings / goal.targetAmount) * 100
-            : 0;
-        const isCompleted = progress >= 100;
+        const isInverted = !!goal.inverted;
+        // Inverted goals (debt/payback): progress = remaining debt ratio,
+        // starts at 100% and counts down to 0 as currentSavings increases.
+        const progress = goal.targetAmount > 0
+          ? isInverted
+            ? (1 - goal.currentSavings / goal.targetAmount) * 100
+            : (goal.currentSavings / goal.targetAmount) * 100
+          : 0;
+        const isCompleted = isInverted ? goal.currentSavings >= goal.targetAmount : progress >= 100;
         const targetDate = new Date(goal.targetDate);
         const isOverdue = !isCompleted && targetDate < new Date();
 
@@ -113,7 +117,11 @@ export function createGoalsList(
         currentSpan.className = 'currency-value';
         currentSpan.textContent = currentFormatted;
         meta.appendChild(currentSpan);
-        meta.appendChild(document.createTextNode(' of '));
+        if (isInverted) {
+          meta.appendChild(document.createTextNode(' paid of '));
+        } else {
+          meta.appendChild(document.createTextNode(' of '));
+        }
         const targetSpan = document.createElement('span');
         targetSpan.className = 'currency-value';
         targetSpan.textContent = targetFormatted;
@@ -142,12 +150,15 @@ export function createGoalsList(
           timeRem.textContent = `${diffMonths} months remaining`;
           left.appendChild(timeRem);
 
-          const needed = (goal.targetAmount - goal.currentSavings) / diffMonths;
+          const remaining = isInverted
+            ? goal.targetAmount - goal.currentSavings
+            : goal.targetAmount - goal.currentSavings;
+          const needed = remaining / diffMonths;
           const monthlyNeeded = document.createElement('div');
           monthlyNeeded.className = 'monthly-savings-needed';
           monthlyNeeded.style.fontSize = '0.8rem';
           monthlyNeeded.style.fontWeight = '500';
-          monthlyNeeded.textContent = 'Need ';
+          monthlyNeeded.textContent = isInverted ? 'Pay ' : 'Need ';
           const neededSpan = document.createElement('span');
           neededSpan.className = 'currency-value';
           neededSpan.textContent = new Intl.NumberFormat('en-US', {
@@ -189,10 +200,10 @@ export function createGoalsList(
         progHeader.style.marginBottom = SPACING.XS;
 
         const progLabel = document.createElement('span');
-        progLabel.textContent = 'Progress';
+        progLabel.textContent = isInverted ? 'Remaining' : 'Progress';
         const progPct = document.createElement('span');
         progPct.className = 'progress-percentage';
-        progPct.textContent = `${Math.min(100, progress).toFixed(1)}%`;
+        progPct.textContent = `${Math.min(100, Math.max(0, progress)).toFixed(1)}%`;
 
         progHeader.appendChild(progLabel);
         progHeader.appendChild(progPct);
@@ -208,7 +219,7 @@ export function createGoalsList(
         const progFill = document.createElement('div');
         progFill.className = 'progress-bar';
         progFill.style.height = '100%';
-        progFill.style.width = `${Math.min(100, progress)}%`;
+        progFill.style.width = `${Math.min(100, Math.max(0, progress))}%`;
         progFill.style.background = isCompleted
           ? COLORS.SUCCESS
           : isOverdue
@@ -281,6 +292,29 @@ export function createGoalsList(
             'Manually reported current balance'
           );
 
+          // Inverted checkbox
+          const editInvertedWrapper = document.createElement('label');
+          editInvertedWrapper.style.display = 'flex';
+          editInvertedWrapper.style.alignItems = 'center';
+          editInvertedWrapper.style.gap = SPACING.XS;
+          editInvertedWrapper.style.fontSize = '0.75rem';
+          editInvertedWrapper.style.cursor = 'pointer';
+          editInvertedWrapper.style.width = '100%';
+          editInvertedWrapper.style.color = COLORS.TEXT_MUTED;
+
+          const editInvertedCheck = document.createElement('input');
+          editInvertedCheck.type = 'checkbox';
+          editInvertedCheck.id = `edit-goal-inverted-${goal.id}`;
+          editInvertedCheck.name = 'goalInverted';
+          editInvertedCheck.checked = !!goal.inverted;
+          editInvertedCheck.setAttribute('aria-label', 'Count down — track debt or payback progress');
+
+          const editInvertedLabel = document.createElement('span');
+          editInvertedLabel.textContent = 'Count down (debt / payback)';
+
+          editInvertedWrapper.appendChild(editInvertedCheck);
+          editInvertedWrapper.appendChild(editInvertedLabel);
+
           const saveBtn = document.createElement('button');
           saveBtn.textContent = 'Save';
           saveBtn.className = 'btn btn-primary';
@@ -313,6 +347,7 @@ export function createGoalsList(
               minWidth: '120px',
             })
           );
+          form.appendChild(editInvertedWrapper);
           form.appendChild(saveBtn);
           form.appendChild(cancelBtn);
           li.appendChild(form);
@@ -334,6 +369,7 @@ export function createGoalsList(
                   ? new Date(dateFld.value)
                   : new Date(goal.targetDate),
                 currentSavings: Number(currentFld.value) || 0,
+                inverted: editInvertedCheck.checked,
               };
 
               StorageService.updateGoal(goal.id, updates);

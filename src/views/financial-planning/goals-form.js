@@ -49,6 +49,27 @@ export function createGoalFormControls(onGoalSaved) {
   goalCurrent.placeholder = 'Manually reported current balance';
   goalCurrent.setAttribute('aria-label', 'Manually reported current balance');
 
+  // Inverted mode: progress counts down from 100% to 0 (debt/payback goals)
+  const invertedWrapper = document.createElement('label');
+  invertedWrapper.style.display = 'flex';
+  invertedWrapper.style.alignItems = 'center';
+  invertedWrapper.style.gap = SPACING.XS;
+  invertedWrapper.style.fontSize = '0.85rem';
+  invertedWrapper.style.cursor = 'pointer';
+  invertedWrapper.style.width = '100%';
+
+  const invertedCheck = document.createElement('input');
+  invertedCheck.id = 'goal-inverted';
+  invertedCheck.name = 'goalInverted';
+  invertedCheck.type = 'checkbox';
+  invertedCheck.setAttribute('aria-label', 'Count down — track debt or payback progress');
+
+  const invertedLabel = document.createElement('span');
+  invertedLabel.textContent = 'Count down (debt / payback — progress goes from 100% to 0%)';
+
+  invertedWrapper.appendChild(invertedCheck);
+  invertedWrapper.appendChild(invertedLabel);
+
   const saveGoalBtn = document.createElement('button');
   saveGoalBtn.textContent = 'Save Goal';
   saveGoalBtn.className = 'btn btn-primary btn-save';
@@ -62,6 +83,7 @@ export function createGoalFormControls(onGoalSaved) {
     goalTarget.value = '';
     goalDate.value = '';
     goalCurrent.value = '';
+    invertedCheck.checked = false;
     nameError.style.display = 'none';
     dateError.style.display = 'none';
     currentError.style.display = 'none';
@@ -95,6 +117,7 @@ export function createGoalFormControls(onGoalSaved) {
   goalForm.appendChild(dateError);
   goalForm.appendChild(goalCurrent);
   goalForm.appendChild(currentError);
+  goalForm.appendChild(invertedWrapper);
   goalForm.appendChild(saveGoalBtn);
   goalForm.appendChild(cancelGoalBtn);
 
@@ -145,7 +168,7 @@ export function createGoalFormControls(onGoalSaved) {
     if (!valid) return;
 
     try {
-      StorageService.createGoal(name, target, tdate, current, {});
+      StorageService.createGoal(name, target, tdate, current, { inverted: invertedCheck.checked });
     } catch (err) {
       console.error('Failed to save goal', err);
       showErrorToast('Failed to save goal. Please try again.');
@@ -157,6 +180,7 @@ export function createGoalFormControls(onGoalSaved) {
     goalTarget.value = '';
     goalDate.value = '';
     goalCurrent.value = '';
+    invertedCheck.checked = false;
     nameError.style.display = 'none';
     currentError.style.display = 'none';
     dateError.style.display = 'none';
