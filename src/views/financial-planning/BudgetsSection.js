@@ -5,7 +5,7 @@
  * Supports budget suggestions for users with 30+ transactions.
  */
 
-import { COLORS, SPACING, FONT_SIZES } from '../../utils/constants.js';
+import { COLORS, SPACING, FONT_SIZES, STORAGE_KEYS } from '../../utils/constants.js';
 import { formatCurrency } from '../../utils/financial-planning-helpers.js';
 import { MetricsService } from '../../core/analytics/MetricsService.js';
 import { getCurrentMonthPeriod } from '../../utils/reports-utils.js';
@@ -63,7 +63,39 @@ export const BudgetsSection = async planningData => {
   }
 
   let manualMode = false;
-  const dismissedCategories = new Set();
+
+  // Persist dismissed suggestion categories across navigation using localStorage.
+  const getDismissed = () => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.BUDGET_DISMISSED_SUGGESTIONS);
+      return new Set(raw ? JSON.parse(raw) : []);
+    } catch {
+      return new Set();
+    }
+  };
+
+  const saveDismissed = set => {
+    try {
+      localStorage.setItem(
+        STORAGE_KEYS.BUDGET_DISMISSED_SUGGESTIONS,
+        JSON.stringify([...set])
+      );
+    } catch (err) {
+      console.error('[BudgetsSection] Failed to persist dismissed suggestions:', err);
+    }
+  };
+
+  const dismissCategory = category => {
+    const set = getDismissed();
+    set.add(category);
+    saveDismissed(set);
+  };
+
+  const undismissCategory = category => {
+    const set = getDismissed();
+    set.delete(category);
+    saveDismissed(set);
+  };
 
   const render = async () => {
     container.innerHTML = '';
@@ -91,8 +123,9 @@ export const BudgetsSection = async planningData => {
     ) {
       suggestions = await BudgetPlanner.suggestBudgets(transactions);
       // Filter out dismissed categories
+      const dismissed = getDismissed();
       suggestions = suggestions.filter(
-        s => !dismissedCategories.has(s.category)
+        s => !dismissed.has(s.category)
       );
       // Filter out categories that already have budgets
       const existingBudgets = StorageService.getBudgets();
@@ -114,6 +147,8 @@ export const BudgetsSection = async planningData => {
             'save budget'
           );
           if (!saved) return;
+          // Clean up any dismissed entry now that a budget exists
+          undismissCategory(suggestion.category);
           // Remove from suggestions and re-render
           suggestions = suggestions.filter(
             s => s.category !== suggestion.category
@@ -139,6 +174,7 @@ export const BudgetsSection = async planningData => {
                     'save budget'
                   );
                   if (!saved) return;
+                  undismissCategory(suggestion.category);
                 }
                 suggestions = suggestions.filter(
                   s => s.category !== suggestion.category
@@ -151,7 +187,7 @@ export const BudgetsSection = async planningData => {
           }
         },
         onDismiss: suggestion => {
-          dismissedCategories.add(suggestion.category);
+          dismissCategory(suggestion.category);
           suggestions = suggestions.filter(
             s => s.category !== suggestion.category
           );

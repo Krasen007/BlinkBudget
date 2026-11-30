@@ -326,6 +326,7 @@ export const STORAGE_KEYS = {
   DASHBOARD_DATE_RANGE_FILTER: 'dashboard_date_range_filter',
   CLICK_TRACKING: 'blinkbudget_click_tracking',
   BUDGETS: 'blinkbudget_budgets',
+  BUDGET_DISMISSED_SUGGESTIONS: 'blinkbudget_budget_dismissed_suggestions',
 };
 
 // Default values
