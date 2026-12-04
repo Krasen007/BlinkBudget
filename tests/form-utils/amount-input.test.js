@@ -12,32 +12,30 @@ global.window = {
   },
 };
 
-// Mock document for DOM operations
-global.document = {
-  createElement: vi.fn(tag => {
-    const element = {
-      tagName: tag.toUpperCase(),
-      style: {},
-      addEventListener: vi.fn(),
-      setAttribute: vi.fn(),
-      focus: vi.fn(),
-      selectionStart: 0,
-      selectionEnd: 0,
-      setSelectionRange: vi.fn(function (start, end) {
-        this.selectionStart = start;
-        this.selectionEnd = end;
-      }),
-      _value: '', // Internal value storage
-      get value() {
-        return this._value;
-      },
-      set value(val) {
-        this._value = String(val || '');
-      },
-    };
-    return element;
-  }),
-};
+// Mock document element creation for DOM operations
+vi.spyOn(document, 'createElement').mockImplementation(tag => {
+  const element = {
+    tagName: tag.toUpperCase(),
+    style: {},
+    addEventListener: vi.fn(),
+    setAttribute: vi.fn(),
+    focus: vi.fn(),
+    selectionStart: 0,
+    selectionEnd: 0,
+    setSelectionRange: vi.fn(function (start, end) {
+      this.selectionStart = start;
+      this.selectionEnd = end;
+    }),
+    _value: '', // Internal value storage
+    get value() {
+      return this._value;
+    },
+    set value(val) {
+      this._value = String(val || '');
+    },
+  };
+  return element;
+});
 
 describe('Amount Input Factory', () => {
   beforeEach(() => {

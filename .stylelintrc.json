@@ -34,7 +34,6 @@
     "media-feature-name-value-no-unknown": null,
     "keyframes-name-pattern": null,
     "color-no-hex": null,
-    "declaration-block-single-line-max-declarations": null,
     "number-max-precision": 6,
     "media-query-no-invalid": null,
     "declaration-no-important": null,

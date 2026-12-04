@@ -13,27 +13,25 @@ global.window = {
   removeEventListener: vi.fn(),
 };
 
-// Mock document for DOM operations
-global.document = {
-  createElement: vi.fn(tag => {
-    const element = {
-      tagName: tag.toUpperCase(),
-      style: {},
-      classList: {
-        contains: vi.fn(className => className === 'category-chip'),
-        add: vi.fn(),
-        remove: vi.fn(),
-      },
-      addEventListener: vi.fn(),
-      appendChild: vi.fn(),
-      children: [],
-      scrollBy: vi.fn(),
-      clientWidth: 300,
-      scrollWidth: 300,
-    };
-    return element;
-  }),
-};
+// Mock document element creation for DOM operations
+vi.spyOn(document, 'createElement').mockImplementation(tag => {
+  const element = {
+    tagName: tag.toUpperCase(),
+    style: {},
+    classList: {
+      contains: vi.fn(className => className === 'category-chip'),
+      add: vi.fn(),
+      remove: vi.fn(),
+    },
+    addEventListener: vi.fn(),
+    appendChild: vi.fn(),
+    children: [],
+    scrollBy: vi.fn(),
+    clientWidth: 300,
+    scrollWidth: 300,
+  };
+  return element;
+});
 
 // Mock dynamic import for error handling
 vi.mock('../../components/MobileModal.js', () => ({

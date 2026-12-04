@@ -20,16 +20,8 @@ global.window = {
   removeEventListener: vi.fn(),
 };
 
-// Mock document for DOM operations
-global.document = {
-  body: {
-    classList: {
-      add: vi.fn(),
-      remove: vi.fn(),
-    },
-  },
-  activeElement: null,
-};
+vi.spyOn(document.body.classList, 'add');
+vi.spyOn(document.body.classList, 'remove');
 
 describe('Keyboard Handling', () => {
   beforeEach(() => {
@@ -67,10 +59,9 @@ describe('Keyboard Handling', () => {
         addEventListener: vi.fn(),
         removeEventListener: vi.fn(),
       };
-      const input2 = {
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-      };
+      const input2 = document.createElement('input');
+      vi.spyOn(input2, 'addEventListener');
+      vi.spyOn(input2, 'removeEventListener');
       const inputs = [input1, input2];
 
       setupFormKeyboardHandling(form, inputs);
@@ -182,10 +173,9 @@ describe('Keyboard Handling', () => {
         addEventListener: vi.fn(),
         removeEventListener: vi.fn(),
       };
-      const input2 = {
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-      };
+      const input2 = document.createElement('input');
+      vi.spyOn(input2, 'addEventListener');
+      vi.spyOn(input2, 'removeEventListener');
       const inputs = [input1, input2];
 
       setupFormKeyboardHandling(form, inputs);
@@ -195,7 +185,6 @@ describe('Keyboard Handling', () => {
       )[1];
 
       // Simulate blur with no active focus
-      document.activeElement = null;
       blurHandler();
 
       vi.advanceTimersByTime(100); // TIMING.FOCUS_DELAY
@@ -212,10 +201,9 @@ describe('Keyboard Handling', () => {
         addEventListener: vi.fn(),
         removeEventListener: vi.fn(),
       };
-      const input2 = {
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-      };
+      const input2 = document.createElement('input');
+      vi.spyOn(input2, 'addEventListener');
+      vi.spyOn(input2, 'removeEventListener');
       const inputs = [input1, input2];
 
       setupFormKeyboardHandling(form, inputs);
@@ -225,7 +213,8 @@ describe('Keyboard Handling', () => {
       )[1];
 
       // Simulate blur but input2 still has focus
-      document.activeElement = input2;
+      document.body.appendChild(input2);
+      input2.focus();
       blurHandler();
 
       vi.advanceTimersByTime(100);

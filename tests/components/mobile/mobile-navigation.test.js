@@ -106,7 +106,10 @@ describe('MobileBackButton', () => {
 
   it('should use default back behavior when no onBack provided', () => {
     const mockBack = vi.fn();
-    global.window.history = { back: mockBack };
+    Object.defineProperty(global.window, 'history', {
+      writable: true,
+      value: { back: mockBack },
+    });
 
     const backBtn = MobileBackButton({});
     backBtn.click();

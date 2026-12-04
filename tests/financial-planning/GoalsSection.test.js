@@ -1,5 +1,4 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { JSDOM } from 'jsdom';
 import { GoalsSection } from '../../src/views/financial-planning/GoalsSection.js';
 import { StorageService } from '../../src/core/storage.js';
 
@@ -76,22 +75,12 @@ vi.mock('../../src/core/savings-goals-service.js', () => ({
 }));
 
 describe('GoalsSection', () => {
-  let dom;
   let mockChartRenderer;
   let mockActiveCharts;
   let mockStorageService;
 
   beforeEach(async () => {
-    dom = new JSDOM('<!DOCTYPE html><html><body></body></html>', {
-      url: 'http://localhost',
-      pretendToBeVisual: true,
-    });
-    global.window = dom.window;
-    global.document = dom.window.document;
-    global.HTMLElement = dom.window.HTMLElement;
-    global.HTMLCanvasElement = dom.window.HTMLCanvasElement;
-    global.CustomEvent = dom.window.CustomEvent;
-    global.navigator = dom.window.navigator;
+    document.body.replaceChildren();
 
     // Fixed: Use Object.defineProperty for crypto if needed,
     // but for simplifying tests we might just skip it if not used.
@@ -113,19 +102,7 @@ describe('GoalsSection', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-    // Cleanup globals to prevent test pollution
-    if (dom && dom.window) {
-      dom.window.close();
-    }
-    delete global.window;
-    delete global.document;
-    delete global.HTMLElement;
-    delete global.HTMLCanvasElement;
-    delete global.CustomEvent;
-    delete global.navigator;
-
-    // Reset mock objects
-    dom = null;
+    document.body.replaceChildren();
     mockActiveCharts = null;
     mockChartRenderer = null;
     mockStorageService = null;
@@ -188,14 +165,14 @@ describe('GoalsSection', () => {
     );
     expect(checkbox.checked).toBe(false);
     countdownToggle.querySelector('.goal-inverted-toggle__label').click();
-    checkbox.dispatchEvent(new dom.window.Event('change'));
+    checkbox.dispatchEvent(new Event('change'));
     expect(checkbox.checked).toBe(true);
     expect(currentBalanceLabel.textContent).toBe('Amount paid');
     expect(
       section.querySelector('#goal-current').getAttribute('aria-label')
     ).toBe('Amount paid');
     countdownToggle.querySelector('.goal-inverted-toggle__label').click();
-    checkbox.dispatchEvent(new dom.window.Event('change'));
+    checkbox.dispatchEvent(new Event('change'));
     expect(currentBalanceLabel.textContent).toBe('Current balance');
   });
 
@@ -227,7 +204,7 @@ describe('GoalsSection', () => {
       goal.querySelector('label[for="edit-goal-current-debt-goal"]').textContent
     ).toBe('Amount paid');
     countdownToggle.querySelector('.goal-inverted-toggle__label').click();
-    checkbox.dispatchEvent(new dom.window.Event('change'));
+    checkbox.dispatchEvent(new Event('change'));
     expect(checkbox.checked).toBe(false);
     expect(
       goal.querySelector('label[for="edit-goal-current-debt-goal"]').textContent
@@ -242,14 +219,14 @@ describe('GoalsSection', () => {
     const target = section.querySelector('#goal-target');
 
     target.value = '0';
-    target.dispatchEvent(new dom.window.Event('blur'));
+    target.dispatchEvent(new Event('blur'));
     const targetError = section.querySelector('[name="target"]');
     expect(targetError.id).toBeTruthy();
     expect(target.getAttribute('aria-describedby')).toBe(targetError.id);
     expect(target.getAttribute('aria-invalid')).toBe('true');
 
     target.value = '100';
-    target.dispatchEvent(new dom.window.Event('blur'));
+    target.dispatchEvent(new Event('blur'));
     expect(target.getAttribute('aria-invalid')).toBe('false');
     expect(targetError.style.display).toBe('none');
   });

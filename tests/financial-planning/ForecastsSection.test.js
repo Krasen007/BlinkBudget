@@ -5,8 +5,7 @@
  * Verifies income/expense forecasting, chart integration, and prediction table functionality.
  */
 
-import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
-import { JSDOM } from 'jsdom';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { ForecastsSection } from '../../src/views/financial-planning/ForecastsSection.js';
 
 // Mock dependencies
@@ -49,18 +48,8 @@ vi.mock('../../src/utils/financial-planning-helpers.js', () => ({
 }));
 
 describe('ForecastsSection', () => {
-  let dom;
-
   beforeEach(() => {
-    dom = new JSDOM('<!doctype html><html><body></body></html>');
-    global.document = dom.window.document;
-    global.window = dom.window;
-  });
-
-  afterEach(() => {
-    dom.window.close();
-    delete global.document;
-    delete global.window;
+    document.body.replaceChildren();
   });
 
   it('describes historical trend forecasts and their limits', async () => {

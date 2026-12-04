@@ -23,27 +23,21 @@ vi.mock('../../components/MobileModal.js', () => ({
 // Import the mocked functions
 import { sanitizeInput } from '../../src/utils/security-utils.js';
 
-// Mock document for DOM operations
-global.document = {
-  createElement: vi.fn(tag => {
-    const element = {
-      tagName: tag.toUpperCase(),
-      type: 'date',
-      value: '2024-01-01',
-      className: '',
-      style: {},
-      appendChild: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      closest: vi.fn(() => ({ closeModal: vi.fn() })),
-    };
-    return element;
-  }),
-  body: {
-    appendChild: vi.fn(),
+// Mock document element creation for DOM operations
+vi.spyOn(document, 'createElement').mockImplementation(tag => {
+  const element = {
+    tagName: tag.toUpperCase(),
+    type: 'date',
+    value: '2024-01-01',
+    className: '',
     style: {},
-  },
-};
+    appendChild: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    closest: vi.fn(() => ({ closeModal: vi.fn() })),
+  };
+  return element;
+});
 
 describe('Form Submission', () => {
   beforeEach(() => {

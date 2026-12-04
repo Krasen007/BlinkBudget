@@ -12,6 +12,7 @@ import postcssColorFunctionalNotation from 'postcss-color-functional-notation';
 import autoprefixer from 'autoprefixer';
 import purgecss from '@fullhuman/postcss-purgecss';
 import cssnano from 'cssnano';
+import cssnanoPresetDefault from 'cssnano/presets/default';
 
 const packageJson = JSON.parse(fs.readFileSync('./package.json', 'utf-8'));
 
@@ -22,7 +23,13 @@ const packageJson = JSON.parse(fs.readFileSync('./package.json', 'utf-8'));
 // with "Cannot find module '/tests/setup.js'". Aligning the process CWD with the
 // physical project location keeps CWD, root and module ids consistent. It is a
 // no-op on machines where the workspace is not a symlink.
-process.chdir(fs.realpathSync(process.cwd()));
+// process.chdir() is not supported in vitest worker threads; guard it so
+// the config still loads when imported by tests running in workers.
+try {
+  process.chdir(fs.realpathSync(process.cwd()));
+} catch {
+  // no-op in workers
+}
 
 export default defineConfig({
   define: {
@@ -251,15 +258,10 @@ export default defineConfig({
                 fontFace: true,
               }),
               cssnano({
-                preset: [
-                  'default',
-                  {
-                    cssDeclarationSorter: false,
-                    reduceIdents: false,
-                    zindex: false,
-                    mergeRules: false,
-                  },
-                ],
+                preset: cssnanoPresetDefault,
+                options: {
+                  merge: { rules: false },
+                },
               }),
             ]
           : []),
@@ -279,6 +281,7 @@ export default defineConfig({
     // /@fs/F:/... module ids that the vitest module runner cannot load.
     root: fs.realpathSync(process.cwd()),
     environment: 'jsdom',
+    pool: 'forks',
     globals: true,
     watch: false,
     setupFiles: ['./tests/setup.js'],

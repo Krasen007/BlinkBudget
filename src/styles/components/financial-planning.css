@@ -208,60 +208,11 @@
   border: 1px solid var(--color-border);
 }
 
-.goal-insights-heading {
-  margin-top: 0;
-}
-
-/* Goal recommendations section used by GoalsSection */
-.goal-recommendations-section {
-  margin-top: var(--spacing-md);
-  padding: var(--spacing-md);
-  background: var(--color-surface);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
-}
-
-.fp-recommendation-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: var(--spacing-sm);
-  margin-bottom: var(--spacing-sm);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--spacing-sm);
-}
-
-.fp-recommendation-content {
-  flex: 1;
-}
-
-.fp-recommendation-title {
-  font-weight: 600;
-  color: var(--color-text-main);
-}
-
-.fp-recommendation-description {
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-  margin-top: var(--spacing-xxs);
-}
-
-.fp-create-btn {
-  padding: var(--spacing-xs) var(--spacing-sm);
-  font-size: 0.85rem;
-}
-
 /* Forecast summary grid used by ForecastsSection */
 .forecast-summary-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: var(--spacing-md);
-}
-
-.forecast-refresh-btn {
-  margin-top: var(--spacing-md);
 }
 
 /* Goals list and summary card */
@@ -276,31 +227,8 @@
   margin-bottom: var(--spacing-md);
 }
 
-.gs-metric-div {
-  text-align: center;
-}
-
-.gs-metric-value {
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: var(--color-primary);
-}
-
-.gs-metric-label {
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-}
-
 .goal-list {
   margin-top: var(--spacing-md);
-}
-
-.goal-list-ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: var(--spacing-sm);
 }
 
 .goal-item {
@@ -313,23 +241,6 @@
   border: 1px solid var(--color-border);
 }
 
-.goal-top-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.goal-left {
-  display: flex;
-  flex-direction: column;
-}
-
-.goal-title-container {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-}
-
 .goal-meta {
   font-size: 0.9rem;
   color: var(--color-text-muted);
@@ -338,37 +249,4 @@
 .goal-funding-note {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
-}
-
-.goal-time-rem {
-  font-size: 0.8rem;
-  color: var(--color-primary);
-}
-
-.goal-actions {
-  display: flex;
-  gap: var(--spacing-sm);
-}
-
-.goal-progress-container {
-  width: 100%;
-  margin-top: var(--spacing-xs);
-}
-
-.goal-prog-header {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.8rem;
-  margin-bottom: var(--spacing-xs);
-}
-
-.goal-prog-bg {
-  height: var(--spacing-sm);
-  background: var(--color-border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-}
-
-.goal-prog-fill {
-  height: 100%;
 }

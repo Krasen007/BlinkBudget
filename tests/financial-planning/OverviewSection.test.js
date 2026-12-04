@@ -6,7 +6,6 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { JSDOM } from 'jsdom';
 import { OverviewSection } from '../../src/views/financial-planning/OverviewSection.js';
 
 // Mock dependencies
@@ -88,13 +87,10 @@ vi.mock('../../src/utils/financial-planning-helpers.js', () => ({
 }));
 
 describe('OverviewSection', () => {
-  let dom;
   let mockRiskAssessor;
 
   beforeEach(() => {
-    dom = new JSDOM('<!DOCTYPE html><div id="test-container"></div>');
-    global.document = dom.window.document;
-    global.window = dom.window;
+    document.body.replaceChildren();
 
     mockRiskAssessor = {
       assessEmergencyFundAdequacy: vi.fn(),
@@ -114,7 +110,7 @@ describe('OverviewSection', () => {
   it('renders the active emergency fund card without the retired module', () => {
     const section = OverviewSection({ transactions: [] });
     expect(section.querySelectorAll('.stats-card')).toHaveLength(4);
-    const card = section.querySelector('.card');
+    const card = section.querySelector('.fp-card');
     expect(card).not.toBeNull();
     expect(card.textContent).toContain('Emergency Fund');
     expect(card.textContent).toContain('insufficient expense data');

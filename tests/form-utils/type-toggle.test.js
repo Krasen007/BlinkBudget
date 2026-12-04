@@ -13,22 +13,20 @@ global.window = {
   addEventListener: vi.fn(),
 };
 
-// Mock document for DOM operations
-global.document = {
-  createElement: vi.fn(tag => {
-    const element = {
-      tagName: tag.toUpperCase(),
-      style: {},
-      addEventListener: vi.fn(),
-      classList: {
-        add: vi.fn(),
-        remove: vi.fn(),
-      },
-      appendChild: vi.fn(),
-    };
-    return element;
-  }),
-};
+// Mock document element creation for DOM operations
+vi.spyOn(document, 'createElement').mockImplementation(tag => {
+  const element = {
+    tagName: tag.toUpperCase(),
+    style: {},
+    addEventListener: vi.fn(),
+    classList: {
+      add: vi.fn(),
+      remove: vi.fn(),
+    },
+    appendChild: vi.fn(),
+  };
+  return element;
+});
 
 describe('Type Toggle Group', () => {
   beforeEach(() => {

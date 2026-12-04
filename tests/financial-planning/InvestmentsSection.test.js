@@ -1,5 +1,4 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { JSDOM } from 'jsdom';
 import { InvestmentsSection } from '../../src/views/financial-planning/InvestmentsSection.js';
 import { StorageService } from '../../src/core/storage.js';
 
@@ -63,19 +62,11 @@ vi.mock('../../src/core/storage.js', () => ({
 }));
 
 describe('InvestmentsSection', () => {
-  let dom;
   let mockChartRenderer;
   let mockActiveCharts;
 
   beforeEach(async () => {
-    dom = new JSDOM('<!DOCTYPE html><html><body></body></html>', {
-      url: 'http://localhost',
-      pretendToBeVisual: true,
-    });
-    global.window = dom.window;
-    global.document = dom.window.document;
-    global.HTMLElement = dom.window.HTMLElement;
-    global.HTMLCanvasElement = dom.window.HTMLCanvasElement;
+    document.body.replaceChildren();
 
     mockActiveCharts = new Map();
 
@@ -90,17 +81,7 @@ describe('InvestmentsSection', () => {
   });
 
   afterEach(() => {
-    // Cleanup globals to prevent test pollution
-    if (dom && dom.window) {
-      dom.window.close();
-    }
-    delete global.window;
-    delete global.document;
-    delete global.HTMLElement;
-    delete global.HTMLCanvasElement;
-
-    // Reset mock objects
-    dom = null;
+    document.body.replaceChildren();
     mockActiveCharts = null;
     mockChartRenderer = null;
 
@@ -421,7 +402,7 @@ describe('InvestmentsSection', () => {
     dateInput.value = '2024-01-10';
     section
       .querySelectorAll('.investment-form input')
-      .forEach(input => input.dispatchEvent(new dom.window.Event('input')));
+      .forEach(input => input.dispatchEvent(new Event('input')));
 
     section.querySelector('.btn-save').click();
     await new Promise(resolve => setTimeout(resolve, 0));

@@ -1,5 +1,7 @@
 import { vi } from 'vitest';
 
+const originalWindow = global.window;
+
 // Mock localStorage
 const localStorageMock = {
   getItem: vi.fn(),
@@ -20,9 +22,15 @@ const sessionStorageMock = {
   key: vi.fn(),
 };
 
-// Setup global mocks
-global.localStorage = localStorageMock;
-global.sessionStorage = sessionStorageMock;
+// Setup global mocks (jsdom 31+ makes localStorage/sessionStorage getter-only on Window)
+Object.defineProperty(global, 'localStorage', {
+  writable: true,
+  value: localStorageMock,
+});
+Object.defineProperty(global, 'sessionStorage', {
+  writable: true,
+  value: sessionStorageMock,
+});
 
 // Mock window.matchMedia
 Object.defineProperty(window, 'matchMedia', {
@@ -78,3 +86,8 @@ global.window.mobileUtils = {
   preventInputZoom: vi.fn(),
   scrollIntoViewAboveKeyboard: vi.fn(),
 };
+
+afterAll(() => {
+  global.window = originalWindow;
+  vi.restoreAllMocks();
+});
