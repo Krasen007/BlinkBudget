@@ -113,6 +113,13 @@ describe('Amount Input Factory', () => {
       expect(result.getValue()).toBe(null);
     });
 
+    test('returns null for malformed decimal input', () => {
+      const result = createAmountInput();
+      result.input.value = '1.2.3';
+
+      expect(result.getValue()).toBe(null);
+    });
+
     test('returns null for empty string', () => {
       const result = createAmountInput();
       result.input.value = '';

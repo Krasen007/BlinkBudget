@@ -53,6 +53,16 @@ describe('Form Validation Utilities', () => {
       });
     });
 
+    test.each(['1.2.3', '1,,25', '12abc', 'Infinity'])(
+      'rejects malformed amount %s',
+      value => {
+        expect(validateAmount(value)).toMatchObject({
+          valid: false,
+          value: null,
+        });
+      }
+    );
+
     test('converts negative numbers to positive', () => {
       const result = validateAmount('-50');
       expect(result).toEqual({

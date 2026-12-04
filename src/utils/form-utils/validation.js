@@ -6,16 +6,29 @@
 import { COLORS, TIMING } from '../constants.js';
 
 /**
+ * Parse an amount containing digits and at most one decimal separator.
+ * @param {string|number} value - Amount value to parse
+ * @returns {number|null} Parsed amount or null when malformed
+ */
+export const parseAmount = value => {
+  const normalized = String(value ?? '')
+    .trim()
+    .replace(/,/g, '.');
+  if (!/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized)) return null;
+
+  const amount = Number(normalized);
+  return Number.isFinite(amount) ? amount : null;
+};
+
+/**
  * Validate amount value
  * @param {string|number} value - Amount value to validate
  * @returns {Object} Validation result with valid flag and value/error
  */
 export const validateAmount = value => {
-  // Support both comma and dot by normalizing
-  const normalized = String(value).replace(/,/g, '.');
-  const amount = parseFloat(normalized);
+  const amount = parseAmount(value);
 
-  if (isNaN(amount) || amount === 0) {
+  if (amount === null || amount === 0) {
     return {
       valid: false,
       error: 'Amount is required and must be greater than 0',

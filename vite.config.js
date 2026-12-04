@@ -266,7 +266,11 @@ export default defineConfig({
       ],
       map: process.env.NODE_ENV !== 'production' ? { inline: true } : false,
     },
-    devSourcemap: true,
+  },
+  dev: {
+    sourcemap: {
+      css: true,
+    },
   },
   test: {
     // Run vitest at the workspace's physical location. This workspace is

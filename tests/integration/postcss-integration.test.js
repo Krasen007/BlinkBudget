@@ -14,7 +14,9 @@ describe('PostCSS Integration', () => {
     // Check that CSS configuration is present
     expect(viteConfig).toContain('css:');
     expect(viteConfig).toContain('postcss:');
-    expect(viteConfig).toContain('devSourcemap:');
+    expect(viteConfig).toContain('sourcemap:');
+    expect(viteConfig).toContain('css: true');
+    expect(viteConfig).not.toContain('devSourcemap:');
   });
 
   it('should have CSS linting scripts in package.json', () => {

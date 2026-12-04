@@ -5,6 +5,7 @@
 
 import { FONT_SIZES, TIMING } from '../constants.js';
 import { ClickTracker } from '../../core/click-tracking-service.js';
+import { parseAmount } from './validation.js';
 
 /**
  * Create an amount input element with mobile optimizations
@@ -185,9 +186,8 @@ export const createAmountInput = (options = {}) => {
    */
   const getValue = () => {
     // Support both comma and dot; strip leading minus (used as refund indicator)
-    const normalized = input.value.replace(/^-/, '').replace(/,/g, '.');
-    const value = parseFloat(normalized);
-    return isNaN(value) ? null : value;
+    const value = parseAmount(input.value);
+    return value === null ? null : Math.abs(value);
   };
 
   /**
