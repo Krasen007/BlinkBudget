@@ -143,6 +143,24 @@ yarn npm audit --all
 yarn snyk
 ```
 
+### Yarn resolutions
+
+The root `resolutions` in `package.json` are temporary security workarounds for
+vulnerable transitive versions identified by the November 23, 2026 dependency
+audit. Prefer upgrading the parent dependency so it selects a patched version
+without a resolution.
+
+Before adding a resolution, use `yarn why <package>` to identify the parent
+dependencies. Scope the selector to the affected dependency path when possible;
+a bare package name applies across the dependency tree. Record the related
+advisory and the parent upgrade that will let the resolution be removed.
+
+After changing resolutions, run `yarn install` to update `yarn.lock`, then run
+`yarn npm audit --all`, the affected tests, and the production build. Verify the
+result with `yarn install --immutable`. Remove each workaround once its parent
+dependency selects a patched version on its own. CI uses Yarn, so keep this
+policy in `resolutions` rather than duplicating it in npm's `overrides`.
+
 ## Security Monitoring
 
 ### Firebase Console
