@@ -210,6 +210,12 @@ export const TransactionForm = ({
     );
   });
 
+  const noteLabel = document.createElement('label');
+  noteLabel.htmlFor = 'transaction-note-input';
+  noteLabel.className = 'visually-hidden';
+  noteLabel.textContent =
+    getCopyString('transaction.notes') || 'Notes (optional)';
+
   const noteField = document.createElement('textarea');
   noteField.id = 'transaction-note-input';
   noteField.name = 'transactionNote';
@@ -238,7 +244,7 @@ export const TransactionForm = ({
 
   form.appendChild(tagSelector.container);
 
-  // Add note field directly
+  form.appendChild(noteLabel);
   form.appendChild(noteField);
 
   if (showCancelButton && onCancel) {

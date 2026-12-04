@@ -41,6 +41,7 @@
   --color-primary: var(--color-primary-500);
   --color-primary-dark: var(--color-primary-700);
   --color-primary-light: var(--color-primary-200);
+  --color-primary-text: var(--color-primary-300);
 
   /* Surface colors */
   --color-background: hsl(240, 10%, 4%);

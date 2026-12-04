@@ -161,24 +161,10 @@ const createCategoryContainer = () => {
   container.style.overflowY = 'hidden';
   container.style.webkitOverflowScrolling = 'touch';
   container.style.scrollSnapType = 'x mandatory';
-  container.style.scrollbarWidth = 'none'; // Firefox: hide scrollbar
+  container.style.scrollbarWidth = 'thin';
+  container.style.scrollbarColor = 'var(--color-border-strong) transparent';
   container.style.marginBottom = SPACING.XS;
   container.style.maxHeight = 'none'; // Override CSS max-height to prevents vertical clipping
-
-  // Hide scrollbar for WebKit browsers (Chrome, Safari) without disabling scroll
-  if (
-    typeof document !== 'undefined' &&
-    document.getElementById &&
-    !document.getElementById('category-chip-scrollbar-hide')
-  ) {
-    const styleEl = document.createElement('style');
-    styleEl.id = 'category-chip-scrollbar-hide';
-    styleEl.textContent =
-      '.category-chip-container::-webkit-scrollbar { display: none; }';
-    document.head.appendChild(styleEl);
-  }
-
-  // Remove dynamic height calculation as we use fixed rows now
 
   // Enable horizontal scrolling with mouse wheel (paged)
   let isScrolling = false;
@@ -241,10 +227,163 @@ export const createCategorySelector = (options = {}) => {
   let currentType = type;
   let currentSourceAccount = currentAccountId;
   let prioritizedCategory = initialCategory; // Track category to show first in list
+  let showAll = false;
 
   const container = createCategoryContainer();
   const categoryGroup = document.createElement('div');
   categoryGroup.appendChild(container);
+
+  const controls = document.createElement('div');
+  controls.className = 'category-chip-controls';
+  controls.style.display = 'none';
+  controls.style.alignItems = 'center';
+  controls.style.justifyContent = 'space-between';
+  controls.style.gap = SPACING.SM;
+  controls.style.marginTop = SPACING.XS;
+  controls.style.fontSize = FONT_SIZES.SM;
+  controls.style.color = 'var(--color-text-muted)';
+
+  const nav = document.createElement('div');
+  nav.style.display = 'flex';
+  nav.style.alignItems = 'center';
+  nav.style.gap = SPACING.XS;
+
+  const makeControlButton = label => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = label;
+    btn.style.minWidth = '2rem';
+    btn.style.minHeight = '2rem';
+    btn.style.padding = `0 ${SPACING.SM}`;
+    btn.style.border = `1px solid ${COLORS.BORDER}`;
+    btn.style.borderRadius = 'var(--radius-md)';
+    btn.style.background = 'var(--color-surface)';
+    btn.style.color = 'var(--color-text-main)';
+    btn.style.cursor = 'pointer';
+    return btn;
+  };
+
+  const prevBtn = makeControlButton('<');
+  if (prevBtn.setAttribute) {
+    prevBtn.setAttribute('aria-label', 'Previous category page');
+  }
+  const nextBtn = makeControlButton('>');
+  if (nextBtn.setAttribute) {
+    nextBtn.setAttribute('aria-label', 'Next category page');
+  }
+  const pageIndicator = document.createElement('span');
+  pageIndicator.style.minWidth = '4.5rem';
+  pageIndicator.style.textAlign = 'center';
+
+  nav.appendChild(prevBtn);
+  nav.appendChild(pageIndicator);
+  nav.appendChild(nextBtn);
+
+  const toggleAllBtn = makeControlButton('Show all');
+  toggleAllBtn.style.minWidth = '5.5rem';
+
+  controls.appendChild(nav);
+  controls.appendChild(toggleAllBtn);
+  categoryGroup.appendChild(controls);
+
+  const setPagedLayout = () => {
+    container.style.display = 'grid';
+    container.style.gridTemplateColumns = 'none';
+    container.style.gridTemplateRows = 'repeat(2, 1fr)';
+    container.style.gridAutoFlow = 'column';
+    const CHIP_GRID_BORDER_ALLOWANCE = '1px';
+    container.style.gridAutoColumns = `calc((100% - var(--spacing-sm) * 2) / 3 - ${CHIP_GRID_BORDER_ALLOWANCE})`;
+    container.style.overflowX = 'auto';
+    container.style.overflowY = 'hidden';
+    container.style.scrollSnapType = 'x mandatory';
+    container.style.maxHeight = 'none';
+  };
+
+  const setWrappedLayout = () => {
+    container.style.display = 'grid';
+    container.style.gridAutoFlow = 'row';
+    container.style.gridTemplateColumns =
+      'repeat(auto-fill, minmax(7rem, 1fr))';
+    container.style.gridTemplateRows = 'auto';
+    container.style.gridAutoColumns = 'unset';
+    container.style.overflowX = 'visible';
+    container.style.overflowY = 'visible';
+    container.style.scrollSnapType = 'none';
+    container.style.maxHeight = 'none';
+  };
+
+  const getItemCount = () => {
+    if (currentType === 'transfer') {
+      return accounts.filter(a => a.id !== currentSourceAccount).length;
+    }
+    const checkboxCategoryNames = new Set(
+      CustomCategoryService.getCheckboxCategories().map(c => c.name)
+    );
+    return (
+      CustomCategoryService.getAllCategoryNames(currentType) || []
+    ).filter(name => !checkboxCategoryNames.has(name)).length;
+  };
+
+  const updateControls = () => {
+    const count = getItemCount();
+    const pageSize = 6;
+    const pageCount = Math.max(1, Math.ceil(count / pageSize));
+    const needsPaging = count > pageSize;
+
+    controls.style.display = needsPaging ? 'flex' : 'none';
+    toggleAllBtn.textContent = showAll ? 'Show pages' : `Show all (${count})`;
+    nav.style.visibility = showAll ? 'hidden' : 'visible';
+
+    if (!needsPaging || showAll) {
+      pageIndicator.textContent = showAll ? `All ${count}` : '';
+      prevBtn.disabled = true;
+      nextBtn.disabled = true;
+      prevBtn.style.opacity = '0.5';
+      nextBtn.style.opacity = '0.5';
+      return;
+    }
+
+    const pageWidth = container.clientWidth || 1;
+    const currentPage = Math.min(
+      pageCount,
+      Math.max(1, Math.round((container.scrollLeft || 0) / pageWidth) + 1)
+    );
+    pageIndicator.textContent = `Page ${currentPage} of ${pageCount}`;
+    prevBtn.disabled = currentPage <= 1;
+    nextBtn.disabled = currentPage >= pageCount;
+    prevBtn.style.opacity = prevBtn.disabled ? '0.5' : '1';
+    nextBtn.style.opacity = nextBtn.disabled ? '0.5' : '1';
+  };
+
+  prevBtn.addEventListener('click', () => {
+    container.scrollBy({
+      left: -(container.clientWidth || 0),
+      behavior: 'smooth',
+    });
+    setTimeout(updateControls, 150);
+  });
+
+  nextBtn.addEventListener('click', () => {
+    container.scrollBy({
+      left: container.clientWidth || 0,
+      behavior: 'smooth',
+    });
+    setTimeout(updateControls, 150);
+  });
+
+  toggleAllBtn.addEventListener('click', () => {
+    showAll = !showAll;
+    if (showAll) {
+      setWrappedLayout();
+    } else {
+      setPagedLayout();
+    }
+    render();
+  });
+
+  container.addEventListener('scroll', () => {
+    updateControls();
+  });
 
   /**
    * Render categories or transfer accounts
@@ -262,6 +401,7 @@ export const createCategorySelector = (options = {}) => {
         msg.style.color = 'var(--color-text-muted)';
         msg.style.fontSize = FONT_SIZES.SM;
         container.appendChild(msg);
+        updateControls();
         return;
       }
 
@@ -304,6 +444,7 @@ export const createCategorySelector = (options = {}) => {
 
         container.appendChild(chip);
       });
+      updateControls();
     } else {
       // Standard Categories (exclude expense flags shown as checkboxes)
       const checkboxCategoryNames = new Set(
@@ -355,7 +496,7 @@ export const createCategorySelector = (options = {}) => {
         return result;
       };
 
-      const processedCats = reorderForVisualLayout(rawCats);
+      const processedCats = showAll ? rawCats : reorderForVisualLayout(rawCats);
 
       processedCats.forEach((cat, index) => {
         let chip;
@@ -419,7 +560,7 @@ export const createCategorySelector = (options = {}) => {
         }
 
         // Apply page snapping logic: Only the start of a "page" (6 items) should snap
-        if (index % 6 === 0) {
+        if (!showAll && index % 6 === 0) {
           chip.style.scrollSnapAlign = 'start';
         } else {
           chip.style.scrollSnapAlign = 'none';
@@ -427,6 +568,7 @@ export const createCategorySelector = (options = {}) => {
 
         container.appendChild(chip);
       });
+      updateControls();
     }
   };
 
@@ -439,6 +581,8 @@ export const createCategorySelector = (options = {}) => {
     selectedCategory = null;
     selectedToAccount = null;
     prioritizedCategory = null; // Reset priority when manually changing type
+    showAll = false;
+    setPagedLayout();
     render();
   };
 

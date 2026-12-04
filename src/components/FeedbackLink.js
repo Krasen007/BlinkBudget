@@ -4,6 +4,7 @@
  */
 
 import { SPACING, FONT_SIZES } from '../utils/constants.js';
+import { ExpandableSection } from './ExpandableSection.js';
 
 export const FeedbackLink = () => {
   const section = document.createElement('div');
@@ -36,7 +37,7 @@ export const FeedbackLink = () => {
   githubLink.href = 'https://github.com/Krasen007/BlinkBudget/issues';
   githubLink.target = '_blank';
   githubLink.rel = 'noopener noreferrer';
-  githubLink.textContent = '📝 Open GitHub Issues';
+  githubLink.textContent = 'Open GitHub Issues';
   githubLink.style.cssText = `
     display: inline-block;
     background: var(--color-primary);
@@ -47,7 +48,7 @@ export const FeedbackLink = () => {
     font-weight: 600;
     font-size: ${FONT_SIZES.BASE};
     transition: background-color 0.2s ease;
-    margin-bottom: ${SPACING.LG};
+    margin-bottom: ${SPACING.MD};
   `;
 
   githubLink.addEventListener('mouseenter', () => {
@@ -60,25 +61,13 @@ export const FeedbackLink = () => {
 
   section.appendChild(githubLink);
 
-  // Guide Section
-  const guideSection = document.createElement('div');
-  guideSection.style.cssText = `
+  const guideContent = document.createElement('div');
+  guideContent.style.cssText = `
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: 8px;
     padding: ${SPACING.MD};
-    margin-top: ${SPACING.MD};
   `;
-
-  const guideTitle = document.createElement('h4');
-  guideTitle.textContent = '📝 How to Report Issues';
-  guideTitle.style.cssText = `
-    margin: 0 0 ${SPACING.SM} 0;
-    font-size: ${FONT_SIZES.BASE};
-    font-weight: 600;
-    color: var(--color-text);
-  `;
-  guideSection.appendChild(guideTitle);
 
   const guideSteps = document.createElement('ul');
   guideSteps.style.cssText = `
@@ -86,53 +75,49 @@ export const FeedbackLink = () => {
     padding-left: ${SPACING.LG};
     color: var(--color-text-muted);
     font-size: ${FONT_SIZES.SM};
-    line-height: 1.4;
+    line-height: 1.5;
   `;
 
   const steps = [
-    'Click the link above to open GitHub Issues',
-    'Click "New issue" to report a bug or request a feature',
-    'Describe your issue clearly with steps to reproduce (if applicable)',
-    'Add screenshots if helpful',
-    "Submit and we'll review your feedback",
+    'Describe what happened and the steps to reproduce it.',
+    'Include your browser/device and an optional screenshot if it helps.',
+    'Search existing issues first to avoid duplicates.',
   ];
 
   steps.forEach(step => {
     const li = document.createElement('li');
     li.textContent = step;
-    li.style.cssText = `
-      margin-bottom: ${SPACING.XS};
-    `;
+    li.style.marginBottom = SPACING.XS;
     guideSteps.appendChild(li);
   });
 
-  guideSection.appendChild(guideSteps);
+  guideContent.appendChild(guideSteps);
 
-  // Additional Info
-  const additionalInfo = document.createElement('div');
-  additionalInfo.style.cssText = `
+  const existingIssues = document.createElement('a');
+  existingIssues.href = 'https://github.com/Krasen007/BlinkBudget/issues';
+  existingIssues.target = '_blank';
+  existingIssues.rel = 'noopener noreferrer';
+  existingIssues.textContent = 'View existing issues';
+  existingIssues.style.cssText = `
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     margin-top: ${SPACING.SM};
-    padding-top: ${SPACING.SM};
-    border-top: 1px solid var(--color-border);
+    color: var(--color-primary-text);
     font-size: ${FONT_SIZES.SM};
-    color: var(--color-text-muted);
-    text-align: center;
+    text-decoration: underline;
   `;
-  const issueLink = document.createElement('a');
-  issueLink.href = 'https://github.com/Krasen007/BlinkBudget/issues';
-  issueLink.target = '_blank';
-  issueLink.style.color = 'var(--color-primary)';
-  issueLink.textContent = 'view existing issues';
-  additionalInfo.textContent = 'You can also ';
-  additionalInfo.appendChild(issueLink);
-  additionalInfo.appendChild(
-    document.createTextNode(
-      ' to see if your problem has already been reported.'
-    )
-  );
+  guideContent.appendChild(existingIssues);
 
-  guideSection.appendChild(additionalInfo);
-  section.appendChild(guideSection);
+  const guide = ExpandableSection({
+    title: 'How to Report Issues',
+    icon: '??',
+    defaultExpanded: false,
+    storageKey: 'settings-feedback-guide-expanded',
+    content: guideContent,
+  });
+
+  section.appendChild(guide.container);
 
   return section;
 };

@@ -65,7 +65,13 @@ const createPasswordResetModal = () => {
     lineHeight: '1.5',
   });
 
+  const emailLabel = document.createElement('label');
+  emailLabel.htmlFor = 'reset-email-input';
+  emailLabel.textContent = 'Email address';
+  emailLabel.className = 'visually-hidden';
+
   const emailInput = document.createElement('input');
+  emailInput.id = 'reset-email-input';
   emailInput.type = 'email';
   emailInput.placeholder = 'Email address';
   emailInput.required = true;
@@ -155,6 +161,7 @@ const createPasswordResetModal = () => {
 
   modalContent.appendChild(title);
   modalContent.appendChild(description);
+  modalContent.appendChild(emailLabel);
   modalContent.appendChild(emailInput);
   modalContent.appendChild(errorMsg);
   modalContent.appendChild(successMsg);
@@ -209,14 +216,26 @@ export const LoginView = () => {
     gap: SPACING.MD,
   });
 
+  const emailLabel = document.createElement('label');
+  emailLabel.htmlFor = 'login-email-input';
+  emailLabel.textContent = 'Email';
+  emailLabel.className = 'visually-hidden';
+
   const emailInput = document.createElement('input');
+  emailInput.id = 'login-email-input';
   emailInput.type = 'email';
   emailInput.placeholder = 'Email';
   emailInput.required = true;
   emailInput.autocomplete = 'username';
   applyInputStyles(emailInput);
 
+  const passwordLabel = document.createElement('label');
+  passwordLabel.htmlFor = 'login-password-input';
+  passwordLabel.textContent = 'Password';
+  passwordLabel.className = 'visually-hidden';
+
   const passwordInput = document.createElement('input');
+  passwordInput.id = 'login-password-input';
   passwordInput.type = 'password';
   passwordInput.placeholder = 'Password';
   passwordInput.required = true;
@@ -562,12 +581,14 @@ export const LoginView = () => {
   Object.assign(forgotPasswordLink.style, {
     background: 'none',
     border: 'none',
-    color: COLORS.PRIMARY,
+    color: 'var(--color-primary-text)',
     cursor: 'pointer',
     fontSize: FONT_SIZES.SM,
     padding: '0',
+    minHeight: '24px',
+    alignSelf: 'flex-end',
     textAlign: 'right',
-    textDecoration: 'none',
+    textDecoration: 'underline',
   });
 
   forgotPasswordLink.addEventListener('click', () => {
@@ -575,7 +596,9 @@ export const LoginView = () => {
     document.body.appendChild(modal);
   });
 
+  form.appendChild(emailLabel);
   form.appendChild(emailInput);
+  form.appendChild(passwordLabel);
   form.appendChild(passwordWrapper);
   form.appendChild(pwRequirements);
   form.appendChild(forgotPasswordLink);

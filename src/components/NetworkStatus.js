@@ -60,8 +60,12 @@ export const NetworkStatus = () => {
       // Slide down (hide) and fade out
       container.style.transform = 'translateX(-50%) translateY(150%)';
       container.style.opacity = '0';
+      container.style.visibility = 'hidden';
+      container.setAttribute('aria-hidden', 'true');
     } else {
       // Slide up (show) and fade in
+      container.style.visibility = 'visible';
+      container.removeAttribute('aria-hidden');
       container.style.transform = 'translateX(-50%) translateY(0)';
       container.style.opacity = '1';
     }

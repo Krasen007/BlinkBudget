@@ -201,13 +201,15 @@ export const CategoryCard = (
     });
     if (relevantInsight) {
       const insightEl = document.createElement('div');
+      insightEl.className = 'category-card-insight';
       insightEl.style.fontSize = '0.75rem';
       insightEl.style.color =
         relevantInsight.type === 'warning' ? COLORS.WARNING : COLORS.SUCCESS;
       insightEl.style.marginTop = SPACING.XS;
       insightEl.style.fontStyle = 'italic';
       insightEl.style.textAlign = 'center';
-      insightEl.textContent = `💡 ${relevantInsight.message.split('.')[0]}`;
+      insightEl.textContent = `?? ${relevantInsight.message.split('.')[0]}`;
+      insightEl.title = relevantInsight.message;
       card.appendChild(insightEl);
     }
   }

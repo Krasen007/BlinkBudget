@@ -1,18 +1,15 @@
 /**
  * Landing View - Marketing landing page for BlinkBudget
- * Features hero, how-it-works, features, screenshots, and CTA sections
  */
 
 import { Router } from '../core/router.js';
 import { ButtonComponent } from '../components/Button.js';
 import '../styles/hero.css';
 
-/** Attach scroll-reveal animation to all .landing-section elements */
 const initScrollReveal = (container, observers) => {
   const sections = container.querySelectorAll('.landing-section');
   if (!sections.length) return;
 
-  // Respect prefers-reduced-motion
   const prefersReduced = window.matchMedia(
     '(prefers-reduced-motion: reduce)'
   ).matches;
@@ -42,9 +39,6 @@ const initScrollReveal = (container, observers) => {
   observers.push(observer);
 };
 
-/**
- * Shared helper to create the primary CTA button with timer cleanup tracking
- */
 const createGetStartedButton = (extraClass, timers) => {
   const getStartedBtn = ButtonComponent({
     text: 'Get Started Free',
@@ -86,45 +80,17 @@ const createHeroSection = timers => {
 
   const tagline = document.createElement('p');
   tagline.className = 'hero-tagline';
-  tagline.textContent = 'Track your expenses in 3 clicks max';
+  tagline.textContent = 'Log an expense in 3 taps.';
 
   const description = document.createElement('p');
   description.className = 'hero-description';
   description.textContent =
-    'Transform expense tracking into a swift, almost unconscious habit. ' +
-    'BlinkBudget gives you beautiful, actionable insights for smarter financial decisions — ' +
-    'all without the bloat of traditional budgeting apps. ' +
-    'Fully open source and free forever.';
+    'Enter the amount, pick a category, done. Saved offline on your device with optional cloud sync.';
 
-  // Feature pills
-  const features = document.createElement('div');
-  features.className = 'hero-features';
+  const specStrip = document.createElement('p');
+  specStrip.className = 'hero-spec-strip';
+  specStrip.textContent = 'Offline PWA • Local-first • Open source (GPL-3.0)';
 
-  const featureItems = [
-    { icon: '⚡', text: 'Lightning Fast Entry' },
-    { icon: '📱', text: 'Mobile Optimized' },
-    { icon: '📊', text: 'Beautiful Insights' },
-    { icon: '🔄', text: 'Offline Capable' },
-  ];
-
-  featureItems.forEach(({ icon, text }) => {
-    const featureItem = document.createElement('div');
-    featureItem.className = 'feature-item';
-    featureItem.setAttribute('role', 'listitem');
-    featureItem.setAttribute('tabindex', '0');
-    const iconSpan = document.createElement('span');
-    iconSpan.className = 'feature-icon';
-    iconSpan.textContent = icon;
-    iconSpan.setAttribute('aria-hidden', 'true');
-    const textSpan = document.createElement('span');
-    textSpan.textContent = text;
-    featureItem.appendChild(iconSpan);
-    featureItem.appendChild(textSpan);
-    features.appendChild(featureItem);
-  });
-  features.setAttribute('role', 'list');
-
-  // CTA button
   const buttonContainer = document.createElement('div');
   buttonContainer.className = 'hero-button-container';
 
@@ -132,20 +98,13 @@ const createHeroSection = timers => {
 
   const learnMoreLink = document.createElement('a');
   learnMoreLink.className = 'hero-learn-more';
-  learnMoreLink.textContent = 'Learn more';
-  learnMoreLink.href = '#how-it-works';
-  learnMoreLink.setAttribute(
-    'aria-label',
-    'Learn more about how BlinkBudget works'
-  );
-  const arrowDown = document.createElement('span');
-  arrowDown.textContent = ' ↓';
-  arrowDown.setAttribute('aria-hidden', 'true');
-  learnMoreLink.appendChild(arrowDown);
+  learnMoreLink.textContent = 'See how it works';
+  learnMoreLink.href = '#preview';
+  learnMoreLink.setAttribute('aria-label', 'See how BlinkBudget works');
   learnMoreLink.addEventListener('click', e => {
     e.preventDefault();
     document
-      .querySelector('.how-it-works-section')
+      .querySelector('.preview-section')
       ?.scrollIntoView({ behavior: 'smooth' });
   });
 
@@ -156,18 +115,18 @@ const createHeroSection = timers => {
   heroContent.appendChild(title);
   heroContent.appendChild(tagline);
   heroContent.appendChild(description);
-  heroContent.appendChild(features);
+  heroContent.appendChild(specStrip);
   heroContent.appendChild(buttonContainer);
 
   section.appendChild(heroContent);
   return section;
 };
 
-const createHowItWorksSection = () => {
+const createPreviewSection = () => {
   const section = document.createElement('section');
-  section.className = 'how-it-works-section landing-section';
-  section.id = 'how-it-works';
-  section.setAttribute('aria-label', 'How It Works');
+  section.className = 'preview-section landing-section';
+  section.id = 'preview';
+  section.setAttribute('aria-label', 'Preview');
   section.setAttribute('role', 'region');
 
   const container = document.createElement('div');
@@ -175,165 +134,119 @@ const createHowItWorksSection = () => {
 
   const heading = document.createElement('h2');
   heading.className = 'section-heading';
-  heading.textContent = 'How It Works';
+  heading.textContent = 'See the core screens';
 
   const subtitle = document.createElement('p');
   subtitle.className = 'section-subtitle';
   subtitle.textContent =
-    "Three clicks. That's all it takes to log an expense from purchase to entry.";
+    'One screen for logging, one for understanding, one for planning.';
 
-  const steps = document.createElement('div');
-  steps.className = 'steps-grid';
-
-  const stepData = [
+  const views = [
     {
-      step: '1',
-      icon: '💵',
-      title: 'Enter Amount',
-      description:
-        'Tap the "Add Expense" button and type in the amount. Smart defaults and quick presets make it instant.',
-    },
-    {
-      step: '2',
-      icon: '🏷️',
-      title: 'Pick Category',
-      description:
-        'Select from smart categories with time-based suggestions. Custom categories available for your unique needs.',
-    },
-    {
-      step: '3',
-      icon: '📈',
-      title: 'See Insights',
-      description:
-        'Watch beautiful visualizations of your spending habits. Know where your money goes without the math.',
-    },
-  ];
-
-  stepData.forEach(({ step, icon, title, description }) => {
-    const stepCard = document.createElement('div');
-    stepCard.className = 'step-card';
-
-    const stepNumber = document.createElement('div');
-    stepNumber.className = 'step-number';
-    stepNumber.textContent = step;
-
-    const stepIcon = document.createElement('div');
-    stepIcon.className = 'step-icon';
-    stepIcon.textContent = icon;
-
-    const stepTitle = document.createElement('h3');
-    stepTitle.className = 'step-title';
-    stepTitle.textContent = title;
-
-    const stepDesc = document.createElement('p');
-    stepDesc.className = 'step-description';
-    stepDesc.textContent = description;
-
-    stepCard.appendChild(stepNumber);
-    stepCard.appendChild(stepIcon);
-    stepCard.appendChild(stepTitle);
-    stepCard.appendChild(stepDesc);
-    steps.appendChild(stepCard);
-  });
-
-  container.appendChild(heading);
-  container.appendChild(subtitle);
-  container.appendChild(steps);
-  section.appendChild(container);
-  return section;
-};
-
-const createScreenshotsSection = () => {
-  const section = document.createElement('section');
-  section.className = 'screenshots-section landing-section';
-  section.id = 'screenshots';
-  section.setAttribute('aria-label', 'Screenshots');
-  section.setAttribute('role', 'region');
-
-  const container = document.createElement('div');
-  container.className = 'section-container';
-
-  const heading = document.createElement('h2');
-  heading.className = 'section-heading';
-  heading.textContent = 'Explore Every View';
-
-  const subtitle = document.createElement('p');
-  subtitle.className = 'section-subtitle';
-  subtitle.textContent =
-    'Designed for extreme speed, powerful insights, and total control over your money.';
-
-  const mockups = document.createElement('div');
-  mockups.className = 'screenshots-mockups';
-
-  const viewsData = [
-    {
+      id: 'entry',
+      label: '3-Tap Entry',
       src: '/screenshots/dashboard.png',
-      alt: 'BlinkBudget Main Dashboard View',
-      title: 'Main Dashboard',
-      desc: 'Instant 3-click expense logging, account balance summaries, and recent activity.',
+      alt: 'BlinkBudget dashboard showing quick expense entry and recent activity',
+      caption:
+        'Amount presets and category chips make logging a common expense take seconds.',
     },
     {
+      id: 'reports',
+      label: 'Reports',
       src: '/screenshots/reports.png',
-      alt: 'BlinkBudget Reports View',
-      title: 'Visual Reports & Analytics',
-      desc: 'Category breakdowns, spending trends, and clear visual charts to understand your money.',
+      alt: 'BlinkBudget reports view showing spending breakdowns and trends',
+      caption:
+        'Monthly totals and category breakdowns show where money went without extra setup.',
     },
     {
+      id: 'planning',
+      label: 'Planning',
       src: '/screenshots/financial-planning.png',
-      alt: 'BlinkBudget Financial Planning View',
-      title: 'Financial Planning',
-      desc: 'Track savings rates, emergency fund coverage, forecasts, and long-term goals.',
+      alt: 'BlinkBudget planning view showing savings and forecast information',
+      caption:
+        'Simple planning views track goals, savings rate, and upcoming pressure points.',
     },
     {
+      id: 'settings',
+      label: 'Settings',
       src: '/screenshots/settings.png',
-      alt: 'BlinkBudget Settings View',
-      title: 'Settings & Customization',
-      desc: 'Manage accounts, custom transaction categories, offline storage, and app preferences.',
+      alt: 'BlinkBudget settings view showing accounts, categories, and preferences',
+      caption: 'Manage accounts, categories, backups, and sync from one place.',
     },
   ];
 
-  viewsData.forEach(({ src, alt, title, desc }) => {
-    const mockup = document.createElement('div');
-    mockup.className = 'mockup';
+  const tabs = document.createElement('div');
+  tabs.className = 'preview-tabs';
+  tabs.setAttribute('role', 'tablist');
+  tabs.setAttribute('aria-label', 'Preview screens');
 
-    const frame = document.createElement('div');
-    frame.className = 'mockup-frame';
+  const frame = document.createElement('div');
+  frame.className = 'preview-frame';
 
-    const img = document.createElement('img');
-    img.src = src;
-    img.alt = alt;
-    img.loading = 'lazy';
-    img.width = 600;
-    img.height = 400;
+  const image = document.createElement('img');
+  image.className = 'preview-image';
+  image.loading = 'lazy';
+  image.width = 1200;
+  image.height = 800;
 
-    frame.appendChild(img);
+  frame.appendChild(image);
 
-    const label = document.createElement('p');
-    label.className = 'mockup-label';
-    label.textContent = title;
+  const caption = document.createElement('p');
+  caption.className = 'preview-caption';
 
-    const description = document.createElement('p');
-    description.className = 'mockup-desc';
-    description.textContent = desc;
+  const tabButtons = [];
 
-    mockup.appendChild(frame);
-    mockup.appendChild(label);
-    mockup.appendChild(description);
-    mockups.appendChild(mockup);
+  const selectTab = index => {
+    const view = views[index];
+    image.src = view.src;
+    image.alt = view.alt;
+    caption.textContent = view.caption;
+    tabButtons.forEach((btn, i) => {
+      const selected = i === index;
+      btn.classList.toggle('is-active', selected);
+      btn.setAttribute('aria-selected', String(selected));
+      btn.setAttribute('tabindex', selected ? '0' : '-1');
+    });
+  };
+
+  views.forEach((view, index) => {
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.className = 'preview-tab';
+    tab.textContent = view.label;
+    tab.setAttribute('role', 'tab');
+    tab.id = `preview-tab-${view.id}`;
+    tab.addEventListener('click', () => selectTab(index));
+    tab.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const next =
+        e.key === 'ArrowRight'
+          ? (index + 1) % views.length
+          : (index - 1 + views.length) % views.length;
+      selectTab(next);
+      tabButtons[next].focus();
+    });
+    tabs.appendChild(tab);
+    tabButtons.push(tab);
   });
+
+  selectTab(0);
 
   container.appendChild(heading);
   container.appendChild(subtitle);
-  container.appendChild(mockups);
+  container.appendChild(tabs);
+  container.appendChild(frame);
+  container.appendChild(caption);
   section.appendChild(container);
   return section;
 };
 
-const createFeaturesSection = () => {
+const createCapabilitiesSection = () => {
   const section = document.createElement('section');
-  section.className = 'features-section landing-section';
-  section.id = 'features';
-  section.setAttribute('aria-label', 'Features');
+  section.className = 'capabilities-section landing-section';
+  section.id = 'capabilities';
+  section.setAttribute('aria-label', 'Capabilities');
   section.setAttribute('role', 'region');
 
   const container = document.createElement('div');
@@ -341,85 +254,51 @@ const createFeaturesSection = () => {
 
   const heading = document.createElement('h2');
   heading.className = 'section-heading';
-  heading.textContent = 'Everything You Need';
+  heading.textContent = 'Built for fast logging';
 
   const subtitle = document.createElement('p');
   subtitle.className = 'section-subtitle';
-  subtitle.textContent = 'Powerful features without the complexity.';
+  subtitle.textContent =
+    'Concrete mechanics, not another bloated finance dashboard.';
 
   const grid = document.createElement('div');
-  grid.className = 'features-grid';
+  grid.className = 'capabilities-grid';
 
-  const features = [
+  const items = [
     {
-      icon: '⚡',
-      title: '3-Click Expense Entry',
+      title: '3-tap entry',
       description:
-        'Log any expense in three taps. Open app, enter amount, pick category — done. Faster than writing it down.',
+        'Amount presets and frequency-sorted category chips auto-save common expenses on tap.',
     },
     {
-      icon: '📊',
-      title: 'Beautiful Reports',
+      title: 'Offline and local-first',
       description:
-        'Interactive charts and visualizations that make understanding your spending patterns effortless and even enjoyable.',
+        'Transactions are stored in localStorage so logging works with no signal; sign-in sync is optional.',
     },
     {
-      icon: '📱',
-      title: 'Mobile First & PWA',
+      title: 'Monthly breakdowns and budgets',
       description:
-        'Install on your phone like a native app. Works offline, syncs when online. No app store needed.',
+        'Category totals, spending trends, and budget thresholds show what changed this month.',
     },
     {
-      icon: '🎯',
-      title: 'Savings Goals',
+      title: 'Your data, exportable',
       description:
-        'Set and track savings goals with visual progress indicators. Stay motivated as you watch your savings grow.',
-    },
-    {
-      icon: '🔄',
-      title: 'Offline Capable',
-      description:
-        'Your data lives on your device first. Log expenses even without internet — syncs seamlessly when you reconnect.',
-    },
-    {
-      icon: '🔒',
-      title: 'Privacy First',
-      description:
-        'Local-first storage with optional encrypted cloud sync. Your financial data stays under your control.',
-    },
-    {
-      icon: '💡',
-      title: 'Actionable Insights',
-      description:
-        'Get smart alerts about unusual spending, budget comparisons, and personalized suggestions to save more.',
-    },
-    {
-      icon: '📈',
-      title: 'Financial Planning',
-      description:
-        'Plan ahead with forecasting tools, balance projections, and cost-of-living summaries that keep you informed.',
+        'Export CSV or JSON backups anytime. Open-source GPL-3.0 with no ads.',
     },
   ];
 
-  features.forEach(({ icon, title, description }) => {
-    const card = document.createElement('div');
-    card.className = 'feature-card';
-    card.setAttribute('role', 'article');
-
-    const cardIcon = document.createElement('div');
-    cardIcon.className = 'feature-card-icon';
-    cardIcon.textContent = icon;
-    cardIcon.setAttribute('aria-hidden', 'true');
+  items.forEach(({ title, description }) => {
+    const card = document.createElement('article');
+    card.className = 'capability-card';
 
     const cardTitle = document.createElement('h3');
-    cardTitle.className = 'feature-card-title';
+    cardTitle.className = 'capability-title';
     cardTitle.textContent = title;
 
     const cardDesc = document.createElement('p');
-    cardDesc.className = 'feature-card-description';
+    cardDesc.className = 'capability-description';
     cardDesc.textContent = description;
 
-    card.appendChild(cardIcon);
     card.appendChild(cardTitle);
     card.appendChild(cardDesc);
     grid.appendChild(card);
@@ -446,12 +325,12 @@ const createCTASection = timers => {
 
   const heading = document.createElement('h2');
   heading.className = 'cta-heading';
-  heading.textContent = 'Start Tracking Your Money in Seconds';
+  heading.textContent = 'Start logging in seconds';
 
   const description = document.createElement('p');
   description.className = 'cta-description';
   description.textContent =
-    'Join BlinkBudget and transform the way you track expenses. No credit card, no commitment — just a faster way to understand your finances.';
+    'Start logging locally in seconds - sign in later only if you want sync.';
 
   const buttonContainer = document.createElement('div');
   buttonContainer.className = 'cta-button-container';
@@ -513,7 +392,7 @@ const createFooter = () => {
 
   const copyright = document.createElement('div');
   copyright.className = 'footer-copyright';
-  copyright.textContent = `© ${new Date().getFullYear()} BlinkBudget. Open source (GPL-3.0).`;
+  copyright.textContent = `c ${new Date().getFullYear()} BlinkBudget. Open source (GPL-3.0).`;
 
   container.appendChild(brand);
   container.appendChild(links);
@@ -526,23 +405,17 @@ export const LandingView = () => {
   const container = document.createElement('div');
   container.className = 'view-landing';
 
-  /** Per-instance observer tracking for proper cleanup */
   const observers = [];
-  /** Per-instance timer tracking for proper cleanup */
   const timers = [];
 
   container.appendChild(createHeroSection(timers));
-  container.appendChild(createHowItWorksSection());
-  container.appendChild(createScreenshotsSection());
-  container.appendChild(createFeaturesSection());
+  container.appendChild(createPreviewSection());
+  container.appendChild(createCapabilitiesSection());
   container.appendChild(createCTASection(timers));
   container.appendChild(createFooter());
 
-  // Initialize scroll-reveal after elements are in the DOM tree
-  // Use rAF to ensure layout is complete before measuring
   requestAnimationFrame(() => initScrollReveal(container, observers));
 
-  /** Cleanup: disconnect all IntersectionObservers and clear pending timers */
   container.cleanup = () => {
     observers.forEach(obs => obs.disconnect());
     observers.length = 0;

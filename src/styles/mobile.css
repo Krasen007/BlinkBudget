@@ -252,17 +252,12 @@
 }
 
 .mobile-nav-item.active {
-  color: var(--color-primary);
-  background: hsl(
-    var(--primary-hue),
-    var(--primary-sat),
-    var(--primary-light),
-    0.1
-  );
+  color: var(--color-primary-text);
+  background: rgb(136, 114, 243, 0.08);
 }
 
 .mobile-nav-item.active .mobile-nav-label {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .mobile-nav-icon {

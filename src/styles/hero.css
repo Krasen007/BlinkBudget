@@ -1,9 +1,5 @@
 /* Hero Styles - Landing Page Only */
 
-/* ============================================
-   Hero Section
-   ============================================ */
-
 .hero-section {
   display: flex;
   flex-direction: column;
@@ -52,7 +48,7 @@
 
 .hero-tagline {
   font-size: var(--font-size-fluid-lg);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 600;
   margin: 0 0 var(--spacing-lg) 0;
 }
@@ -62,50 +58,14 @@
   color: var(--color-text-muted);
   max-width: 600px;
   line-height: 1.6;
-  margin: 0 0 var(--spacing-xl) 0;
+  margin: 0 0 var(--spacing-md) 0;
 }
 
-.hero-features {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--spacing-sm) var(--spacing-md);
-  margin-bottom: var(--spacing-xl);
-  max-width: 600px;
-  width: 100%;
-}
-
-.feature-item {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  background: transparent;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
+.hero-spec-strip {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
-  transition:
-    color var(--transition-fast),
-    border-color var(--transition-fast);
-}
-
-.feature-item:hover,
-.feature-item:focus-visible {
-  color: var(--color-text-main);
-  border-color: var(--color-text-muted);
-  transform: none;
-  box-shadow: none;
-}
-
-.feature-item:focus-visible {
-  outline: var(--focus-width) solid var(--focus-color);
-  outline-offset: var(--focus-offset);
-}
-
-.feature-icon {
-  font-size: 1.5rem;
-  line-height: 1;
+  margin: 0 0 var(--spacing-xl) 0;
+  letter-spacing: 0.01em;
 }
 
 .hero-button-container {
@@ -149,10 +109,6 @@
   border-radius: var(--radius-md);
 }
 
-/* ============================================
-   Shared Section Styles
-   ============================================ */
-
 .landing-section {
   padding: var(--spacing-5xl) var(--spacing-md);
   background: var(--color-background);
@@ -183,212 +139,95 @@
   color: var(--color-text-muted);
   text-align: center;
   max-width: 600px;
-  margin: 0 auto var(--spacing-3xl) auto;
+  margin: 0 auto var(--spacing-2xl) auto;
   line-height: 1.6;
 }
 
-/* ============================================
-   How It Works Section
-   ============================================ */
-
-.how-it-works-section {
+.preview-section {
   scroll-margin-top: 2rem;
 }
 
-.steps-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--spacing-xl);
-  max-width: 800px;
-  margin: 0 auto;
-}
-
-.step-card {
+.preview-tabs {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: var(--spacing-2xl) var(--spacing-xl);
-  background: var(--color-background);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  position: relative;
-  transition:
-    transform var(--transition-normal),
-    box-shadow var(--transition-normal);
-}
-
-.step-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lg);
-}
-
-.step-number {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--gradient-primary);
-  color: var(--color-text-main);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   justify-content: center;
-  z-index: 1;
+  gap: var(--spacing-sm);
+  margin: 0 auto var(--spacing-lg);
 }
 
-.step-icon {
-  font-size: 2.5rem;
-  margin-bottom: var(--spacing-md);
-  line-height: 1;
-}
-
-.step-title {
-  font-size: var(--font-size-fluid-lg);
-  font-weight: 600;
-  color: var(--color-text-main);
-  margin: 0 0 var(--spacing-sm) 0;
-  font-family: var(--font-heading);
-}
-
-.step-description {
-  font-size: var(--font-size-fluid-sm);
-  color: var(--color-text-muted);
-  line-height: 1.6;
-  margin: 0;
-  max-width: 320px;
-}
-
-/* ============================================
-   Screenshots Section
-   ============================================ */
-
-.screenshots-section {
-  scroll-margin-top: 2rem;
-}
-
-.screenshots-mockups {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--spacing-xl);
-  max-width: 1100px;
-  margin: 0 auto;
-}
-
-/* Uses the --md custom media (tokens.css) rather than a hand-written
-   `width >= 768px`, so this file and the rest of the app agree on where the
-   mobile breakpoint actually is. */
-@media (--md) {
-  .screenshots-mockups {
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--spacing-2xl);
-  }
-}
-
-.mockup {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-md);
-  background: var(--color-surface-elevated);
+.preview-tab {
+  min-height: 44px;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-full);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: var(--spacing-lg);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
   transition:
-    transform 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
-.mockup:hover {
-  transform: translateY(-4px);
+.preview-tab:hover {
+  color: var(--color-text-main);
+  border-color: var(--color-border-strong);
+}
+
+.preview-tab.is-active {
+  color: var(--color-primary-text);
   border-color: var(--color-primary-400);
-  box-shadow: var(--shadow-xl);
+  background: rgb(136, 114, 243, 0.08);
 }
 
-.mockup-frame {
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-xl);
-  background: var(--color-surface);
-  line-height: 0;
-  width: 100%;
-}
-
-.mockup-frame img {
-  display: block;
-  width: 100%;
-  height: auto;
-  object-fit: cover;
-}
-
-.mockup-label {
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--color-text-main);
-  margin: var(--spacing-xs) 0 0 0;
-  text-align: center;
-}
-
-.mockup-desc {
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
-  margin: 0;
-  text-align: center;
-  line-height: 1.4;
-}
-
-/* ============================================
-   Features Section
-   ============================================ */
-
-.features-section {
-  scroll-margin-top: 2rem;
-}
-
-.features-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--spacing-lg);
-  max-width: 800px;
-  margin: 0 auto;
-}
-
-.feature-card {
-  display: flex;
-  flex-direction: column;
-  padding: var(--spacing-xl);
-  background: var(--color-background);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  transition:
-    transform var(--transition-normal),
-    box-shadow var(--transition-normal);
-  outline: none;
-}
-
-.feature-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lg);
-}
-
-.feature-card:focus-visible {
+.preview-tab:focus-visible {
   outline: var(--focus-width) solid var(--focus-color);
   outline-offset: var(--focus-offset);
 }
 
-.feature-card-icon {
-  font-size: 2rem;
-  margin-bottom: var(--spacing-md);
-  line-height: 1;
+.preview-frame {
+  max-width: 980px;
+  margin: 0 auto;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-xl);
+  background: var(--color-surface);
 }
 
-.feature-card-title {
+.preview-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.preview-caption {
+  max-width: 640px;
+  margin: var(--spacing-md) auto 0;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+}
+
+.capabilities-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-lg);
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.capability-card {
+  padding: var(--spacing-xl);
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.capability-title {
   font-size: var(--font-size-fluid-base);
   font-weight: 600;
   color: var(--color-text-main);
@@ -396,16 +235,12 @@
   font-family: var(--font-heading);
 }
 
-.feature-card-description {
+.capability-description {
   font-size: var(--font-size-fluid-sm);
   color: var(--color-text-muted);
   line-height: 1.6;
   margin: 0;
 }
-
-/* ============================================
-   CTA Section
-   ============================================ */
 
 .cta-section {
   background: var(--color-surface);
@@ -453,10 +288,6 @@
   min-height: 52px;
   min-width: 220px;
 }
-
-/* ============================================
-   Footer
-   ============================================ */
 
 .landing-footer {
   padding: var(--spacing-2xl) var(--spacing-md);
@@ -525,30 +356,11 @@
   color: var(--color-text-muted);
 }
 
-/* ============================================
-   Animations
-   ============================================ */
-
-/* Reduce motion for users who prefer it */
 @media (prefers-reduced-motion: reduce) {
   .hero-section {
     animation: none;
   }
-
-  .step-card,
-  .feature-card {
-    transition: none;
-  }
-
-  .step-card:hover,
-  .feature-card:hover {
-    transform: none;
-  }
 }
-
-/* ============================================
-   Responsive - Small Mobile (sm)
-   ============================================ */
 
 @media (--sm) {
   .hero-section {
@@ -568,16 +380,6 @@
     font-size: var(--font-size-lg);
   }
 
-  .hero-features {
-    grid-template-columns: 1fr;
-    gap: var(--spacing-sm);
-  }
-
-  .feature-item {
-    padding: var(--spacing-sm);
-    font-size: var(--font-size-xs);
-  }
-
   .hero-description {
     font-size: var(--font-size-sm);
   }
@@ -594,11 +396,7 @@
     font-size: var(--font-size-sm);
   }
 
-  .step-card {
-    padding: var(--spacing-xl) var(--spacing-md);
-  }
-
-  .feature-card {
+  .capability-card {
     padding: var(--spacing-lg);
   }
 
@@ -610,10 +408,6 @@
     font-size: var(--font-size-sm);
   }
 }
-
-/* ============================================
-   Responsive - Tablet (md)
-   ============================================ */
 
 @media (--md) {
   .hero-title {
@@ -628,33 +422,11 @@
     font-size: var(--font-size-fluid-base);
   }
 
-  .hero-features {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    max-width: 480px;
-  }
-
   .section-heading {
     font-size: var(--font-size-fluid-3xl);
   }
 
-  .steps-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--spacing-lg);
-  }
-
-  .step-card {
-    padding: var(--spacing-2xl) var(--spacing-lg);
-  }
-
-  .screenshots-mockups {
-    flex-direction: row;
-    justify-content: center;
-    align-items: flex-start;
-    gap: var(--spacing-3xl);
-  }
-
-  .features-grid {
+  .capabilities-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: var(--spacing-xl);
   }
@@ -674,10 +446,6 @@
     text-align: left;
   }
 }
-
-/* ============================================
-   Responsive - Desktop (lg)
-   ============================================ */
 
 @media (--lg) {
   .hero-title {
@@ -704,9 +472,8 @@
     font-size: var(--font-size-fluid-base);
   }
 
-  .features-grid {
-    grid-template-columns: repeat(2, 1fr);
-    max-width: 900px;
+  .capabilities-grid {
+    max-width: 1000px;
   }
 
   .cta-section {
@@ -720,10 +487,6 @@
   }
 }
 
-/* ============================================
-   Landing View - Allow scrolling & full width
-   ============================================ */
-
 .view-landing {
   overflow-y: auto;
   height: auto;
@@ -731,7 +494,6 @@
   scrollbar-gutter: stable;
 }
 
-/* Override #app max-width constraint for landing page to allow full-width sections */
 body:has(.view-landing) #app {
   max-width: 100%;
 }
@@ -744,13 +506,11 @@ body:has(.view-landing) #app {
     var(--spacing-md);
 }
 
-/* Hide mobile navigation on landing page */
 .view-landing ~ .mobile-nav,
 body:has(.view-landing) .mobile-nav {
   display: none !important;
 }
 
-/* Hide network status on landing page */
 .view-landing ~ .network-status,
 body:has(.view-landing) .network-status {
   display: none !important;

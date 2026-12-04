@@ -385,15 +385,21 @@ export const AccountSection = () => {
           margin-bottom: 2px;
         `;
 
-        const accountType = document.createElement('div');
-        accountType.textContent = getAccountTypeLabel(account.type);
-        accountType.style.cssText = `
-          font-size: var(--font-size-sm);
-          color: ${COLORS.TEXT_MUTED};
-        `;
+        const typeLabel = getAccountTypeLabel(account.type);
+        const shouldShowType =
+          account.name.trim().toLowerCase() !== typeLabel.trim().toLowerCase();
 
         accountInfo.appendChild(accountName);
-        accountInfo.appendChild(accountType);
+
+        if (shouldShowType) {
+          const accountType = document.createElement('div');
+          accountType.textContent = typeLabel;
+          accountType.style.cssText = `
+            font-size: var(--font-size-sm);
+            color: ${COLORS.TEXT_MUTED};
+          `;
+          accountInfo.appendChild(accountType);
+        }
 
         const actionsContainer = document.createElement('div');
         actionsContainer.style.display = 'flex';
@@ -701,8 +707,8 @@ export const AccountSection = () => {
         deleteBtn.textContent = 'Delete';
         deleteBtn.style.cssText = `
           padding: ${SPACING.XS} ${SPACING.SM};
-          background: ${COLORS.ERROR};
-          color: var(--color-on-primary, #fff);
+          background: var(--color-error-dark);
+          color: #fff;
           border: none;
           border-radius: var(--radius-sm);
           font-size: ${FONT_SIZES.SM};

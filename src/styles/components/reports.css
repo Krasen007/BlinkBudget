@@ -441,11 +441,19 @@
   }
 
   /* Apply text overflow only on mobile */
-  .category-card > div {
+  .category-card > div:not(.category-card-insight) {
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
     min-width: 0 !important;
+  }
+
+  .category-card .category-card-insight {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
   }
 }
 

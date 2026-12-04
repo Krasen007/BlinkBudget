@@ -17,6 +17,7 @@ import {
 } from '../utils/enhanced-empty-states.js';
 import { Router } from '../core/router.js';
 import { CustomCategoryService } from '../core/custom-category-service.js';
+import { openConfirmDialog } from '../utils/confirm-dialog-loader.js';
 
 export const TransactionList = ({
   transactions,
@@ -77,6 +78,7 @@ export const TransactionList = ({
   metricsDisplay.style.textAlign = 'right';
   metricsDisplay.setAttribute('role', 'button');
   metricsDisplay.setAttribute('tabindex', '0');
+  metricsDisplay.setAttribute('aria-label', 'Clear speed tracking history');
   metricsDisplay.style.cursor = 'pointer';
   metricsDisplay.title = 'Click to clear tracking history';
 
@@ -92,23 +94,37 @@ export const TransactionList = ({
   metricsDisplay.appendChild(clicksText);
   metricsDisplay.appendChild(timeText);
 
-  // Add click handler to clear tracking history
   metricsDisplay.addEventListener('click', async e => {
     e.preventDefault();
     e.stopPropagation();
 
-    ClickTracker.clearHistory();
+    const currentMetrics = ClickTracker.getAverageMetrics();
+    if (
+      currentMetrics.averageClicks === 0 &&
+      currentMetrics.averageDuration === 0
+    ) {
+      return;
+    }
 
-    // Update display immediately
-    const newMetrics = ClickTracker.getAverageMetrics();
-    clicksText.textContent = `${newMetrics.averageClicks} clicks avg`;
-    timeText.textContent = `${newMetrics.averageDuration}s avg`;
+    await openConfirmDialog({
+      title: 'Clear Speed Metrics',
+      message:
+        'Reset your click and entry-time averages? This cannot be undone.',
+      confirmText: 'Clear',
+      cancelText: 'Cancel',
+      onConfirm: () => {
+        ClickTracker.clearHistory();
 
-    // Visual feedback
-    metricsDisplay.style.color = COLORS.SUCCESS || '#10b981';
-    setTimeout(() => {
-      metricsDisplay.style.color = COLORS.TEXT_MUTED || '#6b7280';
-    }, 1000);
+        const newMetrics = ClickTracker.getAverageMetrics();
+        clicksText.textContent = `${newMetrics.averageClicks} clicks avg`;
+        timeText.textContent = `${newMetrics.averageDuration}s avg`;
+
+        metricsDisplay.style.color = COLORS.SUCCESS || '#10b981';
+        setTimeout(() => {
+          metricsDisplay.style.color = COLORS.TEXT_MUTED || '#6b7280';
+        }, 1000);
+      },
+    });
   });
 
   // Add keyboard handler for accessibility
