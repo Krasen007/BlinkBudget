@@ -344,13 +344,19 @@ export const createCategorySelector = (options = {}) => {
     }
 
     const pageWidth = container.clientWidth || 1;
-    const currentPage = Math.min(
-      pageCount,
-      Math.max(1, Math.round((container.scrollLeft || 0) / pageWidth) + 1)
+    const scrollLeft = Math.max(0, container.scrollLeft || 0);
+    const maxScroll = Math.max(
+      0,
+      container.scrollWidth - container.clientWidth
     );
+    const atStart = scrollLeft <= 1;
+    const atEnd = scrollLeft >= maxScroll - 1;
+    const currentPage = atEnd
+      ? pageCount
+      : Math.min(pageCount, Math.floor(scrollLeft / pageWidth) + 1);
     pageIndicator.textContent = `Page ${currentPage} of ${pageCount}`;
-    prevBtn.disabled = currentPage <= 1;
-    nextBtn.disabled = currentPage >= pageCount;
+    prevBtn.disabled = atStart;
+    nextBtn.disabled = atEnd;
     prevBtn.style.opacity = prevBtn.disabled ? '0.5' : '1';
     nextBtn.style.opacity = nextBtn.disabled ? '0.5' : '1';
   };

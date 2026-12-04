@@ -543,6 +543,15 @@ export const LoginView = () => {
     border: `1px solid ${COLORS.BORDER}`,
   });
 
+  const guestBtn = ButtonComponent({
+    text: 'Continue without signing in',
+    variant: 'ghost',
+    onClick: () => {
+      AuthService.startGuestSession();
+      Router.navigate('dashboard');
+    },
+  });
+
   const toggleBtn = document.createElement('button');
   toggleBtn.type = 'button';
   toggleBtn.textContent = "Don't have an account? Sign Up";
@@ -620,6 +629,7 @@ export const LoginView = () => {
   container.appendChild(form);
   container.appendChild(separator);
   container.appendChild(googleBtn);
+  container.appendChild(guestBtn);
   container.appendChild(toggleBtn);
 
   return container;

@@ -11,6 +11,10 @@ import { COLORS, TIMING } from '../constants.js';
  * @returns {number|null} Parsed amount or null when malformed
  */
 export const parseAmount = value => {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : null;
+  }
+
   const normalized = String(value ?? '')
     .trim()
     .replace(/,/g, '.');

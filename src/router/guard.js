@@ -13,6 +13,13 @@ export const routeGuard = route => {
     return true;
   }
 
+  if (
+    AuthService.isGuestSession() &&
+    ['dashboard', 'add-expense'].includes(route)
+  ) {
+    return true;
+  }
+
   // Landing page - redirect to dashboard if authenticated
   if (route === 'landing') {
     if (AuthService.isAuthenticated()) {

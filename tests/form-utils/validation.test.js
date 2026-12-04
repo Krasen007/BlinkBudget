@@ -3,6 +3,7 @@
  */
 
 import {
+  parseAmount,
   validateAmount,
   validateCategory,
   validateTransferAccount,
@@ -94,6 +95,19 @@ describe('Form Validation Utilities', () => {
     test('rejects null and undefined', () => {
       expect(validateAmount(null).valid).toBe(false);
       expect(validateAmount(undefined).valid).toBe(false);
+    });
+  });
+
+  describe('parseAmount', () => {
+    test('accepts finite numeric amounts without string conversion', () => {
+      expect(parseAmount(0.0000001)).toBe(0.0000001);
+      expect(parseAmount(Number.POSITIVE_INFINITY)).toBe(null);
+      expect(parseAmount(Number.NaN)).toBe(null);
+    });
+
+    test('continues rejecting malformed numeric strings', () => {
+      expect(parseAmount('1e-7')).toBe(null);
+      expect(parseAmount('12abc')).toBe(null);
     });
   });
 

@@ -66,6 +66,7 @@ function clearRateLimit(email) {
 // (which can last seconds, or stall entirely when offline) so local-first
 // reads — e.g. tag/label categories filtered by userId — work immediately.
 const LAST_UID_KEY = 'last_known_uid';
+const GUEST_SESSION_KEY = 'guest_session';
 
 export const AuthService = {
   user: null,
@@ -370,6 +371,20 @@ export const AuthService = {
 
   isAuthenticated() {
     return !!this.user;
+  },
+
+  startGuestSession() {
+    localStorage.setItem(GUEST_SESSION_KEY, 'true');
+    localStorage.removeItem('auth_hint');
+    localStorage.removeItem(LAST_UID_KEY);
+  },
+
+  isGuestSession() {
+    return localStorage.getItem(GUEST_SESSION_KEY) === 'true';
+  },
+
+  clearGuestSession() {
+    localStorage.removeItem(GUEST_SESSION_KEY);
   },
 
   hasAuthHint() {

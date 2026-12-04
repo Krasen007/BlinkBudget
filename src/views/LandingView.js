@@ -182,6 +182,9 @@ const createPreviewSection = () => {
 
   const frame = document.createElement('div');
   frame.className = 'preview-frame';
+  frame.id = 'preview-panel';
+  frame.setAttribute('role', 'tabpanel');
+  frame.setAttribute('tabindex', '0');
 
   const image = document.createElement('img');
   image.className = 'preview-image';
@@ -193,6 +196,7 @@ const createPreviewSection = () => {
 
   const caption = document.createElement('p');
   caption.className = 'preview-caption';
+  frame.appendChild(caption);
 
   const tabButtons = [];
 
@@ -201,6 +205,7 @@ const createPreviewSection = () => {
     image.src = view.src;
     image.alt = view.alt;
     caption.textContent = view.caption;
+    frame.setAttribute('aria-labelledby', tabButtons[index].id);
     tabButtons.forEach((btn, i) => {
       const selected = i === index;
       btn.classList.toggle('is-active', selected);
@@ -216,6 +221,7 @@ const createPreviewSection = () => {
     tab.textContent = view.label;
     tab.setAttribute('role', 'tab');
     tab.id = `preview-tab-${view.id}`;
+    tab.setAttribute('aria-controls', frame.id);
     tab.addEventListener('click', () => selectTab(index));
     tab.addEventListener('keydown', e => {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -237,7 +243,6 @@ const createPreviewSection = () => {
   container.appendChild(subtitle);
   container.appendChild(tabs);
   container.appendChild(frame);
-  container.appendChild(caption);
   section.appendChild(container);
   return section;
 };
@@ -392,7 +397,7 @@ const createFooter = () => {
 
   const copyright = document.createElement('div');
   copyright.className = 'footer-copyright';
-  copyright.textContent = `c ${new Date().getFullYear()} BlinkBudget. Open source (GPL-3.0).`;
+  copyright.textContent = `© ${new Date().getFullYear()} BlinkBudget. Open source (GPL-3.0).`;
 
   container.appendChild(brand);
   container.appendChild(links);

@@ -128,6 +128,7 @@ const initApp = () => {
 
     if (user) {
       console.log('[Main] User authenticated, starting sync...');
+      AuthService.clearGuestSession();
       localStorage.setItem('auth_hint', 'true');
 
       SyncService.startRealtimeSync(user.uid);
@@ -149,8 +150,14 @@ const initApp = () => {
 
       localStorage.removeItem('auth_hint');
       SyncService.stopSync();
-      NavigationState.clearState();
-      if (currentRoute !== 'login' && currentRoute !== 'landing') {
+      if (!AuthService.isGuestSession()) {
+        NavigationState.clearState();
+      }
+      if (
+        !AuthService.isGuestSession() &&
+        currentRoute !== 'login' &&
+        currentRoute !== 'landing'
+      ) {
         Router.navigate('landing');
       }
     }

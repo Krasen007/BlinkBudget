@@ -29,6 +29,7 @@ global.document = {
       children: [],
       scrollBy: vi.fn(),
       clientWidth: 300,
+      scrollWidth: 300,
     };
     return element;
   }),
@@ -320,5 +321,50 @@ describe('Category Chips', () => {
 
       expect(result.selectedToAccount()).toBe('acc123');
     });
+  });
+});
+
+describe('transfer pagination controls', () => {
+  test('marks a clamped partial final page as the last page', () => {
+    const accounts = Array.from({ length: 8 }, (_, index) => ({
+      id: `acc${index}`,
+      name: `Account ${index}`,
+    }));
+    const selector = createCategorySelector({
+      type: 'transfer',
+      accounts,
+      currentAccountId: 'acc0',
+    });
+    const elements = document.createElement.mock.results.map(
+      ({ value }) => value
+    );
+    const pageIndicator = elements
+      .filter(element => element.style.minWidth === '4.5rem')
+      .at(-1);
+    const prevButton = elements
+      .filter(element => element.textContent === '<')
+      .at(-1);
+    const nextButton = elements
+      .filter(element => element.textContent === '>')
+      .at(-1);
+    const scrollHandler =
+      selector.chipContainer.addEventListener.mock.calls.find(
+        ([event]) => event === 'scroll'
+      )[1];
+
+    selector.chipContainer.scrollWidth = 350;
+    selector.chipContainer.scrollLeft = 50;
+    scrollHandler();
+
+    expect(pageIndicator.textContent).toBe('Page 2 of 2');
+    expect(prevButton.disabled).toBe(false);
+    expect(nextButton.disabled).toBe(true);
+
+    selector.chipContainer.scrollLeft = 0;
+    scrollHandler();
+
+    expect(pageIndicator.textContent).toBe('Page 1 of 2');
+    expect(prevButton.disabled).toBe(true);
+    expect(nextButton.disabled).toBe(false);
   });
 });
