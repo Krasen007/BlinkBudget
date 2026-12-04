@@ -19,6 +19,8 @@ import { Router } from '../core/router.js';
 import { CustomCategoryService } from '../core/custom-category-service.js';
 import { openConfirmDialog } from '../utils/confirm-dialog-loader.js';
 
+let nextMetricsDescriptionId = 0;
+
 export const TransactionList = ({
   transactions,
   currentFilter,
@@ -82,15 +84,22 @@ export const TransactionList = ({
   metricsDisplay.style.cursor = 'pointer';
   metricsDisplay.title = 'Click to clear tracking history';
 
+  const metricsDescriptionId = `transaction-metrics-${nextMetricsDescriptionId++}`;
   const clicksText = document.createElement('span');
+  clicksText.id = `${metricsDescriptionId}-clicks`;
   clicksText.textContent = `${metrics.averageClicks} clicks avg`;
   clicksText.style.fontWeight = '500';
 
   const timeText = document.createElement('span');
+  timeText.id = `${metricsDescriptionId}-duration`;
   timeText.textContent = `${metrics.averageDuration}s avg`;
   timeText.style.fontSize = isMobile ? FONT_SIZES.XS : FONT_SIZES.SM;
   timeText.style.marginTop = SPACING.XXS;
 
+  metricsDisplay.setAttribute(
+    'aria-describedby',
+    `${clicksText.id} ${timeText.id}`
+  );
   metricsDisplay.appendChild(clicksText);
   metricsDisplay.appendChild(timeText);
 

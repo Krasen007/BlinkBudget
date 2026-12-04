@@ -171,6 +171,8 @@ const createCategoryContainer = () => {
   container.addEventListener(
     'wheel',
     e => {
+      if (container.style.gridAutoFlow !== 'column') return;
+
       if (e.deltaY !== 0) {
         e.preventDefault();
 
@@ -228,6 +230,7 @@ export const createCategorySelector = (options = {}) => {
   let currentSourceAccount = currentAccountId;
   let prioritizedCategory = initialCategory; // Track category to show first in list
   let showAll = false;
+  let currentPage = 1;
 
   const container = createCategoryContainer();
   const categoryGroup = document.createElement('div');
@@ -335,6 +338,7 @@ export const createCategorySelector = (options = {}) => {
     nav.style.visibility = showAll ? 'hidden' : 'visible';
 
     if (!needsPaging || showAll) {
+      if (!needsPaging) currentPage = 1;
       pageIndicator.textContent = showAll ? `All ${count}` : '';
       prevBtn.disabled = true;
       nextBtn.disabled = true;
@@ -343,23 +347,30 @@ export const createCategorySelector = (options = {}) => {
       return;
     }
 
-    const pageWidth = container.clientWidth || 1;
-    const scrollLeft = Math.max(0, container.scrollLeft || 0);
-    const maxScroll = Math.max(
-      0,
-      container.scrollWidth - container.clientWidth
-    );
-    const atStart = scrollLeft <= 1;
-    const atEnd = scrollLeft >= maxScroll - 1;
-    const currentPage = atEnd
-      ? pageCount
-      : Math.min(pageCount, Math.floor(scrollLeft / pageWidth) + 1);
+    currentPage = Math.min(currentPage, pageCount);
+    const pageWidth = container.clientWidth;
+    const scrollWidth = container.scrollWidth;
+    if (pageWidth > 0 && scrollWidth > 0) {
+      const scrollLeft = Math.max(0, container.scrollLeft || 0);
+      const maxScroll = Math.max(0, scrollWidth - pageWidth);
+      const atEnd = maxScroll > 1 && scrollLeft >= maxScroll - 1;
+      currentPage = atEnd
+        ? pageCount
+        : Math.min(pageCount, Math.floor(scrollLeft / pageWidth) + 1);
+    }
+
     pageIndicator.textContent = `Page ${currentPage} of ${pageCount}`;
-    prevBtn.disabled = atStart;
-    nextBtn.disabled = atEnd;
+    prevBtn.disabled = currentPage === 1;
+    nextBtn.disabled = currentPage === pageCount;
     prevBtn.style.opacity = prevBtn.disabled ? '0.5' : '1';
     nextBtn.style.opacity = nextBtn.disabled ? '0.5' : '1';
   };
+
+  const ResizeObserverConstructor = globalThis.ResizeObserver;
+  const layoutObserver =
+    typeof ResizeObserverConstructor === 'function'
+      ? new ResizeObserverConstructor(updateControls)
+      : null;
 
   prevBtn.addEventListener('click', () => {
     container.scrollBy({
@@ -605,6 +616,11 @@ export const createCategorySelector = (options = {}) => {
 
   // Initial render
   render();
+  if (layoutObserver) {
+    layoutObserver.observe(container);
+  } else {
+    globalThis.requestAnimationFrame?.(updateControls);
+  }
 
   // Listen for category updates elsewhere in the app and re-render
   const _onCategoriesUpdated = () => {
@@ -644,6 +660,7 @@ export const createCategorySelector = (options = {}) => {
     setSourceAccount,
     render,
     cleanup: () => {
+      layoutObserver?.disconnect();
       window.removeEventListener('categories-updated', _onCategoriesUpdated);
     },
   };

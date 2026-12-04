@@ -100,7 +100,6 @@ const createHeroSection = timers => {
   learnMoreLink.className = 'hero-learn-more';
   learnMoreLink.textContent = 'See how it works';
   learnMoreLink.href = '#preview';
-  learnMoreLink.setAttribute('aria-label', 'See how BlinkBudget works');
   learnMoreLink.addEventListener('click', e => {
     e.preventDefault();
     document

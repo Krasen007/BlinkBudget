@@ -256,6 +256,30 @@ describe('Category Chips', () => {
 
       expect(container.scrollBy).toHaveBeenCalledTimes(1);
     });
+
+    test('does not intercept wheel events in wrapped mode', () => {
+      const result = createCategorySelector();
+      const elements = document.createElement.mock.results.map(
+        ({ value }) => value
+      );
+      const toggleAllButton = elements.find(element =>
+        element.textContent?.startsWith('Show all')
+      );
+      const toggleHandler = toggleAllButton.addEventListener.mock.calls.find(
+        ([event]) => event === 'click'
+      )[1];
+      const wheelHandler =
+        result.chipContainer.addEventListener.mock.calls.find(
+          ([event]) => event === 'wheel'
+        )[1];
+      const wheelEvent = { deltaY: 100, preventDefault: vi.fn() };
+
+      toggleHandler();
+      wheelHandler(wheelEvent);
+
+      expect(wheelEvent.preventDefault).not.toHaveBeenCalled();
+      expect(result.chipContainer.scrollBy).not.toHaveBeenCalled();
+    });
   });
 
   describe('chip interactions', () => {
@@ -323,6 +347,78 @@ describe('Category Chips', () => {
 });
 
 describe('transfer pagination controls', () => {
+  test('refreshes paging after the selector becomes measurable', () => {
+    const previousObserver = Object.getOwnPropertyDescriptor(
+      globalThis,
+      'ResizeObserver'
+    );
+    let onResize;
+    let observer;
+    globalThis.ResizeObserver = class {
+      constructor(callback) {
+        onResize = callback;
+        observer = this;
+        this.observe = vi.fn();
+        this.disconnect = vi.fn();
+      }
+    };
+
+    const createElement = document.createElement.getMockImplementation();
+    document.createElement.mockImplementationOnce(tag => {
+      const element = createElement(tag);
+      element.clientWidth = 0;
+      element.scrollWidth = 0;
+      return element;
+    });
+
+    let selector;
+    try {
+      const accounts = Array.from({ length: 8 }, (_, index) => ({
+        id: `acc${index}`,
+        name: `Account ${index}`,
+      }));
+      selector = createCategorySelector({
+        type: 'transfer',
+        accounts,
+        currentAccountId: 'acc0',
+      });
+      const elements = document.createElement.mock.results.map(
+        ({ value }) => value
+      );
+      const pageIndicator = elements
+        .filter(element => element.style.minWidth === '4.5rem')
+        .at(-1);
+      const prevButton = elements
+        .filter(element => element.textContent === '<')
+        .at(-1);
+      const nextButton = elements
+        .filter(element => element.textContent === '>')
+        .at(-1);
+
+      expect(observer.observe).toHaveBeenCalledWith(selector.chipContainer);
+      expect(pageIndicator.textContent).toBe('Page 1 of 2');
+      expect(prevButton.disabled).toBe(true);
+      expect(nextButton.disabled).toBe(false);
+
+      selector.chipContainer.clientWidth = 300;
+      selector.chipContainer.scrollWidth = 350;
+      selector.chipContainer.scrollLeft = 50;
+      onResize();
+
+      expect(pageIndicator.textContent).toBe('Page 2 of 2');
+      expect(prevButton.disabled).toBe(false);
+      expect(nextButton.disabled).toBe(true);
+    } finally {
+      selector?.cleanup();
+      if (previousObserver) {
+        Object.defineProperty(globalThis, 'ResizeObserver', previousObserver);
+      } else {
+        delete globalThis.ResizeObserver;
+      }
+    }
+    expect(observer.disconnect).toHaveBeenCalled();
+  });
+
   test('marks a clamped partial final page as the last page', () => {
     const accounts = Array.from({ length: 8 }, (_, index) => ({
       id: `acc${index}`,
