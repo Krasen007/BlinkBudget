@@ -59,9 +59,10 @@
   - Food & Groceries, Dining & Coffee, Housing & Bills
   - Transportation, Leisure & Shopping, Personal Care
   - Plus your custom categories for complete control | src/utils/form-utils/category-chips.js:createCategoryChip() | src/core/custom-category-service.js:getAllCategoryNames()
+- **Paged category chips** - Category chips keep a 2-row paged grid with visible scrolling, a "Page X of Y" indicator, Previous/Next controls, and a "Show all (n)" / "Show pages" toggle; the layout refreshes via ResizeObserver and wheel interception is skipped in wrapped mode | src/utils/form-utils/category-chips.js:createCategorySelector()
 - **Multi-account support** (Checking, Savings, Credit Card, Cash) | src/core/Account/account-service.js:getAccounts() | src/components/TransactionForm.js:account selection
 - **Account-to-account transfers** with automatic balance updates | src/utils/form-utils/category-chips.js:transfer account rendering | src/core/transaction-service.js:updateAccountBalances()
-- **Data integrity validation** - Smart checks that recognize all transaction types while minimizing false warnings | src/core/data-integrity-service.js:validateTransaction() | src/utils/form-utils/validation.js:validation functions
+- **Data integrity validation** - Smart checks that recognize all transaction types while minimizing false warnings. Malformed amounts such as "1.2.3", "1,,25", and "12abc" are now rejected, while finite numeric inputs (including very small values like 0.0000001) are accepted | src/core/data-integrity-service.js:validateTransaction() | src/utils/form-utils/validation.js:validateAmount() | src/utils/form-utils/validation.js:parseAmount()
 - **Filter transactions by category** tap on the name to show | src/components/TransactionListItem.js:onCategoryClick handler | src/views/DashboardView.js:category filtering
 - **Date filtering functionality** tap on the name to show | src/components/TransactionListItem.js:onDateClick handler | src/views/DashboardView.js:date filtering
 - **Integrated category filtering** between Reports and Dashboard views for consistent analysis across all sections | src/views/ReportsView.js:category filter sync | src/views/DashboardView.js:category filter sync
@@ -129,6 +130,8 @@ BlinkBudget includes a comprehensive financial planning suite with 6 specialized
 - **Net Balance Chart** - Planned visualization of net worth and net balance over time for clearer portfolio trends | src/views/financial-planning/InvestmentsSection.js:InvestmentsSection() | src/core/investment-tracker.js:portfolio management
 - **Savings Rate Analysis** - Monthly and yearly savings performance | src/core/savings-goals-service.js:calculateSingleGoalProgress() | src/views/financial-planning/OverviewSection.js:savings display
 - **Key Financial Metrics** - Income-to-expense ratio, average daily spending | src/core/analytics/MetricsService.js:calculateIncomeVsExpenses() | src/views/financial-planning/OverviewSection.js:metrics display
+- **Honest emergency-fund metric** - The emergency-fund card is tied to tracked net balance but labeled as a proxy; it does not measure liquid savings | src/views/financial-planning/OverviewSection.js:createEmergencyFundCard() | src/views/financial-planning/OverviewSection.js:estimateEmergencyFundCoverage()
+- **Honest goal progress** - Goal progress uses the manually maintained balance only, and the UI discloses that it is not account- or transaction-linked | src/views/financial-planning/GoalsSection.js:GoalsSection() | src/core/savings-goals-service.js:calculateSingleGoalProgress()
 
 #### **Forecasts Section**
 
@@ -136,12 +139,15 @@ BlinkBudget includes a comprehensive financial planning suite with 6 specialized
 - **Account Balance Projections** - Future balances for all accounts up to 12 months | src/core/Account/account-balance-predictor.js:projectBalances() | src/views/financial-planning/ForecastsSection.js:balance projections
 - **Cash Flow Analysis** - Predicted cash inflows and outflows | src/core/forecast-engine.js:generateIncomeForecasts() | src/views/financial-planning/ForecastsSection.js:cash flow display
 - **Goal Connection** - Forecasts show whether your projected balance will reach an active savings goal by its target date | src/core/forecast-engine.js:\_generateGoalComparison() | src/views/financial-planning/ForecastsSection.js:goal connection card
+- **Honest forecasts** - Statistical forecasts say they are not event-based cash projections or guarantees, and the forecast-income goal projection was removed | src/core/forecast-engine.js:generateIncomeForecasts() | src/views/financial-planning/ForecastsSection.js:ForecastsSection()
 
 #### **Investments Section**
 
-- **Manual portfolio holdings** - Track investments with symbol, name, shares, cost basis, current value, and optional asset metadata | src/views/financial-planning/InvestmentsSection.js:InvestmentsSection() | src/core/investment-tracker.js:portfolio management
-- **Total Portfolio Value** - Quick overview of your investment portfolio worth | src/core/investment-tracker.js:calculatePortfolioValue() | src/views/financial-planning/InvestmentsSection.js:total value display
-- **Gains/Losses** - See how your investments have performed | src/core/investment-tracker.js:calculateGainsLosses() | src/views/financial-planning/InvestmentsSection.js:gains display
+- **Grouped holdings with average cost** - Purchases of the same symbol are grouped into one holding showing total shares and average cost; lots are listed oldest-first, and editing a lot's date moves it to the correct position | src/views/financial-planning/InvestmentsSection.js:InvestmentsSection() | src/core/investment-tracker.js:getHoldingsGrouped()
+- **Simple investment form** - The form asks only for symbol, shares, purchase price, and purchase date, with optional notes; the name and current-price fields were removed | src/views/financial-planning/InvestmentsSection.js:createInvestmentFormControls() | src/views/financial-planning/InvestmentsSection.js:createLotEditForm()
+- **Per-holding Add and Delete** - Each holding has a small "Add" button that opens the form pre-filled with that symbol and focuses the Shares input, and a "Delete" button that removes every purchase for that symbol after confirmation | src/views/financial-planning/InvestmentsSection.js:refreshInvestmentsList() | src/core/investment-tracker.js:removeInvestmentById()
+- **Total Portfolio Value** - Quick overview of your investment portfolio worth; Gain/Loss and Value displays were removed, so only Total remains | src/core/investment-tracker.js:calculatePortfolioValue() | src/views/financial-planning/InvestmentsSection.js:createInvestmentsList()
+- **Full-precision shares and UTC dates** - Shares are stored and displayed at full precision instead of rounded to four decimals, and purchase dates are standardized on UTC calendar dates | src/views/financial-planning/InvestmentsSection.js:formatShares() | src/core/investment-tracker.js:getHoldingsGrouped()
 
 #### **Goals Section**
 
@@ -152,6 +158,10 @@ BlinkBudget includes a comprehensive financial planning suite with 6 specialized
 - **Milestone Tracking** - Celebrate achievements along the journey | src/core/goal-planner.js:calculateGoalProgress() | src/views/financial-planning/GoalsSection.js:milestone display
 - **Cancel Button** - Added a cancel button to prevent accidental goal modifications and improve user experience during goal creation and editing
 - **Goal Cash Flow Insights** - After logging 30+ transactions, connect your spending patterns to long-term savings goals with personalized recommendations | src/views/financial-planning/GoalsSection.js:goal recommendations | src/core/savings-goals-service.js:getGoalRecommendations()
+- **Goal form labels** - Goal create and edit forms switch the visible and accessible label between "Current balance" and "Amount paid", with stable validation-error IDs and synchronized aria-invalid states | src/views/financial-planning/goals-form.js:createGoalFormControls() | src/views/financial-planning/goals-list.js:createGoalsList()
+- **Instant goal save** - Goal creation closes and clears the form immediately after saving; a shared post-save callback refreshes the list, summary, insights, and empty state so new goals show Edit/Delete controls | src/views/financial-planning/goals-form.js:createGoalFormControls() | src/views/financial-planning/GoalsSection.js:GoalsSection()
+- **Inverted option persists** - The goal planner persists the inverted option through edits, so the flag survives updates | src/core/goal-planner.js:updateGoal()
+- **Emergency-fund recommendations** - Recommendations recognize the generated "Build Emergency Fund" name and remain available when no matching goal exists; savings are no longer inferred from transaction categories | src/core/savings-goals-service.js:getGoalRecommendations()
 
 #### **Insights Section**
 
@@ -169,7 +179,7 @@ BlinkBudget includes a comprehensive financial planning suite with 6 specialized
 - **Budget Health Tracking** - Real-time status (on track, at risk, exceeded) | src/core/budget-service.js:getByCategory() | src/views/financial-planning/BudgetsSection.js:health status
 - **Overspending Alerts** - Notifications when approaching limits | src/core/budget-service.js:getByCategory() | src/views/financial-planning/BudgetsSection.js:alerts
 - **Budget Performance Reports** - Historical budget adherence analysis | src/core/budget-service.js:getAll() | src/views/financial-planning/BudgetsSection.js:performance reports
-- **Automatic Budget Suggestions** - After logging 30+ transactions, BlinkBudget suggests category budgets based on your actual spending history. Accept, adjust, or dismiss each suggestion | src/components/BudgetSuggestion.js:BudgetSuggestion() | src/core/budget-planner.js:suggestBudgets() | src/views/financial-planning/BudgetsSection.js:budget suggestions integration
+- **Automatic Budget Suggestions** - After logging 30+ transactions, BlinkBudget suggests category budgets based on your actual spending history. Accept, adjust, or dismiss each suggestion; dismissed suggestions persist across navigation and apply to the latest stored set even if storage fails | src/components/BudgetSuggestion.js:BudgetSuggestion() | src/core/budget-planner.js:suggestBudgets() | src/views/financial-planning/BudgetsSection.js:BudgetsSection() | src/utils/constants.js:STORAGE_KEYS
 - **Budgets scale with the report period** - Monthly budgets automatically scale to the selected report period (×3 for a quarter, ×12 for a year), so category cards and the summary card always show realistic limits instead of comparing a whole period against a single month | src/core/budget-service.js:getByCategory() | src/views/financial-planning/BudgetsSection.js:BudgetsSection()
 
 ### User Experience & UI
@@ -182,7 +192,9 @@ BlinkBudget includes a comprehensive financial planning suite with 6 specialized
 - **Password visibility toggle** - An eye icon in password fields lets you reveal or hide the text as you type | src/views/LoginView.js:eye button with toggle logic | src/views/LoginView.js:password visibility toggle
 - **Top-tier Security** - Advanced XSS protection, strict URL validation, comprehensive privacy compliance, and regular security patches | src/utils/security-utils.js:safeJsonParse() | src/core/privacy-service.js:privacy controls
 - **Functional component primitives** - A pure-factory Button component and DOM helpers for consistent UI behavior | src/components/Button.js:ButtonComponent | src/utils/dom-factory.js:createButton()
-- **Enhanced color schemes** with improved text contrast for better readability | src/utils/constants.js:COLOR definitions | src/styles/base.css:color scheme variables
+- **Enhanced color schemes** with improved text contrast for better readability — a --color-primary-text contrast token (primary-300) is applied to the active mobile nav, the landing hero tagline, the "Forgot Password?" link, and the settings issue link; danger buttons use dark-error styling | src/utils/constants.js:COLOR definitions | src/styles/base.css:color scheme variables
+- **Accessibility associations** - Login/reset email and password inputs and the transaction note textarea have proper label/id associations; validation errors have stable IDs, descriptions, and synchronized aria-invalid states | src/views/LoginView.js:LoginView() | src/components/TransactionForm.js:TransactionForm()
+- **Simplified landing page** - The landing page was reduced to four sections (hero, a tabbed screenshot preview, concrete capabilities, CTA/footer) with dead screenshot-wall CSS removed; the preview image and caption share a focusable tab panel with proper ARIA relationships | src/views/LandingView.js:LandingView()
 - **Improved Reports navigation** with filter preservation and breadcrumb indicators for quick category return | src/views/ReportsView.js:navigation state | src/utils/navigation-helper.js:breadcrumb navigation
 
 ### Backup & Restore
@@ -204,6 +216,7 @@ BlinkBudget provides robust data management with cloud synchronization and local
 - **Automatic Conflict Resolution** - Smart merging when data changes on multiple devices | src/core/sync-service.js:handleConflictResolution() | src/core/data-integrity-service.js:conflict resolution
 - **Offline-First Architecture** - Works perfectly offline, syncs when connection restored | src/core/sync-service.js:pullFromCloud() | src/components/NetworkStatus.js:connection monitoring
 - **Incremental Sync** - Only syncs changed data to minimize bandwidth usage | src/core/sync-service.js:pushToCloud() | src/core/transaction-service.js:change tracking
+- **Stable category sync** - Category normalization replaces changed entries with shallow copies, preserving original local objects for merge comparison, so stale local sort orders are persisted correctly | src/core/sync-service.js:SyncService
 
 #### **Data Export & Import**
 
@@ -228,6 +241,7 @@ BlinkBudget employs enterprise-grade security measures to protect your sensitive
 - **Session Management** - Automatic session timeout and renewal | src/core/auth-service.js:init() | Firebase session handling
 - **Multi-Device Security** - Secure sync across all your devices | src/core/sync-service.js:startRealtimeSync() | src/core/auth-service.js:multiDeviceAuth
 - **Account Recovery** - Safe password reset and account recovery options | src/core/auth-service.js:resetPassword() | Firebase recovery flows
+- **Guest access** - Signed-out visitors can use the dashboard and expense entry without signing in, while other protected routes remain guarded | src/views/LoginView.js:LoginView() | src/core/auth-service.js:startGuestSession() | src/router/guard.js:routeGuard()
 
 #### **Data Protection**
 
@@ -263,6 +277,7 @@ BlinkBudget delivers exceptional performance with modern web technologies:
 - **Performance Monitoring** - Built-in performance tracking and optimization | src/core/analytics-engine.js:performance tracking | Performance metrics collection
 - **No Leaked Charts** - Chart instances are destroyed when you switch financial-planning sections or leave the view, so long sessions no longer pile up dead charts in memory | src/components/NetBalanceChart.js:createNetBalanceChart() | src/views/FinancialPlanningView.js:renderSection
 - **Visible Chart Failures** - If a chart cannot be constructed, you get a readable fallback message instead of a blank card, so a broken chart is never mistaken for "no data" | src/components/ChartRenderer.js:showChartFallback() | src/components/ChartRenderer.js:ChartRenderer
+- **No Remounted Views** - Tab changes update the existing view instead of remounting it, avoiding redundant section renders and repeated planning-data loads; the router handles section changes, including browser back/forward | src/views/FinancialPlanningView.js:switchSection() | src/router/routes.js:loadCachedOrImport()
 
 #### **Progressive Web App Features**
 
@@ -299,7 +314,7 @@ BlinkBudget delivers exceptional performance with modern web technologies:
 - **Recoverable account list** - If the account list fails to render you get an inline alert with a Retry button instead of a blank panel, and Retry only re-reads the list rather than re-saving your data | src/components/AccountSection.js:AccountSection()
 - **Error messages always arrive** - If the modal bundle fails to load, a shared fallback still surfaces the message, so an error is never swallowed by a failed dialog import | src/utils/mobile-alert.js:loadMobileAlert() | src/components/AccountDeletionSection.js:AccountDeletionSection()
 - **Transaction editing** with validation | src/views/EditView.js:EditView() | src/utils/form-utils/validation.js:edit validation
-- **Simplified feedback system** - Direct GitHub issues link for bug reports and suggestions | src/views/SettingsView.js:feedback system | GitHub integration
+- **Simplified feedback system** - Direct GitHub issues link for bug reports and suggestions; the "How to report issues" section is now collapsed with a shorter checklist and a single accessible "View existing issues" link | src/views/SettingsView.js:feedback system | GitHub integration
 
 ## Tech Stack
 

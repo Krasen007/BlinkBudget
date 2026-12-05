@@ -1,54 +1,68 @@
-BlinkBudget Changelog
+# BlinkBudget v1.53
 
-=== Recent Updates ===
+## Investments
 
-• Sankey chart improvements: Made responsive and consistent with other Insights charts. Reduced minimum height to 360px, removed heavy label outlines, and added keyboard-focusable nodes labeled with category and percentage. Tooltips now appear positioned from node bounds.
+- Purchases of the same symbol now group into one holding that shows total shares and average cost. Lots are listed oldest-first, and editing a lot's date moves it to the correct position.
+- The investment form now asks only for symbol, shares, purchase price, and purchase date, with optional notes. The name and current-price fields were removed.
+- Gain/Loss and Value displays were removed from the holding summary, the lots table, and the portfolio stats bar. Only Total remains.
+- Each holding gained a small "Add" button that opens the form pre-filled with that symbol and focuses the Shares input, plus a "Delete" button that removes every purchase for that symbol after confirmation.
+- Shares are stored and shown at full precision instead of being rounded to four decimals, and the shares input accepts any decimal step.
+- Purchase dates are standardized on UTC calendar dates. Existing records keep their stored day.
 
-• Drill-down enhancements: Spending graph (month-by-month history strip) now appears when drilling into tags from Reports or account types from Explore Accounts.
+## Amount entry
 
-• Spending spike insights: Each purchase is now judged against its own category (mean + 1.5σ, minimum 5 expenses), so a €15.83 lunch isn't marked 'unusually large' just because the month also has €1.65 bus tickets. Single-purchase categories no longer show '100.0% of category spending.'
+- Malformed amounts such as "1.2.3", "1,,25", and "12abc" are now rejected by both form validation and getValue(). parseAmount accepts finite numeric inputs, including very small values like 0.0000001.
 
-• Category drill-downs: Clicking a category opens a history strip showing 12-month spending trends. Tapping a month re-filters the transaction list using the same state as the Spent-card arrows. Account filter is honored while period filters are deliberately bypassed.
+## Guest access
 
-• Data recovery: Page to read BlinkBudget data from this browser's local storage without loading the app or connecting to Firebase.
+- Signed-out visitors can now use the dashboard and expense entry without signing in. Other protected routes remain guarded.
 
-• Category reorder: Custom category sorting now correctly syncs to the cloud. reorder() writes sortOrder (0, 1, 2…) plus updatedAt, and full item array including sortOrder is sent to Firestore.
+## Landing page
 
-• Dashboard performance: Bars are now DOM buttons scaled by CSS custom properties instead of Chart.js canvas, so the dashboard doesn't wait on the lazy chart chunk.
+- The landing page was reduced to four sections: hero, a tabbed screenshot preview, concrete capabilities, and a CTA/footer. The dead screenshot-wall CSS was removed.
+- The preview image and caption now share a focusable tab panel, with tab/panel ARIA relationships updated on selection.
 
-• Tooltip improvements: Category names inserted via textContent in CashFlowSankeyCard.js. Refund-only categories now appear as inflows within refund transactions' periods.
+## Category chips
 
-• Regression coverage added for sankey-layout-utils, CashFlowSankeyCard, aggregation rules, and DashboardView integration tests.
+- The paged category grid now derives its final page from the actual scroll extent, and Previous/Next enable based on whether scrolling can move.
+- A "Show all (n)" / "Show pages" toggle and a "Page X of Y" indicator were added, with visible scrolling. The layout refreshes via ResizeObserver, and wheel interception is skipped in wrapped mode.
+- Category card insights are no longer clipped on mobile.
 
-• Lint warnings fixed.
+## Accessibility and contrast
 
-=== Earlier Updates ===
+- Average metrics in the transaction list now carry aria-describedby references. The clear-action label was kept, and a redundant aria-label was removed from the learn-more link.
+- A new --color-primary-text contrast token was applied to the active mobile nav, the landing hero tagline, the "Forgot Password?" link, and the settings issue link. Danger buttons use dark-error styling, and account settings hide the duplicate account-type line when it matches the account name.
+- Login/reset email and password inputs and the transaction note textarea now have proper label/id associations. Validation errors have stable IDs, descriptions, and synchronized aria-invalid states.
+- Speed-metrics clearing now requires confirmation, has an aria-label, and no-ops when metrics are already zero. NetworkStatus is hidden from assistive/DOM scans when online. Touch-target and semantic mobile label fixes were applied.
 
-• Cash Flow matching: Flow adjusted to match the provided chart format.
+## Feedback and support
 
-• Tag label fix: History label corrected when drilling into a tag from Reports.
+- The "How to report issues" section is now collapsed, with a shorter checklist and a single accessible "View existing issues" link.
 
-• Branch merge: Master branch merged with all accumulated changes.
+## Budgets and goals
 
-• Initial setup: BlinkBudget data recovery page created. Reads only this browser profile's local storage data; does not load the app or connect to Firebase.
-# Changelog
+- Budget-suggestion dismissals now persist across navigation and apply changes to the latest stored set. If storage fails, the in-memory change is kept.
+- Goal forms switch the visible and accessible label between "Current balance" and "Amount paid". Goal creation closes and clears the form immediately after saving, and a shared post-save callback refreshes the list, summary, insights, and empty state so new goals show Edit/Delete controls.
+- The goal planner now persists the "inverted" option through edits, so the flag survives updates.
+- Emergency-fund recommendations recognize the generated "Build Emergency Fund" name and remain available when no matching goal exists. Bulk deletion uses one snapshot for both the confirmation count and the deleted IDs.
 
-## [1.51] - 2026-11-03
+## Honest metrics
 
-### Added
+- The emergency-fund metric is tied to tracked net balance but labeled as a proxy. It does not measure liquid savings.
+- Goal progress uses the manually maintained balance only, and the UI discloses that it is not account- or transaction-linked.
+- Recommendations no longer infer savings from transaction categories. Statistical forecasts now say they are not event-based cash projections or guarantees, and the misleading forecast-income goal projection was removed.
+- Familiar labels ("Emergency Fund", "Financial Forecasts", "Forecasted Income") were restored, with limitations explained in plain language.
 
-- **Category drill-downs with 12-month history** - Tapping a category in the dashboard opens a detailed view showing how spending in that category moved over the last 12 months. The view uses fast CSS bars instead of Chart.js so it loads instantly. Tapping a month re-filters the transaction list to that period.
-- **Smarter spending spike insights** - Unusual spending is now detected per category, so a €15 lunch isn't flagged just because the same month includes cheap bus tickets. Categories with only one purchase no longer show misleading "100% of category spending" messages. Uses statistical detection (average plus 1.5x standard deviation) with a minimum of five expenses per category.
-- **Cloud sync for category reordering** - Reordering categories now persists sort order to Firestore, so your custom category order syncs across devices.
+## Sync and stability
 
-### Fixed
+- Category normalization in sync now replaces changed entries with shallow copies, preserving original local objects for merge comparison. A regression test verifies that stale local sort orders are persisted.
+- Editing a transaction now handles dashboard-filter storage errors separately, so a successful update keeps its ghost entry and still navigates.
+- Financial planning cleans up the active section and charts before showing the load-error placeholder. Tab changes update the existing view instead of remounting it, and the router now handles section changes, including browser back/forward.
+- Offline and network failures no longer cause silent no-ops or unhandled promise rejections. Lazy confirmation loading is centralized so failures show an error toast and leave destructive actions unapplied.
 
-- **Category roll-up labels** - Cross-category spending summaries now name the actual purchase (note + category) instead of showing only the category name.
-- **Lint warnings resolved** - Cleaned up ESLint warnings across the codebase.
+## Build and tooling
 
-### Under the hood
-
-- Category drill-down includes component tests and a DashboardView integration test covering month placement, viewed-month anchoring, and month tapping.
-- Spending spike detection includes regression tests for false alarms, single-purchase categories, genuine outliers, roll-up labeling, and ghost exclusion.
-
-## [1.50] - 2026-10-17
+- The caniuse-lite resolution was unified, so the production build no longer emits the Browserslist warning.
+- Vitest switched to a process-based worker pool, and DOM tests use jsdom's existing globals with cleanup to prevent mocks leaking between files.
+- Unused CSS selectors were removed (runtime badge styles kept), the obsolete Stylelint override was removed, and npm overrides were cleaned.
+- The dev server now uses dev.sourcemap.css and starts without the deprecation warning. Security updates were applied, 67 audit findings were remediated, and the seven-item implementation plan was applied in code.
