@@ -1,55 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-// Mock Firebase-dependent services BEFORE importing TransactionForm
-vi.mock('../../src/core/auth-service.js', () => ({
-  AuthService: {
-    getUserId: () => 'test-user',
-    isAuthenticated: () => false,
-    onAuthStateChanged: vi.fn(),
-  },
-}));
-
-vi.mock('../../src/core/sync-service.js', () => ({
-  SyncService: {
-    pushToCloud: vi.fn(),
-    pushToCloudSafe: vi.fn(),
-    pullFromCloud: vi.fn(),
-  },
-}));
-
-vi.mock('../../src/core/custom-category-service.js', () => ({
-  CustomCategoryService: {
-    getAll: () => [],
-    getByType: () => [],
-    getCheckboxCategories: () => [],
-    getSystemCategories: () => [],
-    getAllCategoryNames: () => [],
-  },
-}));
-
-vi.mock('../../src/core/transaction-service.js', () => ({
-  TransactionService: {
-    getAll: () => [],
-    add: vi.fn(),
-    update: vi.fn(),
-    remove: vi.fn(),
-    removeTagFromAllTransactions: vi.fn(),
-    renameTagOnAllTransactions: vi.fn(),
-  },
-}));
-
-// Mock AccountService
-vi.mock('../../src/core/Account/account-service.js', () => ({
-  AccountService: {
-    getAccounts: () => [
-      { id: 'main', name: 'Main Account' },
-      { id: 'savings', name: 'Savings' },
-    ],
-    getDefaultAccount: () => ({ id: 'main', name: 'Main Account' }),
-  },
-}));
-
-import { TransactionForm } from '../../src/components/TransactionForm.js';
+let TransactionForm;
 
 // Mock mobile utils
 global.window.mobileUtils = {
@@ -61,9 +12,58 @@ global.window.mobileUtils = {
 };
 
 describe('TransactionForm', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     document.body.innerHTML = '';
     vi.clearAllMocks();
+
+    // Isolate module cache per test to avoid cross-file vi.mock collisions
+    // (isolate: false shares the module registry across suites).
+    vi.resetModules();
+    vi.doMock('../../src/core/auth-service.js', () => ({
+      AuthService: {
+        getUserId: () => 'test-user',
+        isAuthenticated: () => false,
+        onAuthStateChanged: vi.fn(),
+      },
+    }));
+    vi.doMock('../../src/core/sync-service.js', () => ({
+      SyncService: {
+        pushToCloud: vi.fn(),
+        pushToCloudSafe: vi.fn(),
+        pullFromCloud: vi.fn(),
+      },
+    }));
+    vi.doMock('../../src/core/custom-category-service.js', () => ({
+      CustomCategoryService: {
+        getAll: () => [],
+        getByType: () => [],
+        getCheckboxCategories: () => [],
+        getSystemCategories: () => [],
+        getAllCategoryNames: () => [],
+      },
+    }));
+    vi.doMock('../../src/core/transaction-service.js', () => ({
+      TransactionService: {
+        getAll: () => [],
+        add: vi.fn(),
+        update: vi.fn(),
+        remove: vi.fn(),
+        removeTagFromAllTransactions: vi.fn(),
+        renameTagOnAllTransactions: vi.fn(),
+      },
+    }));
+    vi.doMock('../../src/core/Account/account-service.js', () => ({
+      AccountService: {
+        getAccounts: () => [
+          { id: 'main', name: 'Main Account' },
+          { id: 'savings', name: 'Savings' },
+        ],
+        getDefaultAccount: () => ({ id: 'main', name: 'Main Account' }),
+      },
+    }));
+
+    const mod = await import('../../src/components/TransactionForm.js');
+    TransactionForm = mod.TransactionForm;
   });
 
   it('should include refund type button in type toggle group', () => {

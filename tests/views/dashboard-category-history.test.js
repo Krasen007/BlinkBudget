@@ -4,7 +4,8 @@
 // category moved over recent months, directly above the transaction list, and
 // a month tap must re-filter the list to that month.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { DashboardView } from '../../src/views/DashboardView.js';
+
+let DashboardView;
 
 const mockTransactions = [
   {
@@ -47,92 +48,13 @@ const accounts = [
 
 let dashboardFilter = null;
 
-vi.mock('../../src/components/QuickAmountPresets.js', () => ({
-  createQuickAmountPresets: vi.fn(() => ({
-    container: document.createElement('div'),
-    destroy: vi.fn(),
-  })),
-}));
-
-vi.mock('../../src/components/Button.js', () => ({
-  ButtonComponent: ({ text }) => {
-    const btn = document.createElement('button');
-    btn.textContent = text;
-    return btn;
-  },
-}));
-
-vi.mock('../../src/components/DashboardStatsCard.js', () => ({
-  DashboardStatsCard: () => document.createElement('div'),
-}));
-
-vi.mock('../../src/core/Account/account-service.js', () => ({
-  AccountService: {
-    getAccounts: () => accounts,
-    getDefaultAccount: () => accounts[0],
-  },
-}));
-
-vi.mock('../../src/core/transaction-service.js', () => ({
-  TransactionService: { getAll: () => mockTransactions },
-}));
-
-vi.mock('../../src/core/custom-category-service.js', () => ({
-  CustomCategoryService: { getCheckboxCategories: () => [] },
-}));
-
-vi.mock('../../src/core/auth-service.js', () => ({
-  AuthService: { user: null, getUserId: () => 'user-1' },
-}));
-
-vi.mock('../../src/core/router.js', () => ({
-  Router: { navigate: vi.fn() },
-}));
-
-vi.mock('../../src/core/navigation-state.js', () => ({
-  NavigationState: {
-    restoreDashboardFilter: () => dashboardFilter,
-    restoreDashboardTypeFilter: () => null,
-    restoreDashboardTimePeriod: () => null,
-    clearDashboardFilter: vi.fn(),
-    clearDashboardTypeFilter: vi.fn(),
-    saveTimePeriod: vi.fn(),
-    saveReportsCategoryFilter: vi.fn(),
-  },
-}));
-
-vi.mock('../../src/utils/success-feedback.js', () => ({
-  getTransactionToHighlight: () => [],
-}));
-
-vi.mock('../../src/utils/navigation-helper.js', () => ({
-  createNavigationButtons: () => document.createElement('div'),
-}));
-
-vi.mock('../../src/core/analytics/AnalyticsInstance.js', () => ({
-  getAnalyticsEngine: () => ({
-    generateSpendingInsights: () => [],
-    calculateCategoryBreakdown: () => ({}),
-    calculateIncomeVsExpenses: () => ({}),
-    calculateCostOfLiving: () => ({}),
-  }),
-}));
-
-vi.mock('../../src/core/analytics/AnomalyService.js', () => ({
-  AnomalyService: { detectAnomalies: () => [] },
-}));
-
-vi.mock('../../src/utils/reports-utils.js', () => ({
-  getCurrentMonthPeriod: () => ({
-    startDate: '2026-06-01',
-    endDate: '2026-06-30',
-  }),
-}));
+// Module mocks are applied per-test via vi.doMock() inside beforeEach
+// to avoid cross-file module-cache collisions (isolate: false).
 
 describe('DashboardView category history', () => {
   let container;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     dashboardFilter = null;
     const store = {};
     global.sessionStorage = {
@@ -154,6 +76,81 @@ describe('DashboardView category history', () => {
     };
     container = null;
     vi.clearAllMocks();
+
+    // Isolate module cache per test to avoid cross-file vi.mock collisions
+    // (isolate: false shares the module registry across suites).
+    vi.resetModules();
+    vi.doMock('../../src/components/QuickAmountPresets.js', () => ({
+      createQuickAmountPresets: vi.fn(() => ({
+        container: document.createElement('div'),
+        destroy: vi.fn(),
+      })),
+    }));
+    vi.doMock('../../src/components/Button.js', () => ({
+      ButtonComponent: ({ text }) => {
+        const btn = document.createElement('button');
+        btn.textContent = text;
+        return btn;
+      },
+    }));
+    vi.doMock('../../src/components/DashboardStatsCard.js', () => ({
+      DashboardStatsCard: () => document.createElement('div'),
+    }));
+    vi.doMock('../../src/core/Account/account-service.js', () => ({
+      AccountService: {
+        getAccounts: () => accounts,
+        getDefaultAccount: () => accounts[0],
+      },
+    }));
+    vi.doMock('../../src/core/transaction-service.js', () => ({
+      TransactionService: { getAll: () => mockTransactions },
+    }));
+    vi.doMock('../../src/core/custom-category-service.js', () => ({
+      CustomCategoryService: { getCheckboxCategories: () => [] },
+    }));
+    vi.doMock('../../src/core/auth-service.js', () => ({
+      AuthService: { user: null, getUserId: () => 'user-1' },
+    }));
+    vi.doMock('../../src/core/router.js', () => ({
+      Router: { navigate: vi.fn() },
+    }));
+    vi.doMock('../../src/core/navigation-state.js', () => ({
+      NavigationState: {
+        restoreDashboardFilter: () => dashboardFilter,
+        restoreDashboardTypeFilter: () => null,
+        restoreDashboardTimePeriod: () => null,
+        clearDashboardFilter: vi.fn(),
+        clearDashboardTypeFilter: vi.fn(),
+        saveTimePeriod: vi.fn(),
+        saveReportsCategoryFilter: vi.fn(),
+      },
+    }));
+    vi.doMock('../../src/utils/success-feedback.js', () => ({
+      getTransactionToHighlight: () => [],
+    }));
+    vi.doMock('../../src/utils/navigation-helper.js', () => ({
+      createNavigationButtons: () => document.createElement('div'),
+    }));
+    vi.doMock('../../src/core/analytics/AnalyticsInstance.js', () => ({
+      getAnalyticsEngine: () => ({
+        generateSpendingInsights: () => [],
+        calculateCategoryBreakdown: () => ({}),
+        calculateIncomeVsExpenses: () => ({}),
+        calculateCostOfLiving: () => ({}),
+      }),
+    }));
+    vi.doMock('../../src/core/analytics/AnomalyService.js', () => ({
+      AnomalyService: { detectAnomalies: () => [] },
+    }));
+    vi.doMock('../../src/utils/reports-utils.js', () => ({
+      getCurrentMonthPeriod: () => ({
+        startDate: '2026-06-01',
+        endDate: '2026-06-30',
+      }),
+    }));
+
+    const mod = await import('../../src/views/DashboardView.js');
+    DashboardView = mod.DashboardView;
   });
 
   const drillInto = category => {

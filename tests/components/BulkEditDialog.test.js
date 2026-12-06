@@ -1,71 +1,72 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { BulkEditDialog } from '../../src/components/BulkEditDialog.js';
 
-const { updateMock, markHighlightMock, mockTransactions } = vi.hoisted(() => ({
-  updateMock: vi.fn(),
-  markHighlightMock: vi.fn(),
-  mockTransactions: [
-    {
-      id: 'tx-1',
-      amount: 10,
-      category: 'Food',
-      accountId: 'acc-1',
-      timestamp: '2026-06-07T10:30:00.000Z',
-    },
-    {
-      id: 'tx-2',
-      amount: 20,
-      category: 'Leisure',
-      accountId: 'acc-1',
-      timestamp: '2026-06-08T14:45:00.000Z',
-    },
-  ],
-}));
-
-vi.mock('../../src/components/Button.js', () => ({
-  ButtonComponent: ({ text, onClick }) => {
-    const btn = document.createElement('button');
-    btn.textContent = text;
-    btn.addEventListener('click', onClick);
-    return btn;
-  },
-}));
-
-vi.mock('../../src/core/Account/account-service.js', () => ({
-  AccountService: {
-    getAccounts: () => [
-      { id: 'acc-1', name: 'Main Account' },
-      { id: 'acc-2', name: 'Savings' },
-    ],
-  },
-}));
-
-vi.mock('../../src/core/custom-category-service.js', () => ({
-  CustomCategoryService: {
-    getByType: () => [{ name: 'Food' }, { name: 'Leisure' }],
-    getCheckboxCategories: () => [{ name: 'Work' }],
-  },
-}));
-
-vi.mock('../../src/core/transaction-service.js', () => ({
-  TransactionService: {
-    get: id => mockTransactions.find(t => t.id === id),
-    update: updateMock,
-  },
-}));
-
-vi.mock('../../src/utils/success-feedback.js', () => ({
-  markTransactionForHighlight: markHighlightMock,
-}));
+let updateMock;
+let markHighlightMock;
+let BulkEditDialog;
 
 describe('BulkEditDialog', () => {
   let dialog;
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    updateMock = vi.fn();
+    markHighlightMock = vi.fn();
+    const mockTransactions = [
+      {
+        id: 'tx-1',
+        amount: 10,
+        category: 'Food',
+        accountId: 'acc-1',
+        timestamp: '2026-06-07T10:30:00.000Z',
+      },
+      {
+        id: 'tx-2',
+        amount: 20,
+        category: 'Leisure',
+        accountId: 'acc-1',
+        timestamp: '2026-06-08T14:45:00.000Z',
+      },
+    ];
+
     dialog = null;
-    updateMock.mockClear();
-    markHighlightMock.mockClear();
     document.body.innerHTML = '';
+
+    // Isolate module cache per test to avoid cross-file vi.mock collisions
+    // (isolate: false shares the module registry across suites).
+    vi.resetModules();
+    vi.doMock('../../src/components/Button.js', () => ({
+      ButtonComponent: ({ text, onClick }) => {
+        const btn = document.createElement('button');
+        btn.textContent = text;
+        btn.addEventListener('click', onClick);
+        return btn;
+      },
+    }));
+    vi.doMock('../../src/core/Account/account-service.js', () => ({
+      AccountService: {
+        getAccounts: () => [
+          { id: 'acc-1', name: 'Main Account' },
+          { id: 'acc-2', name: 'Savings' },
+        ],
+      },
+    }));
+    vi.doMock('../../src/core/custom-category-service.js', () => ({
+      CustomCategoryService: {
+        getByType: () => [{ name: 'Food' }, { name: 'Leisure' }],
+        getCheckboxCategories: () => [{ name: 'Work' }],
+      },
+    }));
+    vi.doMock('../../src/core/transaction-service.js', () => ({
+      TransactionService: {
+        get: id => mockTransactions.find(t => t.id === id),
+        update: updateMock,
+      },
+    }));
+    vi.doMock('../../src/utils/success-feedback.js', () => ({
+      markTransactionForHighlight: markHighlightMock,
+    }));
+
+    const mod = await import('../../src/components/BulkEditDialog.js');
+    BulkEditDialog = mod.BulkEditDialog;
   });
 
   afterEach(() => {

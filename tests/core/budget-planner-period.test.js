@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, beforeAll, vi } from 'vitest';
 
 /**
  * Regression tests: budgets are defined per month (period: 'monthly'), so
@@ -26,35 +26,43 @@ const BUDGETS = [
   },
 ];
 
-vi.mock('../../src/core/budget-service.js', () => ({
-  BudgetService: {
-    getAll: () => BUDGETS,
-  },
-}));
+let BudgetPlanner;
 
-// Aggregate expenses per category, mirroring MetricsService semantics.
-// The scaling under test depends only on the timePeriod passed to the
-// planner, not on this aggregation.
-vi.mock('../../src/core/analytics/MetricsService.js', () => ({
-  MetricsService: {
-    calculateCategoryBreakdown: transactions => {
-      const totals = {};
-      (transactions || []).forEach(t => {
-        if (t.type === 'expense') {
-          totals[t.category] = (totals[t.category] || 0) + Math.abs(t.amount);
-        }
-      });
-      return {
-        categories: Object.entries(totals).map(([name, amount]) => ({
-          name,
-          amount,
-        })),
-      };
+beforeAll(async () => {
+  // Isolate module cache per suite to avoid cross-file vi.mock collisions
+  // (isolate: false shares the module registry across suites).
+  vi.resetModules();
+  vi.doMock('../../src/core/budget-service.js', () => ({
+    BudgetService: {
+      getAll: () => BUDGETS,
     },
-  },
-}));
+  }));
 
-import { BudgetPlanner } from '../../src/core/budget-planner.js';
+  // Aggregate expenses per category, mirroring MetricsService semantics.
+  // The scaling under test depends only on the timePeriod passed to the
+  // planner, not on this aggregation.
+  vi.doMock('../../src/core/analytics/MetricsService.js', () => ({
+    MetricsService: {
+      calculateCategoryBreakdown: transactions => {
+        const totals = {};
+        (transactions || []).forEach(t => {
+          if (t.type === 'expense') {
+            totals[t.category] = (totals[t.category] || 0) + Math.abs(t.amount);
+          }
+        });
+        return {
+          categories: Object.entries(totals).map(([name, amount]) => ({
+            name,
+            amount,
+          })),
+        };
+      },
+    },
+  }));
+
+  const mod = await import('../../src/core/budget-planner.js');
+  BudgetPlanner = mod.BudgetPlanner;
+});
 
 const monthPeriod = {
   type: 'monthly',

@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { DashboardView } from '../../src/views/DashboardView.js';
 
 const accountsBefore = [
   { id: 'acc1', name: 'по сметка', type: 'checking', isDefault: true },
@@ -43,90 +42,12 @@ const mockTransactions = [
 
 let statCards = [];
 let currentAccounts = [...accountsBefore];
-
-vi.mock('../../src/components/QuickAmountPresets.js', () => ({
-  createQuickAmountPresets: vi.fn(() => ({
-    container: document.createElement('div'),
-    destroy: vi.fn(),
-  })),
-}));
-
-vi.mock('../../src/components/Button.js', () => ({
-  ButtonComponent: () => document.createElement('button'),
-}));
-
-vi.mock('../../src/components/DashboardStatsCard.js', () => ({
-  DashboardStatsCard: props => {
-    statCards.push({ ...props });
-    return document.createElement('div');
-  },
-}));
-
-vi.mock('../../src/core/Account/account-service.js', () => ({
-  AccountService: {
-    getAccounts: () => currentAccounts,
-    getDefaultAccount: () => currentAccounts[0],
-  },
-}));
-
-vi.mock('../../src/core/transaction-service.js', () => ({
-  TransactionService: { getAll: () => mockTransactions },
-}));
-
-vi.mock('../../src/core/custom-category-service.js', () => ({
-  CustomCategoryService: { getCheckboxCategories: () => [] },
-}));
-
-vi.mock('../../src/core/auth-service.js', () => ({
-  AuthService: { user: null, getUserId: () => 'user-1' },
-}));
-
-vi.mock('../../src/core/router.js', () => ({
-  Router: { navigate: vi.fn() },
-}));
-
-vi.mock('../../src/core/navigation-state.js', () => ({
-  NavigationState: {
-    restoreDashboardFilter: () => null,
-    restoreDashboardTypeFilter: () => null,
-    restoreDashboardTimePeriod: () => null,
-    clearDashboardFilter: vi.fn(),
-    clearDashboardTypeFilter: vi.fn(),
-  },
-}));
-
-vi.mock('../../src/utils/success-feedback.js', () => ({
-  getTransactionToHighlight: () => [],
-}));
-
-vi.mock('../../src/utils/navigation-helper.js', () => ({
-  createNavigationButtons: () => document.createElement('div'),
-}));
-
-vi.mock('../../src/core/analytics/AnalyticsInstance.js', () => ({
-  getAnalyticsEngine: () => ({
-    generateSpendingInsights: () => [],
-    calculateCategoryBreakdown: () => ({}),
-    calculateIncomeVsExpenses: () => ({}),
-    calculateCostOfLiving: () => ({}),
-  }),
-}));
-
-vi.mock('../../src/core/analytics/AnomalyService.js', () => ({
-  AnomalyService: { detectAnomalies: () => [] },
-}));
-
-vi.mock('../../src/utils/reports-utils.js', () => ({
-  getCurrentMonthPeriod: () => ({
-    startDate: '2026-06-01',
-    endDate: '2026-06-30',
-  }),
-}));
+let DashboardView;
 
 describe('DashboardView account filter / balance sync', () => {
   let container;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     currentAccounts = [...accountsBefore];
     const store = {};
     global.sessionStorage = {
@@ -149,6 +70,78 @@ describe('DashboardView account filter / balance sync', () => {
     statCards = [];
     container = null;
     vi.clearAllMocks();
+
+    // Isolate module cache per test to avoid cross-file vi.mock collisions
+    // (isolate: false shares the module registry across suites).
+    vi.resetModules();
+    vi.doMock('../../src/components/QuickAmountPresets.js', () => ({
+      createQuickAmountPresets: vi.fn(() => ({
+        container: document.createElement('div'),
+        destroy: vi.fn(),
+      })),
+    }));
+    vi.doMock('../../src/components/Button.js', () => ({
+      ButtonComponent: () => document.createElement('button'),
+    }));
+    vi.doMock('../../src/components/DashboardStatsCard.js', () => ({
+      DashboardStatsCard: props => {
+        statCards.push({ ...props });
+        return document.createElement('div');
+      },
+    }));
+    vi.doMock('../../src/core/Account/account-service.js', () => ({
+      AccountService: {
+        getAccounts: () => currentAccounts,
+        getDefaultAccount: () => currentAccounts[0],
+      },
+    }));
+    vi.doMock('../../src/core/transaction-service.js', () => ({
+      TransactionService: { getAll: () => mockTransactions },
+    }));
+    vi.doMock('../../src/core/custom-category-service.js', () => ({
+      CustomCategoryService: { getCheckboxCategories: () => [] },
+    }));
+    vi.doMock('../../src/core/auth-service.js', () => ({
+      AuthService: { user: null, getUserId: () => 'user-1' },
+    }));
+    vi.doMock('../../src/core/router.js', () => ({
+      Router: { navigate: vi.fn() },
+    }));
+    vi.doMock('../../src/core/navigation-state.js', () => ({
+      NavigationState: {
+        restoreDashboardFilter: () => null,
+        restoreDashboardTypeFilter: () => null,
+        restoreDashboardTimePeriod: () => null,
+        clearDashboardFilter: vi.fn(),
+        clearDashboardTypeFilter: vi.fn(),
+      },
+    }));
+    vi.doMock('../../src/utils/success-feedback.js', () => ({
+      getTransactionToHighlight: () => [],
+    }));
+    vi.doMock('../../src/utils/navigation-helper.js', () => ({
+      createNavigationButtons: () => document.createElement('div'),
+    }));
+    vi.doMock('../../src/core/analytics/AnalyticsInstance.js', () => ({
+      getAnalyticsEngine: () => ({
+        generateSpendingInsights: () => [],
+        calculateCategoryBreakdown: () => ({}),
+        calculateIncomeVsExpenses: () => ({}),
+        calculateCostOfLiving: () => ({}),
+      }),
+    }));
+    vi.doMock('../../src/core/analytics/AnomalyService.js', () => ({
+      AnomalyService: { detectAnomalies: () => [] },
+    }));
+    vi.doMock('../../src/utils/reports-utils.js', () => ({
+      getCurrentMonthPeriod: () => ({
+        startDate: '2026-06-01',
+        endDate: '2026-06-30',
+      }),
+    }));
+
+    const mod = await import('../../src/views/DashboardView.js');
+    DashboardView = mod.DashboardView;
   });
 
   const render = () => {

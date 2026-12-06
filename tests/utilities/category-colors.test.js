@@ -4,29 +4,6 @@
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
-vi.mock('../../src/core/auth-service.js', () => ({
-  AuthService: {
-    getUserId: () => 'user-1',
-  },
-}));
-
-vi.mock('../../src/core/sync-service.js', () => ({
-  SyncService: {
-    queueSync: vi.fn(),
-    pushToCloudSafe: vi.fn(),
-  },
-}));
-
-vi.mock('../../src/core/transaction-service.js', () => ({
-  TransactionService: {
-    getAll: () => [],
-  },
-}));
-
-import {
-  getColorForCategory,
-  getCategoryColors,
-} from '../../src/utils/reports-charts.js';
 import { STORAGE_KEYS } from '../../src/utils/constants.js';
 
 // tests/setup.js replaces localStorage with no-op vi.fn() mocks, so seeds
@@ -65,11 +42,46 @@ class LocalStorageMock {
   }
 }
 
+let getColorForCategory;
+let getCategoryColors;
+
 describe('getColorForCategory / getCategoryColors', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     global.localStorage = new LocalStorageMock();
     // Skip migration so getAll reads exactly what we seed
     localStorage.setItem('categories_initialized_user-1', '1');
+
+    // Isolate module cache per test to avoid cross-file vi.mock collisions
+    // (isolate: false shares the module registry across suites).
+    vi.resetModules();
+    vi.doMock('../../src/core/auth-service.js', () => ({
+      AuthService: {
+        getUserId: () => 'user-1',
+      },
+    }));
+    vi.doMock('../../src/core/sync-service.js', () => ({
+      SyncService: {
+        queueSync: vi.fn(),
+        pushToCloudSafe: vi.fn(),
+      },
+    }));
+    vi.doMock('../../src/core/transaction-service.js', () => ({
+      TransactionService: {
+        getAll: () => [],
+      },
+    }));
+    vi.doMock('../../src/core/custom-category-service.js', () => ({
+      CustomCategoryService: {
+        getAll: () => {
+          const raw = global.localStorage.getItem('custom_categories');
+          return raw ? JSON.parse(raw) : [];
+        },
+      },
+    }));
+
+    ({ getColorForCategory, getCategoryColors } = await import(
+      '../../src/utils/reports-charts.js'
+    ));
   });
 
   afterEach(() => {

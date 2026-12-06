@@ -1,135 +1,8 @@
 /** @vitest-environment jsdom */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { BackupService } from '../../src/core/backup-service.js';
-import { dataIntegrityService } from '../../src/core/data-integrity-service.js';
 
-// Firebase and storage-layer dependencies of BackupService
-vi.mock('../../src/core/firebase-config.js', () => ({
-  getDb: vi.fn(() => ({})),
-}));
-vi.mock('firebase/firestore', () => ({
-  doc: vi.fn(),
-  getDoc: vi.fn(),
-  setDoc: vi.fn(),
-}));
-vi.mock('../../src/core/Account/account-service.js', () => ({
-  AccountService: {
-    getAccounts: vi.fn(() => []),
-    getDefaultAccount: vi.fn(() => null),
-    clear: vi.fn(),
-    batchSet: vi.fn(),
-  },
-}));
-vi.mock('../../src/core/goal-planner.js', () => ({
-  goalPlanner: {
-    getAllGoals: vi.fn(() => []),
-    clearAllGoals: vi.fn(),
-    batchSetGoals: vi.fn(),
-  },
-  GoalPlanner: class {
-    goals = [];
-    getAllGoals() {
-      return this.goals;
-    }
-    clearAllGoals() {}
-    batchSetGoals(list) {
-      this.goals = list || [];
-    }
-  },
-}));
-vi.mock('../../src/core/sync-service.js', () => ({
-  SyncService: {
-    startRealtimeSync: vi.fn(),
-    stopSync: vi.fn(),
-    pushToCloudSafe: vi.fn(),
-    getStatus: vi.fn(() => ({})),
-  },
-}));
-vi.mock('../../src/core/investment-tracker.js', () => ({
-  investmentTracker: {
-    getAllInvestments: vi.fn(() => []),
-    clearAllInvestments: vi.fn(),
-    batchSetInvestments: vi.fn(),
-  },
-  InvestmentTracker: class {
-    investments = [];
-    getAllInvestments() {
-      return this.investments;
-    }
-    clearAllInvestments() {}
-    batchSetInvestments(list) {
-      this.investments = list || [];
-    }
-  },
-}));
-vi.mock('../../src/core/budget-service.js', () => ({
-  BudgetService: { getAll: vi.fn(() => []) },
-}));
-
-// Mock the services that BackupService depends on
-vi.mock('../../src/core/transaction-service.js', () => ({
-  TransactionService: {
-    getAll: vi.fn(() => [
-      {
-        id: 'tx1',
-        amount: 100,
-        category: 'Food',
-        date: '2024-01-15',
-        type: 'expense',
-        description: 'Test transaction',
-        createdAt: '2024-01-15T10:00:00Z',
-        updatedAt: '2024-01-15T10:00:00Z',
-      },
-    ]),
-  },
-}));
-
-vi.mock('../../src/core/account-service.js', () => ({
-  AccountService: {
-    getAccounts: vi.fn(() => [
-      {
-        id: 'acc1',
-        name: 'Test Account',
-        type: 'checking',
-        balance: 1000,
-        currency: 'USD',
-        createdAt: '2024-01-01T00:00:00Z',
-        updatedAt: '2024-01-01T00:00:00Z',
-      },
-    ]),
-  },
-}));
-
-vi.mock('../../src/core/settings-service.js', async importOriginal => {
-  const actual = await importOriginal();
-  return {
-    ...actual,
-    SettingsService: {
-      ...actual.SettingsService,
-      getAllSettings: vi.fn(() => ({
-        theme: 'dark',
-        currency: 'USD',
-        dateFormat: 'MM/DD/YYYY',
-      })),
-    },
-  };
-});
-
-vi.mock('../../src/core/auth-service.js', () => ({
-  AuthService: {
-    getUserId: vi.fn(() => 'test-user-123'),
-  },
-}));
-
-vi.mock('../../src/core/audit-service.js', () => ({
-  auditService: {
-    log: vi.fn(),
-  },
-  auditEvents: {
-    DATA_EXPORT: 'data_export',
-    DATA_INTEGRITY_CHECK: 'data_integrity_check',
-  },
-}));
+let BackupService;
+let dataIntegrityService;
 
 // Mock URL.createObjectURL and download
 global.URL.createObjectURL = vi.fn(() => 'mock-url');
@@ -142,8 +15,146 @@ global.Blob = vi.fn((content, options) => ({
 }));
 
 describe('Week 2: Data Loss Prevention', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+
+    // Isolate module cache per test to avoid cross-file vi.mock collisions
+    // (isolate: false shares the module registry across suites).
+    vi.resetModules();
+
+    // Firebase and storage-layer dependencies of BackupService
+    vi.doMock('../../src/core/firebase-config.js', () => ({
+      getDb: vi.fn(() => ({})),
+    }));
+    vi.doMock('firebase/firestore', () => ({
+      doc: vi.fn(),
+      getDoc: vi.fn(),
+      setDoc: vi.fn(),
+    }));
+    vi.doMock('../../src/core/Account/account-service.js', () => ({
+      AccountService: {
+        getAccounts: vi.fn(() => []),
+        getDefaultAccount: vi.fn(() => null),
+        clear: vi.fn(),
+        batchSet: vi.fn(),
+      },
+    }));
+    vi.doMock('../../src/core/goal-planner.js', () => ({
+      goalPlanner: {
+        getAllGoals: vi.fn(() => []),
+        clearAllGoals: vi.fn(),
+        batchSetGoals: vi.fn(),
+      },
+      GoalPlanner: class {
+        goals = [];
+        getAllGoals() {
+          return this.goals;
+        }
+        clearAllGoals() {}
+        batchSetGoals(list) {
+          this.goals = list || [];
+        }
+      },
+    }));
+    vi.doMock('../../src/core/sync-service.js', () => ({
+      SyncService: {
+        startRealtimeSync: vi.fn(),
+        stopSync: vi.fn(),
+        pushToCloudSafe: vi.fn(),
+        getStatus: vi.fn(() => ({})),
+      },
+    }));
+    vi.doMock('../../src/core/investment-tracker.js', () => ({
+      investmentTracker: {
+        getAllInvestments: vi.fn(() => []),
+        clearAllInvestments: vi.fn(),
+        batchSetInvestments: vi.fn(),
+      },
+      InvestmentTracker: class {
+        investments = [];
+        getAllInvestments() {
+          return this.investments;
+        }
+        clearAllInvestments() {}
+        batchSetInvestments(list) {
+          this.investments = list || [];
+        }
+      },
+    }));
+    vi.doMock('../../src/core/budget-service.js', () => ({
+      BudgetService: { getAll: vi.fn(() => []) },
+    }));
+
+    // Mock the services that BackupService depends on
+    vi.doMock('../../src/core/transaction-service.js', () => ({
+      TransactionService: {
+        getAll: vi.fn(() => [
+          {
+            id: 'tx1',
+            amount: 100,
+            category: 'Food',
+            date: '2024-01-15',
+            type: 'expense',
+            description: 'Test transaction',
+            createdAt: '2024-01-15T10:00:00Z',
+            updatedAt: '2024-01-15T10:00:00Z',
+          },
+        ]),
+      },
+    }));
+
+    vi.doMock('../../src/core/account-service.js', () => ({
+      AccountService: {
+        getAccounts: vi.fn(() => [
+          {
+            id: 'acc1',
+            name: 'Test Account',
+            type: 'checking',
+            balance: 1000,
+            currency: 'USD',
+            createdAt: '2024-01-01T00:00:00Z',
+            updatedAt: '2024-01-01T00:00:00Z',
+          },
+        ]),
+      },
+    }));
+
+    vi.doMock('../../src/core/settings-service.js', async importOriginal => {
+      const actual = await importOriginal();
+      return {
+        ...actual,
+        SettingsService: {
+          ...actual.SettingsService,
+          getAllSettings: vi.fn(() => ({
+            theme: 'dark',
+            currency: 'USD',
+            dateFormat: 'MM/DD/YYYY',
+          })),
+        },
+      };
+    });
+
+    vi.doMock('../../src/core/auth-service.js', () => ({
+      AuthService: {
+        getUserId: vi.fn(() => 'test-user-123'),
+      },
+    }));
+
+    vi.doMock('../../src/core/audit-service.js', () => ({
+      auditService: {
+        log: vi.fn(),
+      },
+      auditEvents: {
+        DATA_EXPORT: 'data_export',
+        DATA_INTEGRITY_CHECK: 'data_integrity_check',
+      },
+    }));
+
+    const backupMod = await import('../../src/core/backup-service.js');
+    BackupService = backupMod.BackupService;
+    const integrityMod = await import('../../src/core/data-integrity-service.js');
+    dataIntegrityService = integrityMod.dataIntegrityService;
+
     // Mock document methods
     document.body.appendChild = vi.fn();
     document.body.removeChild = vi.fn();

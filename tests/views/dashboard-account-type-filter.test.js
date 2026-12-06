@@ -4,8 +4,9 @@
 // that type, keep the balance in sync, and fall back to "all" when the type no
 // longer exists.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { DashboardView } from '../../src/views/DashboardView.js';
-import { NavigationState } from '../../src/core/navigation-state.js';
+
+let DashboardView;
+let NavigationState;
 
 const accounts = [
   {
@@ -63,90 +64,30 @@ let statCards = [];
 let currentAccounts = [...accounts];
 let dashboardFilter = null;
 
-vi.mock('../../src/components/QuickAmountPresets.js', () => ({
-  createQuickAmountPresets: vi.fn(() => ({
-    container: document.createElement('div'),
-    destroy: vi.fn(),
-  })),
-}));
+// Module mocks are applied per-test via vi.doMock() inside beforeEach
+// to avoid cross-file module-cache collisions (isolate: false).
 
-vi.mock('../../src/components/Button.js', () => ({
-  ButtonComponent: ({ text }) => {
-    const btn = document.createElement('button');
-    btn.textContent = text;
-    return btn;
-  },
-}));
 
-vi.mock('../../src/components/DashboardStatsCard.js', () => ({
-  DashboardStatsCard: props => {
-    statCards.push({ ...props });
-    return document.createElement('div');
-  },
-}));
 
-vi.mock('../../src/core/Account/account-service.js', () => ({
-  AccountService: {
-    getAccounts: () => currentAccounts,
-    getDefaultAccount: () => currentAccounts[0],
-  },
-}));
 
-vi.mock('../../src/core/transaction-service.js', () => ({
-  TransactionService: { getAll: () => mockTransactions },
-}));
 
-vi.mock('../../src/core/custom-category-service.js', () => ({
-  CustomCategoryService: { getCheckboxCategories: () => [] },
-}));
 
-vi.mock('../../src/core/auth-service.js', () => ({
-  AuthService: { user: null, getUserId: () => 'user-1' },
-}));
 
-vi.mock('../../src/core/router.js', () => ({
-  Router: { navigate: vi.fn() },
-}));
 
-vi.mock('../../src/core/navigation-state.js', () => ({
-  NavigationState: {
-    restoreDashboardFilter: () => dashboardFilter,
-    restoreDashboardTypeFilter: () => null,
-    restoreDashboardTimePeriod: () => null,
-    clearDashboardFilter: vi.fn(),
-    clearDashboardTypeFilter: vi.fn(),
-    saveTimePeriod: vi.fn(),
-    saveReportsCategoryFilter: vi.fn(),
-  },
-}));
 
-vi.mock('../../src/utils/success-feedback.js', () => ({
-  getTransactionToHighlight: () => [],
-}));
 
-vi.mock('../../src/utils/navigation-helper.js', () => ({
-  createNavigationButtons: () => document.createElement('div'),
-}));
 
-vi.mock('../../src/core/analytics/AnalyticsInstance.js', () => ({
-  getAnalyticsEngine: () => ({
-    generateSpendingInsights: () => [],
-    calculateCategoryBreakdown: () => ({}),
-    calculateIncomeVsExpenses: () => ({}),
-    calculateCostOfLiving: () => ({}),
-  }),
-}));
 
-vi.mock('../../src/core/analytics/AnomalyService.js', () => ({
-  AnomalyService: { detectAnomalies: () => [] },
-}));
 
-vi.mock('../../src/utils/reports-utils.js', () => ({
-  getCurrentMonthPeriod: () => ({
-    startDate: '2026-06-01',
-    endDate: '2026-06-30',
-  }),
-}));
+
+
+
+
+
+
+
+
+
 
 describe('DashboardView account type filter', () => {
   let container;
