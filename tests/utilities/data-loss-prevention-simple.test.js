@@ -100,15 +100,20 @@ vi.mock('../../src/core/account-service.js', () => ({
   },
 }));
 
-vi.mock('../../src/core/settings-service.js', () => ({
-  SettingsService: {
-    getAllSettings: vi.fn(() => ({
-      theme: 'dark',
-      currency: 'USD',
-      dateFormat: 'MM/DD/YYYY',
-    })),
-  },
-}));
+vi.mock('../../src/core/settings-service.js', async importOriginal => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    SettingsService: {
+      ...actual.SettingsService,
+      getAllSettings: vi.fn(() => ({
+        theme: 'dark',
+        currency: 'USD',
+        dateFormat: 'MM/DD/YYYY',
+      })),
+    },
+  };
+});
 
 vi.mock('../../src/core/auth-service.js', () => ({
   AuthService: {

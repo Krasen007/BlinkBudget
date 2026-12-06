@@ -5,13 +5,6 @@ import {
 } from '../../../src/components/MobileNavigation.js';
 import { Router } from '../../../src/core/router.js';
 
-// Mock Router
-vi.mock('../../../src/core/router.js', () => ({
-  Router: {
-    navigate: vi.fn(),
-  },
-}));
-
 // Mock mobile utils
 global.window.mobileUtils = {
   supportsHaptic: () => true,
@@ -23,6 +16,7 @@ describe('Mobile Navigation Integration', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
     vi.clearAllMocks();
+    vi.spyOn(Router, 'navigate').mockImplementation(() => {});
   });
 
   it('should navigate when navigation items are clicked', () => {

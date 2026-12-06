@@ -20,7 +20,8 @@ vi.mock('../../src/utils/id-utils.js', () => ({
 }));
 
 // Mock sanitizeInput
-vi.mock('../../src/utils/security-utils.js', () => ({
+vi.mock('../../src/utils/security-utils.js', async importOriginal => ({
+  ...(await importOriginal()),
   sanitizeInput: vi.fn(input => input),
 }));
 

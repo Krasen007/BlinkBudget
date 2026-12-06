@@ -62,7 +62,8 @@ vi.mock('../../src/components/DateFormatSection.js', () => ({
   DateFormatSection: () => stub(),
 }));
 
-vi.mock('../../src/utils/security-utils.js', () => ({
+vi.mock('../../src/utils/security-utils.js', async importOriginal => ({
+  ...(await importOriginal()),
   escapeHtml: value => String(value),
 }));
 

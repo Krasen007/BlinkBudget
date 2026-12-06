@@ -2,6 +2,13 @@ import { vi } from 'vitest';
 
 const originalWindow = global.window;
 
+const trackedWindowListeners = [];
+const origWindowAddEventListener = window.addEventListener.bind(window);
+window.addEventListener = (type, listener, options) => {
+  trackedWindowListeners.push({ type, listener, options });
+  return origWindowAddEventListener(type, listener, options);
+};
+
 // Mock localStorage
 const localStorageMock = {
   getItem: vi.fn(),
@@ -88,6 +95,10 @@ global.window.mobileUtils = {
 };
 
 afterAll(() => {
+  for (const { type, listener, options } of trackedWindowListeners.splice(0)) {
+    window.removeEventListener(type, listener, options);
+  }
   global.window = originalWindow;
+  document.body.innerHTML = '';
   vi.restoreAllMocks();
 });

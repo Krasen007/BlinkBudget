@@ -282,6 +282,7 @@ export default defineConfig({
     root: fs.realpathSync(process.cwd()),
     environment: 'jsdom',
     pool: 'forks',
+    isolate: false,
     globals: true,
     watch: false,
     setupFiles: ['./tests/setup.js'],

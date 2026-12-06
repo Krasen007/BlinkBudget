@@ -16,9 +16,16 @@ vi.mock('../../src/core/Account/account-service.js', () => ({
   AccountService: { getAccounts: vi.fn(() => []) },
 }));
 
-vi.mock('../../src/core/settings-service.js', () => ({
-  SettingsService: { getAllSettings: vi.fn(() => ({})) },
-}));
+vi.mock('../../src/core/settings-service.js', async importOriginal => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    SettingsService: {
+      ...actual.SettingsService,
+      getAllSettings: vi.fn(() => ({})),
+    },
+  };
+});
 
 import { InsightsGenerator } from '../../src/core/insights-generator.js';
 import { BudgetService } from '../../src/core/budget-service.js';

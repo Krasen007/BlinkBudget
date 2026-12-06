@@ -12,7 +12,8 @@ vi.mock('../../src/utils/date-utils.js', () => ({
   getTodayISO: vi.fn(() => '2024-01-01'),
 }));
 
-vi.mock('../../src/utils/security-utils.js', () => ({
+vi.mock('../../src/utils/security-utils.js', async importOriginal => ({
+  ...(await importOriginal()),
   sanitizeInput: vi.fn(input => input),
 }));
 
