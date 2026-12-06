@@ -6,11 +6,20 @@
  */
 
 // Chart.js renders on HTML Canvas, which doesn't understand CSS variables like `var(--color-success)`. When these variables were passed as chart colors, Canvas couldn't resolve them and defaulted to black.
-import { DIMENSIONS } from './constants.js';
+import { DIMENSIONS, SPACING } from './constants.js';
 import { formatDateForDisplay } from './date-utils.js';
-import { formatCurrency } from './financial-planning-helpers.js';
+import {
+  createUsageNote,
+  formatCurrency,
+} from './financial-planning-helpers.js';
 
-const createChartSection = ({ className, chartType, title, canvasId }) => {
+const createChartSection = ({
+  className,
+  chartType,
+  title,
+  canvasId,
+  infoText,
+}) => {
   const section = document.createElement('div');
   section.className = `fp-chart-section chart-section ${className}`;
   section.setAttribute('data-chart-type', chartType);
@@ -24,6 +33,13 @@ const createChartSection = ({ className, chartType, title, canvasId }) => {
 
   header.appendChild(titleEl);
   section.appendChild(header);
+
+  if (infoText) {
+    const infoNote = createUsageNote(infoText);
+    infoNote.style.fontSize = '0.8rem';
+    infoNote.style.marginBottom = SPACING.SM;
+    section.appendChild(infoNote);
+  }
 
   const chartDiv = document.createElement('div');
   chartDiv.className = 'fp-chart-div';
@@ -56,6 +72,8 @@ export async function createProjectedBalanceChart(
     chartType: 'projected-balance',
     title: options.title || 'Projected Account Balance',
     canvasId: 'projected-balance-chart',
+    infoText:
+      'Starts from your tracked net worth and adds forecast income minus expenses each month. This is an estimate, not a live account balance.',
   });
 
   const labels = balanceProjections.map(projection => {
@@ -302,6 +320,8 @@ export async function createForecastComparisonChart(
     chartType: 'forecast-comparison',
     title: options.title || 'Income vs Expense Forecast',
     canvasId: 'forecast-comparison-chart',
+    infoText:
+      'Compares estimated monthly income and expenses using completed-month history; scheduled bills and paydays are not included.',
   });
 
   const maxLength = Math.max(incomeForecasts.length, expenseForecasts.length);

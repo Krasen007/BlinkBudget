@@ -42,7 +42,7 @@ export const ForecastsSection = async (
   );
   section.appendChild(
     createUsageNote(
-      'Forecasts use all available transaction history to predict income and expenses. Recent months are weighted more heavily. Scheduled bills and paydays are not included, so forecasts are not a guarantee of available cash.'
+      'Forecasts use completed monthly history, with recent months weighted more heavily. Scheduled bills and paydays are not included, so results are not a guarantee of available cash.'
     )
   );
 

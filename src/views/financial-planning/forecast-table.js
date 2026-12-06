@@ -1,4 +1,5 @@
 import { COLORS, SPACING } from '../../utils/constants.js';
+import { createUsageNote } from '../../utils/financial-planning-helpers.js';
 
 /**
  * Generate historical monthly data from transactions.
@@ -71,6 +72,12 @@ export function createForecastTable(
   title.style.fontSize = '1.125rem';
   title.style.fontWeight = '600';
   title.style.color = COLORS.TEXT_MAIN;
+
+  const usageNote = createUsageNote(
+    'The current month shows logged actuals, but is excluded from forecast training until the month is complete.'
+  );
+  usageNote.style.fontSize = '0.8rem';
+  usageNote.style.marginBottom = SPACING.SM;
 
   const table = document.createElement('div');
   table.className = 'forecast-table';
@@ -190,6 +197,7 @@ export function createForecastTable(
   }
 
   container.appendChild(title);
+  container.appendChild(usageNote);
   container.appendChild(table);
   return container;
 }

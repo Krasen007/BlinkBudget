@@ -7,7 +7,10 @@
 
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { ForecastsSection } from '../../src/views/financial-planning/ForecastsSection.js';
-import { createProjectedBalanceChart } from '../../src/utils/financial-planning-charts.js';
+import {
+  createForecastComparisonChart,
+  createProjectedBalanceChart,
+} from '../../src/utils/financial-planning-charts.js';
 
 // Mock dependencies
 vi.mock('../../src/utils/financial-planning-helpers.js', () => ({
@@ -112,6 +115,9 @@ describe('ForecastsSection', () => {
     expect(incomeCard.textContent).toContain('Range: €60.00 - €180.00');
     expect(expenseCard.textContent).toContain('Range: €30.00 - €90.00');
     expect(netCard.textContent).toContain('Range: €-30.00 - €150.00');
+    expect(
+      section.querySelector('.forecast-table-container .usage-note').textContent
+    ).toContain('excluded from forecast training until the month is complete');
   });
 
   it('uses net-worth transaction rules as the starting balance for projections', async () => {
@@ -192,5 +198,20 @@ describe('ForecastsSection', () => {
       'Projected Change-€174.31',
       'Lowest Point€2,032.17',
     ]);
+    expect(section.querySelector('.usage-note').textContent).toContain(
+      'not a live account balance'
+    );
+  });
+
+  it('explains that the income and expense comparison is a forecast', async () => {
+    const { section } = await createForecastComparisonChart(
+      { createLineChart: vi.fn().mockResolvedValue({}) },
+      [],
+      []
+    );
+
+    expect(section.querySelector('.usage-note').textContent).toContain(
+      'using completed-month history'
+    );
   });
 });
