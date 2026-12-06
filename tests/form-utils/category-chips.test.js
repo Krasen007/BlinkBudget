@@ -254,6 +254,25 @@ describe('Category Chips', () => {
       expect(container.scrollBy).not.toHaveBeenCalled();
     });
 
+    test('allows Ctrl+wheel to zoom the page', () => {
+      const result = createCategorySelector();
+      const container = result.chipContainer;
+      container.scrollWidth = 900;
+      const wheelHandler = container.addEventListener.mock.calls.find(
+        ([event]) => event === 'wheel'
+      )[1];
+      const wheelEvent = {
+        deltaY: 100,
+        ctrlKey: true,
+        preventDefault: vi.fn(),
+      };
+
+      wheelHandler(wheelEvent);
+
+      expect(wheelEvent.preventDefault).not.toHaveBeenCalled();
+      expect(container.scrollBy).not.toHaveBeenCalled();
+    });
+
     test('allows native scrolling when already at the requested edge', () => {
       const result = createCategorySelector();
       const container = result.chipContainer;

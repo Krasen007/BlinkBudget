@@ -171,6 +171,7 @@ const createCategoryContainer = () => {
   container.addEventListener(
     'wheel',
     e => {
+      if (e.ctrlKey) return;
       if (container.style.gridAutoFlow !== 'column') return;
 
       if (e.deltaY !== 0) {

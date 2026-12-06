@@ -25,11 +25,12 @@ vi.useRealTimers();
 const origDocumentCreateElement = document.createElement.bind(document);
 
 const trackedWindowListeners = [];
-const origWindowAddEventListener = window.addEventListener.bind(window);
-const origWindowRemoveEventListener = window.removeEventListener.bind(window);
-window.addEventListener = (type, listener, options) => {
+const trackedWindow = window;
+const origWindowAddEventListener = trackedWindow.addEventListener;
+const origWindowRemoveEventListener = trackedWindow.removeEventListener;
+trackedWindow.addEventListener = function (type, listener, options) {
   trackedWindowListeners.push({ type, listener, options });
-  return origWindowAddEventListener(type, listener, options);
+  return origWindowAddEventListener.call(this, type, listener, options);
 };
 
 // Mock localStorage
@@ -119,8 +120,9 @@ global.window.mobileUtils = {
 
 afterAll(() => {
   for (const { type, listener, options } of trackedWindowListeners.splice(0)) {
-    origWindowRemoveEventListener(type, listener, options);
+    origWindowRemoveEventListener.call(trackedWindow, type, listener, options);
   }
+  trackedWindow.addEventListener = origWindowAddEventListener;
   global.window = pristineWindow;
   document.createElement = origDocumentCreateElement;
   document.body.innerHTML = '';
