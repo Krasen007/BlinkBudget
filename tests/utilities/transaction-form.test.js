@@ -128,4 +128,35 @@ describe('TransactionForm', () => {
     expect(okButton).toBeTruthy();
     expect(okButton.style.display).not.toBe('none');
   });
+
+  it('auto-saves an edit when confirming its selected type with a preselected category', () => {
+    const mockSubmit = vi.fn();
+    const form = TransactionForm({
+      onSubmit: mockSubmit,
+      initialValues: {
+        id: '123',
+        amount: 50,
+        type: 'expense',
+        category: 'Food',
+        accountId: 'main',
+        timestamp: '2026-12-01T10:00:00.000Z',
+      },
+    });
+    document.body.appendChild(form);
+
+    const expenseButton = [...form.querySelectorAll('.type-toggle-btn')].find(
+      button => button.textContent === 'Expense'
+    );
+    expenseButton.click();
+
+    expect(mockSubmit).toHaveBeenCalledTimes(1);
+    expect(mockSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        amount: 50,
+        type: 'expense',
+        category: 'Food',
+        accountId: 'main',
+      })
+    );
+  });
 });

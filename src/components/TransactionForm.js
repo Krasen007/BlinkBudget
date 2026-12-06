@@ -130,6 +130,7 @@ export const TransactionForm = ({
   amountAccountRow.style.marginBottom = 'var(--spacing-xs)';
 
   const isEditMode = !!initialValues.id;
+  let submitEditForm = null;
   const tagSelector = createTransactionTagSelector({
     initialTag: getTransactionTagName(initialValues),
   });
@@ -181,6 +182,18 @@ export const TransactionForm = ({
     // Add new click handler that uses wrapped setType and tracks clicks
     newBtn.addEventListener('click', () => {
       ClickTracker.recordClick();
+
+      if (typeToggle.currentType() === type) {
+        const hasSelection =
+          type === 'transfer'
+            ? categorySelector.selectedToAccount()
+            : categorySelector.selectedCategory();
+        if (isEditMode && hasSelection) {
+          submitEditForm?.();
+        }
+        return;
+      }
+
       typeToggle.setType(type);
     });
 
@@ -314,6 +327,7 @@ export const TransactionForm = ({
 
       handleFormSubmit(transactionData, onSubmit);
     };
+    submitEditForm = submitForm;
 
     const okBtn = document.createElement('button');
     okBtn.textContent = 'OK';
