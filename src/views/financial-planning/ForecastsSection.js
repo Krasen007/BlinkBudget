@@ -121,14 +121,17 @@ export const ForecastsSection = async (
         : 0;
 
     const sumRange = (forecasts, bound) =>
-      forecasts.reduce((sum, forecast) => sum + (forecast[bound] || 0), 0);
+      forecasts.reduce(
+        (sum, forecast) => sum + forecast.confidenceInterval[bound],
+        0
+      );
     const incomeRange = {
-      lower: sumRange(incomeForecasts, 'lowerBound'),
-      upper: sumRange(incomeForecasts, 'upperBound'),
+      lower: sumRange(incomeForecasts, 'lower'),
+      upper: sumRange(incomeForecasts, 'upper'),
     };
     const expenseRange = {
-      lower: sumRange(expenseForecasts, 'lowerBound'),
-      upper: sumRange(expenseForecasts, 'upperBound'),
+      lower: sumRange(expenseForecasts, 'lower'),
+      upper: sumRange(expenseForecasts, 'upper'),
     };
     const netRange = {
       lower: incomeRange.lower - expenseRange.upper,

@@ -65,4 +65,51 @@ describe('ForecastsSection', () => {
       'not a guarantee of available cash'
     );
   });
+
+  it('displays summed confidence intervals on the income, expense, and net cards', async () => {
+    const forecasts = (predictedAmount, lower, upper) =>
+      Array.from({ length: 6 }, () => ({
+        predictedAmount,
+        confidenceInterval: { lower, upper },
+        confidence: 0.8,
+        trend: 0,
+      }));
+    const forecastEngine = {
+      clearCache: vi.fn(),
+      generateIncomeForecasts: vi.fn(() => forecasts(20, 10, 30)),
+      generateExpenseForecasts: vi.fn(() => forecasts(10, 5, 15)),
+    };
+    const section = await ForecastsSection(
+      {
+        transactions: [
+          { type: 'income', amount: 100, timestamp: '2026-01-01' },
+          { type: 'expense', amount: 30, timestamp: '2026-01-02' },
+          { type: 'expense', amount: 20, timestamp: '2026-01-03' },
+        ],
+      },
+      forecastEngine,
+      {
+        projectBalances: vi.fn(() => [
+          { period: new Date(), projectedBalance: 50 },
+        ]),
+      },
+      { createLineChart: vi.fn().mockResolvedValue({}) },
+      new Map()
+    );
+
+    const cards = [...section.querySelectorAll('.forecast-card')];
+    const incomeCard = cards.find(card =>
+      card.textContent.includes('Forecasted Income')
+    );
+    const expenseCard = cards.find(card =>
+      card.textContent.includes('Forecasted Expenses')
+    );
+    const netCard = cards.find(card =>
+      card.textContent.includes('Net Forecast')
+    );
+
+    expect(incomeCard.textContent).toContain('Range: €60.00 - €180.00');
+    expect(expenseCard.textContent).toContain('Range: €30.00 - €90.00');
+    expect(netCard.textContent).toContain('Range: €-30.00 - €150.00');
+  });
 });
