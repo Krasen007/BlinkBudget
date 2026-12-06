@@ -1,6 +1,14 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ChartRenderer } from '../../src/components/ChartRenderer.js';
-import { initializeChartJS } from '../../src/core/chart-config.js';
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+let ChartRenderer;
+let initializeChartJS;
 
 vi.mock('../../src/core/chart-config.js', () => {
   class ChartJS {
@@ -25,6 +33,12 @@ const createCanvas = () => {
 };
 
 describe('ChartRenderer construction failures (C05)', () => {
+  beforeAll(async () => {
+    vi.resetModules();
+    ({ ChartRenderer } = await import('../../src/components/ChartRenderer.js'));
+    ({ initializeChartJS } = await import('../../src/core/chart-config.js'));
+  });
+
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });

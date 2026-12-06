@@ -1,6 +1,7 @@
 import { vi } from 'vitest';
 
 const originalWindow = global.window;
+const origDocumentCreateElement = document.createElement.bind(document);
 
 const trackedWindowListeners = [];
 const origWindowAddEventListener = window.addEventListener.bind(window);
@@ -99,6 +100,7 @@ afterAll(() => {
     window.removeEventListener(type, listener, options);
   }
   global.window = originalWindow;
+  document.createElement = origDocumentCreateElement;
   document.body.innerHTML = '';
   vi.restoreAllMocks();
 });

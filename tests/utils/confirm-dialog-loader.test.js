@@ -18,16 +18,21 @@ describe('openConfirmDialog', () => {
   });
 
   it('reports lazy-load failures and never invokes the destructive action', async () => {
+    vi.resetModules();
+    const { openConfirmDialog: openDialog } =
+      await import('../../src/utils/confirm-dialog-loader.js');
+    const { showErrorToast: errorToast } =
+      await import('../../src/utils/toast-notifications.js');
     const onConfirm = vi.fn();
     const consoleError = vi
       .spyOn(console, 'error')
       .mockImplementation(() => {});
 
-    const opened = await openConfirmDialog({ onConfirm });
+    const opened = await openDialog({ onConfirm });
 
     expect(opened).toBe(false);
     expect(onConfirm).not.toHaveBeenCalled();
-    expect(showErrorToast).toHaveBeenCalledWith(
+    expect(errorToast).toHaveBeenCalledWith(
       'Unable to open confirmation. No data was changed. Please try again.'
     );
     expect(consoleError).toHaveBeenCalledWith(

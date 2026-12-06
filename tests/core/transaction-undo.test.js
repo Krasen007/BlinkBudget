@@ -82,6 +82,7 @@ describe('TransactionService remove/restore (undo)', () => {
     store.clear();
     installStorage();
     vi.clearAllMocks();
+    vi.spyOn(SyncService, 'pushToCloudSafe').mockImplementation(() => {});
   });
 
   it('remove() returns the removed entry with its original index', () => {

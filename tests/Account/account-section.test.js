@@ -5,14 +5,7 @@ import {
   getAccountTypeLabel,
 } from '../../src/utils/constants.js';
 
-// Mock AccountService
-vi.mock('../../src/core/Account/account-service.js', () => ({
-  AccountService: {
-    getAccounts: vi.fn(() => []),
-    saveAccount: vi.fn(),
-    deleteAccount: vi.fn(),
-  },
-}));
+import { AccountService } from '../../src/core/Account/account-service.js';
 
 // Mock generateId
 vi.mock('../../src/utils/id-utils.js', () => ({
@@ -143,6 +136,9 @@ describe('AccountSection Component Display', () => {
   beforeEach(() => {
     // Setup jsdom
     document.body.innerHTML = '';
+    vi.spyOn(AccountService, 'getAccounts').mockReturnValue([]);
+    vi.spyOn(AccountService, 'saveAccount').mockImplementation(() => {});
+    vi.spyOn(AccountService, 'deleteAccount').mockImplementation(() => {});
   });
 
   afterEach(() => {
