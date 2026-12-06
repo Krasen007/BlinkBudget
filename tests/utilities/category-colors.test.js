@@ -79,9 +79,8 @@ describe('getColorForCategory / getCategoryColors', () => {
       },
     }));
 
-    ({ getColorForCategory, getCategoryColors } = await import(
-      '../../src/utils/reports-charts.js'
-    ));
+    ({ getColorForCategory, getCategoryColors } =
+      await import('../../src/utils/reports-charts.js'));
   });
 
   afterEach(() => {

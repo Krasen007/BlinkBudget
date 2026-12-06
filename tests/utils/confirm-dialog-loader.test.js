@@ -8,9 +8,6 @@ vi.mock('../../src/utils/toast-notifications.js', () => ({
   showErrorToast: vi.fn(),
 }));
 
-import { openConfirmDialog } from '../../src/utils/confirm-dialog-loader.js';
-import { showErrorToast } from '../../src/utils/toast-notifications.js';
-
 describe('openConfirmDialog', () => {
   afterEach(() => {
     vi.restoreAllMocks();

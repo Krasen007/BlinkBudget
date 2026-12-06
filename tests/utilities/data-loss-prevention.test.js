@@ -164,7 +164,8 @@ describe('Week 2: Data Loss Prevention', () => {
 
     const backupMod = await import('../../src/core/backup-service.js');
     BackupService = backupMod.BackupService;
-    const integrityMod = await import('../../src/core/data-integrity-service.js');
+    const integrityMod =
+      await import('../../src/core/data-integrity-service.js');
     dataIntegrityService = integrityMod.dataIntegrityService;
 
     // Mock document methods
