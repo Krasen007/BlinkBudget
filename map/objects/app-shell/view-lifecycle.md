@@ -2,7 +2,9 @@
 type: object
 cluster: app-shell
 universe: live
-status: stub
+status: verified
+verified_on: 2026-12-06
+verified_ref: master@2ae5e57
 entity: src/core/view-manager.js
 ---
 
