@@ -25,6 +25,7 @@ Extremely fast personal expense tracker. Core promise: log a purchase in **3 cli
 - `src/router/` router
 - `src/main.js` entry point; `src/pwa.js` PWA/service worker setup
 - Product requirements: `docs/prd.md`. Read it before changing user-facing flows.
+- System map (where-is-X / change impact): `map/AGENTS.md` (map cites source; source tree remains truth).
 
 ## Commands
 
