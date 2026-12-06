@@ -416,9 +416,9 @@ export const SettingsView = () => {
 
   advancedSettingsSection.appendChild(updatesSection);
 
-  // Feedback Link Section (keep visible)
+  // Feedback Link Section (inside advanced settings)
   const feedbackSection = FeedbackLink();
-  content.appendChild(feedbackSection);
+  advancedSettingsSection.appendChild(feedbackSection);
 
   const handleStorageUpdate = e => {
     console.log(

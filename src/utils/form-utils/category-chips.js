@@ -55,7 +55,6 @@ const createCategoryChip = options => {
   chip.style.whiteSpace = 'nowrap';
   chip.style.overflow = 'hidden';
   chip.style.textOverflow = 'ellipsis';
-  // scrollSnapAlign is now handled in the render loop for paging
 
   // State update function
   const updateChipState = selected => {
@@ -138,61 +137,29 @@ const createCategoryChip = options => {
 };
 
 /**
- * Create category container with responsive height
+ * Create category container
+ * All chips render in a single wrapped grid — no paging.
  * @returns {HTMLDivElement} Category container
  */
 const createCategoryContainer = () => {
   const container = document.createElement('div');
   container.className = 'category-chip-container';
   container.style.display = 'grid';
-  container.style.gridTemplateColumns = 'none';
-  container.style.gridTemplateRows = 'repeat(2, 1fr)';
-  container.style.gridAutoFlow = 'column';
-  // Column width compensates for the container's 1px border
-  const CHIP_GRID_BORDER_ALLOWANCE = '1px';
-  container.style.gridAutoColumns = `calc((100% - var(--spacing-sm) * 2) / 3 - ${CHIP_GRID_BORDER_ALLOWANCE})`;
+  container.style.gridTemplateColumns = 'repeat(auto-fill, minmax(7rem, 1fr))';
+  container.style.gridTemplateRows = 'auto';
+  container.style.gridAutoFlow = 'row';
+  container.style.gridAutoColumns = 'unset';
   container.style.gap = SPACING.SM;
   container.style.padding = SPACING.SM;
   container.style.boxSizing = 'border-box';
   container.style.borderRadius = 'var(--radius-md)';
   container.style.background = 'var(--color-surface)';
   container.style.border = `1px solid ${COLORS.BORDER}`;
-  container.style.overflowX = 'auto';
-  container.style.overflowY = 'hidden';
-  container.style.webkitOverflowScrolling = 'touch';
-  container.style.scrollSnapType = 'x mandatory';
-  container.style.scrollbarWidth = 'thin';
-  container.style.scrollbarColor = 'var(--color-border-strong) transparent';
+  container.style.overflowX = 'visible';
+  container.style.overflowY = 'visible';
+  container.style.scrollSnapType = 'none';
   container.style.marginBottom = SPACING.XS;
-  container.style.maxHeight = 'none'; // Override CSS max-height to prevents vertical clipping
-
-  // Enable horizontal scrolling with mouse wheel (paged)
-  let isScrolling = false;
-  container.addEventListener(
-    'wheel',
-    e => {
-      if (container.style.gridAutoFlow !== 'column') return;
-
-      if (e.deltaY !== 0) {
-        e.preventDefault();
-
-        if (isScrolling) return;
-
-        isScrolling = true;
-        const direction = e.deltaY > 0 ? 1 : -1;
-
-        container.scrollBy({
-          left: direction * container.clientWidth,
-          behavior: 'smooth',
-        });
-
-        setTimeout(() => {
-          isScrolling = false;
-        }, 500);
-      }
-    },
-    { passive: false }
-  );
+  container.style.maxHeight = 'none';
 
   return container;
 };
@@ -229,178 +196,9 @@ export const createCategorySelector = (options = {}) => {
   let currentType = type;
   let currentSourceAccount = currentAccountId;
   let prioritizedCategory = initialCategory; // Track category to show first in list
-  let showAll = false;
-  let currentPage = 1;
-
   const container = createCategoryContainer();
   const categoryGroup = document.createElement('div');
   categoryGroup.appendChild(container);
-
-  const controls = document.createElement('div');
-  controls.className = 'category-chip-controls';
-  controls.style.display = 'none';
-  controls.style.alignItems = 'center';
-  controls.style.justifyContent = 'space-between';
-  controls.style.gap = SPACING.SM;
-  controls.style.marginTop = SPACING.XS;
-  controls.style.fontSize = FONT_SIZES.SM;
-  controls.style.color = 'var(--color-text-muted)';
-
-  const nav = document.createElement('div');
-  nav.style.display = 'flex';
-  nav.style.alignItems = 'center';
-  nav.style.gap = SPACING.XS;
-
-  const makeControlButton = label => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.textContent = label;
-    btn.style.minWidth = '2rem';
-    btn.style.minHeight = '2rem';
-    btn.style.padding = `0 ${SPACING.SM}`;
-    btn.style.border = `1px solid ${COLORS.BORDER}`;
-    btn.style.borderRadius = 'var(--radius-md)';
-    btn.style.background = 'var(--color-surface)';
-    btn.style.color = 'var(--color-text-main)';
-    btn.style.cursor = 'pointer';
-    return btn;
-  };
-
-  const prevBtn = makeControlButton('<');
-  if (prevBtn.setAttribute) {
-    prevBtn.setAttribute('aria-label', 'Previous category page');
-  }
-  const nextBtn = makeControlButton('>');
-  if (nextBtn.setAttribute) {
-    nextBtn.setAttribute('aria-label', 'Next category page');
-  }
-  const pageIndicator = document.createElement('span');
-  pageIndicator.style.minWidth = '4.5rem';
-  pageIndicator.style.textAlign = 'center';
-
-  nav.appendChild(prevBtn);
-  nav.appendChild(pageIndicator);
-  nav.appendChild(nextBtn);
-
-  const toggleAllBtn = makeControlButton('Show all');
-  toggleAllBtn.style.minWidth = '5.5rem';
-
-  controls.appendChild(nav);
-  controls.appendChild(toggleAllBtn);
-  categoryGroup.appendChild(controls);
-
-  const setPagedLayout = () => {
-    container.style.display = 'grid';
-    container.style.gridTemplateColumns = 'none';
-    container.style.gridTemplateRows = 'repeat(2, 1fr)';
-    container.style.gridAutoFlow = 'column';
-    const CHIP_GRID_BORDER_ALLOWANCE = '1px';
-    container.style.gridAutoColumns = `calc((100% - var(--spacing-sm) * 2) / 3 - ${CHIP_GRID_BORDER_ALLOWANCE})`;
-    container.style.overflowX = 'auto';
-    container.style.overflowY = 'hidden';
-    container.style.scrollSnapType = 'x mandatory';
-    container.style.maxHeight = 'none';
-  };
-
-  const setWrappedLayout = () => {
-    container.style.display = 'grid';
-    container.style.gridAutoFlow = 'row';
-    container.style.gridTemplateColumns =
-      'repeat(auto-fill, minmax(7rem, 1fr))';
-    container.style.gridTemplateRows = 'auto';
-    container.style.gridAutoColumns = 'unset';
-    container.style.overflowX = 'visible';
-    container.style.overflowY = 'visible';
-    container.style.scrollSnapType = 'none';
-    container.style.maxHeight = 'none';
-  };
-
-  const getItemCount = () => {
-    if (currentType === 'transfer') {
-      return accounts.filter(a => a.id !== currentSourceAccount).length;
-    }
-    const checkboxCategoryNames = new Set(
-      CustomCategoryService.getCheckboxCategories().map(c => c.name)
-    );
-    return (
-      CustomCategoryService.getAllCategoryNames(currentType) || []
-    ).filter(name => !checkboxCategoryNames.has(name)).length;
-  };
-
-  const updateControls = () => {
-    const count = getItemCount();
-    const pageSize = 6;
-    const pageCount = Math.max(1, Math.ceil(count / pageSize));
-    const needsPaging = count > pageSize;
-
-    controls.style.display = needsPaging ? 'flex' : 'none';
-    toggleAllBtn.textContent = showAll ? 'Show pages' : `Show all (${count})`;
-    nav.style.visibility = showAll ? 'hidden' : 'visible';
-
-    if (!needsPaging || showAll) {
-      if (!needsPaging) currentPage = 1;
-      pageIndicator.textContent = showAll ? `All ${count}` : '';
-      prevBtn.disabled = true;
-      nextBtn.disabled = true;
-      prevBtn.style.opacity = '0.5';
-      nextBtn.style.opacity = '0.5';
-      return;
-    }
-
-    currentPage = Math.min(currentPage, pageCount);
-    const pageWidth = container.clientWidth;
-    const scrollWidth = container.scrollWidth;
-    if (pageWidth > 0 && scrollWidth > 0) {
-      const scrollLeft = Math.max(0, container.scrollLeft || 0);
-      const maxScroll = Math.max(0, scrollWidth - pageWidth);
-      const atEnd = maxScroll > 1 && scrollLeft >= maxScroll - 1;
-      currentPage = atEnd
-        ? pageCount
-        : Math.min(pageCount, Math.floor(scrollLeft / pageWidth) + 1);
-    }
-
-    pageIndicator.textContent = `Page ${currentPage} of ${pageCount}`;
-    prevBtn.disabled = currentPage === 1;
-    nextBtn.disabled = currentPage === pageCount;
-    prevBtn.style.opacity = prevBtn.disabled ? '0.5' : '1';
-    nextBtn.style.opacity = nextBtn.disabled ? '0.5' : '1';
-  };
-
-  const ResizeObserverConstructor = globalThis.ResizeObserver;
-  const layoutObserver =
-    typeof ResizeObserverConstructor === 'function'
-      ? new ResizeObserverConstructor(updateControls)
-      : null;
-
-  prevBtn.addEventListener('click', () => {
-    container.scrollBy({
-      left: -(container.clientWidth || 0),
-      behavior: 'smooth',
-    });
-    setTimeout(updateControls, 150);
-  });
-
-  nextBtn.addEventListener('click', () => {
-    container.scrollBy({
-      left: container.clientWidth || 0,
-      behavior: 'smooth',
-    });
-    setTimeout(updateControls, 150);
-  });
-
-  toggleAllBtn.addEventListener('click', () => {
-    showAll = !showAll;
-    if (showAll) {
-      setWrappedLayout();
-    } else {
-      setPagedLayout();
-    }
-    render();
-  });
-
-  container.addEventListener('scroll', () => {
-    updateControls();
-  });
 
   /**
    * Render categories or transfer accounts
@@ -418,7 +216,6 @@ export const createCategorySelector = (options = {}) => {
         msg.style.color = 'var(--color-text-muted)';
         msg.style.fontSize = FONT_SIZES.SM;
         container.appendChild(msg);
-        updateControls();
         return;
       }
 
@@ -461,7 +258,6 @@ export const createCategorySelector = (options = {}) => {
 
         container.appendChild(chip);
       });
-      updateControls();
     } else {
       // Standard Categories (exclude expense flags shown as checkboxes)
       const checkboxCategoryNames = new Set(
@@ -479,52 +275,7 @@ export const createCategorySelector = (options = {}) => {
         ];
       }
 
-      // Reorder categories to fill rows visually (Horizontal order)
-      // Grid flows Column-first. To appear Row-first in a 3x2 grid:
-      // Visual:  0 1 2
-      //          3 4 5
-      // Grid:    0 3
-      //          1 4
-      //          2 5
-      // Sequence needed: 0, 3, 1, 4, 2, 5
-
-      const reorderForVisualLayout = items => {
-        const result = [];
-        const chunkSize = 6;
-        // indices for 3x2 grid column-first fill to appear row-first
-        const order = [0, 3, 1, 4, 2, 5];
-
-        for (let i = 0; i < items.length; i += chunkSize) {
-          const chunk = items.slice(i, i + chunkSize);
-          // Pad chunk to 6 if needed to ensure correct layout
-          while (chunk.length < 6) {
-            chunk.push(null);
-          }
-
-          const reorderedChunk = new Array(6);
-          chunk.forEach((item, index) => {
-            if (index < 6) {
-              reorderedChunk[order.indexOf(index)] = item;
-            }
-          });
-
-          result.push(...reorderedChunk);
-        }
-        return result;
-      };
-
-      const processedCats = showAll ? rawCats : reorderForVisualLayout(rawCats);
-
-      processedCats.forEach((cat, index) => {
-        let chip;
-
-        if (cat === null) {
-          // Invisible spacer to maintain grid layout
-          chip = document.createElement('div');
-          chip.style.minHeight = TOUCH_TARGETS.MIN_HEIGHT;
-          chip.style.margin = '0';
-          chip.style.visibility = 'hidden';
-        } else {
+      rawCats.forEach(cat => {
           // Fetch category metadata from service
           const categoryObj = CustomCategoryService.getByType(currentType).find(
             c => c.name === cat
@@ -532,7 +283,7 @@ export const createCategorySelector = (options = {}) => {
           const catColor = categoryObj?.color || 'var(--color-primary)';
           const catDesc = categoryObj?.description || null;
 
-          chip = createCategoryChip({
+          const chip = createCategoryChip({
             label: cat,
             color: catColor,
             isSelected: selectedCategory === cat,
@@ -574,18 +325,8 @@ export const createCategorySelector = (options = {}) => {
               }
             },
           });
-        }
-
-        // Apply page snapping logic: Only the start of a "page" (6 items) should snap
-        if (!showAll && index % 6 === 0) {
-          chip.style.scrollSnapAlign = 'start';
-        } else {
-          chip.style.scrollSnapAlign = 'none';
-        }
-
-        container.appendChild(chip);
-      });
-      updateControls();
+          container.appendChild(chip);
+        });
     }
   };
 
@@ -598,8 +339,6 @@ export const createCategorySelector = (options = {}) => {
     selectedCategory = null;
     selectedToAccount = null;
     prioritizedCategory = null; // Reset priority when manually changing type
-    showAll = false;
-    setPagedLayout();
     render();
   };
 
@@ -616,11 +355,6 @@ export const createCategorySelector = (options = {}) => {
 
   // Initial render
   render();
-  if (layoutObserver) {
-    layoutObserver.observe(container);
-  } else {
-    globalThis.requestAnimationFrame?.(updateControls);
-  }
 
   // Listen for category updates elsewhere in the app and re-render
   const _onCategoriesUpdated = () => {
@@ -660,7 +394,6 @@ export const createCategorySelector = (options = {}) => {
     setSourceAccount,
     render,
     cleanup: () => {
-      layoutObserver?.disconnect();
       window.removeEventListener('categories-updated', _onCategoriesUpdated);
     },
   };
