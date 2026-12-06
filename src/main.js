@@ -3,6 +3,7 @@ import { AuthService } from './core/auth-service.js';
 import { SyncService } from './core/sync-service.js';
 import { NavigationState } from './core/navigation-state.js';
 import { ViewManager } from './core/view-manager.js';
+import { ViewPreloader } from './core/view-preloader.js';
 import { routes } from './router/routes.js';
 import { routeGuard } from './router/guard.js';
 import { MobileNavigation } from './components/MobileNavigation.js';
@@ -198,6 +199,8 @@ const initApp = () => {
   }
   console.log('[Main] App initialized, starting router.');
   Router.init();
+
+  void ViewPreloader.preloadAll();
 };
 
 initApp();

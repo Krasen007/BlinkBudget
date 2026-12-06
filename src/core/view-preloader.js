@@ -79,8 +79,13 @@ export const ViewPreloader = {
     console.log('[ViewPreloader] Starting background preload of all views...');
 
     return new Promise(resolve => {
-      // Use setTimeout to not block initial render
-      setTimeout(() => {
+      // Defer background preloading until browser is idle so initial render/LCP/TBT are uncontested
+      const schedulePreload =
+        typeof window !== 'undefined' && 'requestIdleCallback' in window
+          ? cb => window.requestIdleCallback(cb, { timeout: 3000 })
+          : cb => setTimeout(cb, 2000);
+
+      schedulePreload(() => {
         const preloadTasks = [
           this.preloadView(
             'LandingView',
