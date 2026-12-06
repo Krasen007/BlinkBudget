@@ -55,6 +55,7 @@ const createCategoryChip = options => {
   chip.style.whiteSpace = 'nowrap';
   chip.style.overflow = 'hidden';
   chip.style.textOverflow = 'ellipsis';
+  // scrollSnapAlign is now handled in the render loop for paging
 
   // State update function
   const updateChipState = selected => {
@@ -137,29 +138,61 @@ const createCategoryChip = options => {
 };
 
 /**
- * Create category container
- * All chips render in a single wrapped grid — no paging.
+ * Create category container with responsive height
  * @returns {HTMLDivElement} Category container
  */
 const createCategoryContainer = () => {
   const container = document.createElement('div');
   container.className = 'category-chip-container';
   container.style.display = 'grid';
-  container.style.gridTemplateColumns = 'repeat(auto-fill, minmax(7rem, 1fr))';
-  container.style.gridTemplateRows = 'auto';
-  container.style.gridAutoFlow = 'row';
-  container.style.gridAutoColumns = 'unset';
+  container.style.gridTemplateColumns = 'none';
+  container.style.gridTemplateRows = 'repeat(2, 1fr)';
+  container.style.gridAutoFlow = 'column';
+  // Column width compensates for the container's 1px border
+  const CHIP_GRID_BORDER_ALLOWANCE = '1px';
+  container.style.gridAutoColumns = `calc((100% - var(--spacing-sm) * 2) / 3 - ${CHIP_GRID_BORDER_ALLOWANCE})`;
   container.style.gap = SPACING.SM;
   container.style.padding = SPACING.SM;
   container.style.boxSizing = 'border-box';
   container.style.borderRadius = 'var(--radius-md)';
   container.style.background = 'var(--color-surface)';
   container.style.border = `1px solid ${COLORS.BORDER}`;
-  container.style.overflowX = 'visible';
-  container.style.overflowY = 'visible';
-  container.style.scrollSnapType = 'none';
+  container.style.overflowX = 'auto';
+  container.style.overflowY = 'hidden';
+  container.style.webkitOverflowScrolling = 'touch';
+  container.style.scrollSnapType = 'x mandatory';
+  container.style.scrollbarWidth = 'thin';
+  container.style.scrollbarColor = 'var(--color-border-strong) transparent';
   container.style.marginBottom = SPACING.XS;
-  container.style.maxHeight = 'none';
+  container.style.maxHeight = 'none'; // Override CSS max-height to prevents vertical clipping
+
+  // Enable horizontal scrolling with mouse wheel (paged)
+  let isScrolling = false;
+  container.addEventListener(
+    'wheel',
+    e => {
+      if (container.style.gridAutoFlow !== 'column') return;
+
+      if (e.deltaY !== 0) {
+        e.preventDefault();
+
+        if (isScrolling) return;
+
+        isScrolling = true;
+        const direction = e.deltaY > 0 ? 1 : -1;
+
+        container.scrollBy({
+          left: direction * container.clientWidth,
+          behavior: 'smooth',
+        });
+
+        setTimeout(() => {
+          isScrolling = false;
+        }, 500);
+      }
+    },
+    { passive: false }
+  );
 
   return container;
 };
@@ -275,7 +308,52 @@ export const createCategorySelector = (options = {}) => {
         ];
       }
 
-      rawCats.forEach(cat => {
+      // Reorder categories to fill rows visually (Horizontal order)
+      // Grid flows Column-first. To appear Row-first in a 3x2 grid:
+      // Visual:  0 1 2
+      //          3 4 5
+      // Grid:    0 3
+      //          1 4
+      //          2 5
+      // Sequence needed: 0, 3, 1, 4, 2, 5
+
+      const reorderForVisualLayout = items => {
+        const result = [];
+        const chunkSize = 6;
+        // indices for 3x2 grid column-first fill to appear row-first
+        const order = [0, 3, 1, 4, 2, 5];
+
+        for (let i = 0; i < items.length; i += chunkSize) {
+          const chunk = items.slice(i, i + chunkSize);
+          // Pad chunk to 6 if needed to ensure correct layout
+          while (chunk.length < 6) {
+            chunk.push(null);
+          }
+
+          const reorderedChunk = new Array(6);
+          chunk.forEach((item, index) => {
+            if (index < 6) {
+              reorderedChunk[order.indexOf(index)] = item;
+            }
+          });
+
+          result.push(...reorderedChunk);
+        }
+        return result;
+      };
+
+      const processedCats = reorderForVisualLayout(rawCats);
+
+      processedCats.forEach((cat, index) => {
+        let chip;
+
+        if (cat === null) {
+          // Invisible spacer to maintain grid layout
+          chip = document.createElement('div');
+          chip.style.minHeight = TOUCH_TARGETS.MIN_HEIGHT;
+          chip.style.margin = '0';
+          chip.style.visibility = 'hidden';
+        } else {
           // Fetch category metadata from service
           const categoryObj = CustomCategoryService.getByType(currentType).find(
             c => c.name === cat
@@ -283,7 +361,7 @@ export const createCategorySelector = (options = {}) => {
           const catColor = categoryObj?.color || 'var(--color-primary)';
           const catDesc = categoryObj?.description || null;
 
-          const chip = createCategoryChip({
+          chip = createCategoryChip({
             label: cat,
             color: catColor,
             isSelected: selectedCategory === cat,
@@ -325,8 +403,17 @@ export const createCategorySelector = (options = {}) => {
               }
             },
           });
-          container.appendChild(chip);
-        });
+        }
+
+        // Apply page snapping logic: Only the start of a "page" (6 items) should snap
+        if (index % 6 === 0) {
+          chip.style.scrollSnapAlign = 'start';
+        } else {
+          chip.style.scrollSnapAlign = 'none';
+        }
+
+        container.appendChild(chip);
+      });
     }
   };
 
