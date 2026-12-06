@@ -26,6 +26,7 @@ const origDocumentCreateElement = document.createElement.bind(document);
 
 const trackedWindowListeners = [];
 const origWindowAddEventListener = window.addEventListener.bind(window);
+const origWindowRemoveEventListener = window.removeEventListener.bind(window);
 window.addEventListener = (type, listener, options) => {
   trackedWindowListeners.push({ type, listener, options });
   return origWindowAddEventListener(type, listener, options);
@@ -118,7 +119,7 @@ global.window.mobileUtils = {
 
 afterAll(() => {
   for (const { type, listener, options } of trackedWindowListeners.splice(0)) {
-    window.removeEventListener(type, listener, options);
+    origWindowRemoveEventListener(type, listener, options);
   }
   global.window = pristineWindow;
   document.createElement = origDocumentCreateElement;

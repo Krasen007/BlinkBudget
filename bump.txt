@@ -1,8 +1,8 @@
-1. Increment the minor number in @package.json by 1 (e.g., 1.52 → 1.53). Use a two-part MAJOR.MINOR format only—do not use three-part SemVer (1.53.0) and do not add 0.10 (1.62).
+1. Run the following command *before* incrementing the version or modifying `gitlog.bat` (it needs the previous version tag to collect recent commits): `cd "c:\Users\krase\repos\BlinkBudget" && .\gitlog.bat`
 
-2. Run the following command *before* modifying `gitlog.bat` (it needs the previous version tag to collect recent commits): `cd "c:\Users\krase\repos\BlinkBudget" && .\gitlog.bat`
+2. Increment the minor number in @package.json by 1 (e.g., 1.52 → 1.53). Use a two-part MAJOR.MINOR format only—do not use three-part SemVer (1.53.0) and do not add 0.10 (1.62).
 
-3. bump @gitlog.bat with +0.01
+3. Increment the minor version in @gitlog.bat by one to match @package.json.
 
 4. read @changelog.txt and update it for github changelog page, 
 summarize it in few notes but reword it so it's more easily understood, 

@@ -18,6 +18,7 @@ vi.spyOn(document, 'createElement').mockImplementation(tag => {
   const element = {
     tagName: tag.toUpperCase(),
     style: {},
+    scrollLeft: 0,
     classList: {
       contains: vi.fn(className => className === 'category-chip'),
       add: vi.fn(),
@@ -223,6 +224,7 @@ describe('Category Chips', () => {
       const result = createCategorySelector();
 
       const container = result.chipContainer;
+      container.scrollWidth = 900;
       const wheelHandler = container.addEventListener.mock.calls.find(
         ([event]) => event === 'wheel'
       )[1];
@@ -238,10 +240,45 @@ describe('Category Chips', () => {
       });
     });
 
+    test('allows native scrolling when there is no horizontal overflow', () => {
+      const result = createCategorySelector();
+      const container = result.chipContainer;
+      const wheelHandler = container.addEventListener.mock.calls.find(
+        ([event]) => event === 'wheel'
+      )[1];
+      const wheelEvent = { deltaY: 100, preventDefault: vi.fn() };
+
+      wheelHandler(wheelEvent);
+
+      expect(wheelEvent.preventDefault).not.toHaveBeenCalled();
+      expect(container.scrollBy).not.toHaveBeenCalled();
+    });
+
+    test('allows native scrolling when already at the requested edge', () => {
+      const result = createCategorySelector();
+      const container = result.chipContainer;
+      container.scrollWidth = 900;
+      const wheelHandler = container.addEventListener.mock.calls.find(
+        ([event]) => event === 'wheel'
+      )[1];
+
+      const atStartEvent = { deltaY: -100, preventDefault: vi.fn() };
+      wheelHandler(atStartEvent);
+
+      container.scrollLeft = 600;
+      const atEndEvent = { deltaY: 100, preventDefault: vi.fn() };
+      wheelHandler(atEndEvent);
+
+      expect(atStartEvent.preventDefault).not.toHaveBeenCalled();
+      expect(atEndEvent.preventDefault).not.toHaveBeenCalled();
+      expect(container.scrollBy).not.toHaveBeenCalled();
+    });
+
     test('prevents rapid wheel scrolling', () => {
       const result = createCategorySelector();
 
       const container = result.chipContainer;
+      container.scrollWidth = 900;
       const wheelHandler = container.addEventListener.mock.calls.find(
         ([event]) => event === 'wheel'
       )[1];

@@ -174,12 +174,21 @@ const createCategoryContainer = () => {
       if (container.style.gridAutoFlow !== 'column') return;
 
       if (e.deltaY !== 0) {
+        const direction = e.deltaY > 0 ? 1 : -1;
+        const maxScrollLeft = container.scrollWidth - container.clientWidth;
+        const canScroll =
+          maxScrollLeft > 0 &&
+          (direction > 0
+            ? container.scrollLeft < maxScrollLeft
+            : container.scrollLeft > 0);
+
+        if (!canScroll) return;
+
         e.preventDefault();
 
         if (isScrolling) return;
 
         isScrolling = true;
-        const direction = e.deltaY > 0 ? 1 : -1;
 
         container.scrollBy({
           left: direction * container.clientWidth,
