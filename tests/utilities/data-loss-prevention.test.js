@@ -1,8 +1,20 @@
 /** @vitest-environment jsdom */
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import {
+  describe,
+  it,
+  expect,
+  vi,
+  beforeEach,
+  afterEach,
+  afterAll,
+} from 'vitest';
 
 let BackupService;
 let dataIntegrityService;
+
+const originalCreateObjectURL = global.URL.createObjectURL;
+const originalRevokeObjectURL = global.URL.revokeObjectURL;
+const originalBlob = global.Blob;
 
 // Mock URL.createObjectURL and download
 global.URL.createObjectURL = vi.fn(() => 'mock-url');
@@ -172,6 +184,15 @@ describe('Week 2: Data Loss Prevention', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    delete document.createElement;
+    delete document.body.appendChild;
+    delete document.body.removeChild;
+  });
+
+  afterAll(() => {
+    global.URL.createObjectURL = originalCreateObjectURL;
+    global.URL.revokeObjectURL = originalRevokeObjectURL;
+    global.Blob = originalBlob;
   });
 
   describe('Emergency Export Service', () => {

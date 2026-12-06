@@ -1,5 +1,5 @@
 // tests/components/transaction-list-item-anomaly.test.js
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { TransactionListItem } from '../../src/components/TransactionListItem.js';
 
 vi.mock('../../src/core/router.js', () => ({
@@ -30,9 +30,22 @@ vi.mock('../../src/utils/date-utils.js', () => ({
 }));
 
 describe('TransactionListItem - Anomaly vs Success highlight separation', () => {
+  const originalRaf = window.requestAnimationFrame;
+
   beforeEach(() => {
     vi.clearAllMocks();
     window.innerWidth = 1024;
+    // jsdom's animation-frame driver is unreliable under the shared,
+    // non-isolated test worker, so run frame callbacks synchronously to keep
+    // the deferred success highlight deterministic.
+    window.requestAnimationFrame = callback => {
+      callback(0);
+      return 0;
+    };
+  });
+
+  afterEach(() => {
+    window.requestAnimationFrame = originalRaf;
   });
 
   const baseTransaction = {
@@ -45,16 +58,13 @@ describe('TransactionListItem - Anomaly vs Success highlight separation', () => 
     note: 'Lunch',
   };
 
-  it('does NOT show the ⚠️ anomaly badge for a newly saved transaction (success highlight)', async () => {
+  it('does NOT show the ⚠️ anomaly badge for a newly saved transaction (success highlight)', () => {
     const item = TransactionListItem({
       transaction: baseTransaction,
       accounts: [{ id: 'acc-1', name: 'Main Checking' }],
       shouldHighlight: false,
       highlightSuccess: true, // recently logged transaction
     });
-
-    // Wait for requestAnimationFrame used by success highlight helper
-    await new Promise(resolve => window.requestAnimationFrame(resolve));
 
     // Success feedback: subtle green pulse class, no warning badge
     expect(item.classList.contains('success-highlight')).toBe(true);

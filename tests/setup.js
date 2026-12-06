@@ -1,6 +1,27 @@
 import { vi } from 'vitest';
 
-const originalWindow = global.window;
+// isolate: false means every file in a worker shares one jsdom window and one
+// global scope. Files that replace global.window and vi.stubGlobal() stubs are
+// not undone by restoreAllMocks(), so capture the pristine window once and
+// reinstall it before each file to stop leaks cascading into order-dependent
+// failures.
+const pristineWindow = (globalThis.__BLINK_PRISTINE_WINDOW__ ||= global.window);
+
+// Undo whatever a previous file left behind before this file imports anything.
+vi.unstubAllGlobals();
+vi.unstubAllEnvs();
+global.window = pristineWindow;
+
+// vi.resetModules() alone is not enough: it resets the evaluated module cache
+// but deliberately skips `mock:` entries and never clears the mocker registry,
+// so a previous file's vi.mock() factory persists and leaks into this file.
+// Vitest only resets the mocker between files when isolate is true; do the
+// equivalent manually. __vitest_mocker__ is injected into the worker global by
+// the module runner (see @vitest/mocker Mocker.reset()).
+globalThis.__vitest_mocker__?.reset();
+vi.resetModules();
+vi.useRealTimers();
+
 const origDocumentCreateElement = document.createElement.bind(document);
 
 const trackedWindowListeners = [];
@@ -99,8 +120,11 @@ afterAll(() => {
   for (const { type, listener, options } of trackedWindowListeners.splice(0)) {
     window.removeEventListener(type, listener, options);
   }
-  global.window = originalWindow;
+  global.window = pristineWindow;
   document.createElement = origDocumentCreateElement;
   document.body.innerHTML = '';
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });

@@ -286,9 +286,9 @@ export default defineConfig({
     globals: true,
     watch: false,
     setupFiles: ['./tests/setup.js'],
+    include: ['tests/**/*.test.js'],
+    exclude: ['tests/**/*.skip.test.js'],
+    testTimeout: 10000,
+    hookTimeout: 10000,
   },
-  include: ['tests/**/*.test.js'],
-  exclude: ['tests/**/*.skip.test.js'],
-  testTimeout: 10000,
-  hookTimeout: 10000,
 });

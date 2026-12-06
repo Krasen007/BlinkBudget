@@ -297,7 +297,7 @@ describe('DashboardView tag (label) filtering', () => {
     expect(
       new Date(
         global.sessionStorage.getItem(STORAGE_KEYS.DASHBOARD_MONTH_FILTER)
-      ).getMonth()
+      ).getUTCMonth()
     ).toBe(4);
   });
 

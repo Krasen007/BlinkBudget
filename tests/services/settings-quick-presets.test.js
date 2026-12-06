@@ -4,9 +4,6 @@ let SettingsService;
 let DashboardView;
 let createPresetsCalled = false;
 
-// Mock window events check
-vi.stubGlobal('dispatchEvent', vi.fn());
-
 describe('SettingsService and Dashboard Presets Visibility', () => {
   let mockLocalStorage;
 
