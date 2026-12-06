@@ -43,6 +43,7 @@ const createChartSection = ({ className, chartType, title, canvasId }) => {
  * @param {Object} chartRenderer - ChartRenderer instance
  * @param {Array} balanceProjections - Array of balance projections with dates and amounts
  * @param {Object} options - Chart configuration options
+ * @param {number} [options.currentBalance] - Starting tracked balance
  * @returns {Promise<Object>} Chart section and instance
  */
 export async function createProjectedBalanceChart(
@@ -162,7 +163,10 @@ export async function createProjectedBalanceChart(
   });
 
   // Add summary statistics below chart
-  const summaryContainer = createBalanceSummary(balanceProjections);
+  const summaryContainer = createBalanceSummary(
+    balanceProjections,
+    options.currentBalance
+  );
   section.appendChild(summaryContainer);
 
   return { section, chart };
@@ -406,13 +410,19 @@ export async function createForecastComparisonChart(
  * @param {Array} balanceProjections - Balance projection data
  * @returns {HTMLElement} Summary container element
  */
-function createBalanceSummary(balanceProjections) {
+function createBalanceSummary(balanceProjections, startingBalance) {
   const container = document.createElement('div');
   container.className = 'fp-balance-summary balance-summary';
 
-  const currentBalance = balanceProjections[0]?.projectedBalance || 0;
+  const firstProjection = balanceProjections[0];
+  const currentBalance =
+    startingBalance ??
+    (firstProjection
+      ? firstProjection.projectedBalance - firstProjection.netCashFlow
+      : 0);
   const finalBalance =
-    balanceProjections[balanceProjections.length - 1]?.projectedBalance || 0;
+    balanceProjections[balanceProjections.length - 1]?.projectedBalance ??
+    currentBalance;
   const change = finalBalance - currentBalance;
   const lowestBalance = Math.min(
     ...balanceProjections.map(p => p.projectedBalance)

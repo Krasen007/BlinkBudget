@@ -7,6 +7,7 @@
 
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { ForecastsSection } from '../../src/views/financial-planning/ForecastsSection.js';
+import { createProjectedBalanceChart } from '../../src/utils/financial-planning-charts.js';
 
 // Mock dependencies
 vi.mock('../../src/utils/financial-planning-helpers.js', () => ({
@@ -111,5 +112,85 @@ describe('ForecastsSection', () => {
     expect(incomeCard.textContent).toContain('Range: €60.00 - €180.00');
     expect(expenseCard.textContent).toContain('Range: €30.00 - €90.00');
     expect(netCard.textContent).toContain('Range: €-30.00 - €150.00');
+  });
+
+  it('uses net-worth transaction rules as the starting balance for projections', async () => {
+    const forecastEngine = {
+      clearCache: vi.fn(),
+      generateIncomeForecasts: vi.fn(() =>
+        Array.from({ length: 6 }, () => ({
+          predictedAmount: 0,
+          confidence: 0,
+          confidenceInterval: { lower: 0, upper: 0 },
+        }))
+      ),
+      generateExpenseForecasts: vi.fn(() =>
+        Array.from({ length: 6 }, () => ({
+          predictedAmount: 0,
+          confidence: 0,
+          confidenceInterval: { lower: 0, upper: 0 },
+        }))
+      ),
+    };
+    const balancePredictor = {
+      projectBalances: vi.fn((balance, _income, _expenses, months) =>
+        Array.from({ length: months }, (_, index) => ({
+          period: new Date(2027, index, 1),
+          projectedBalance: balance,
+          netCashFlow: 0,
+        }))
+      ),
+    };
+
+    await ForecastsSection(
+      {
+        transactions: [
+          { type: 'income', amount: 100 },
+          { type: 'expense', amount: 30 },
+          { type: 'refund', amount: 10 },
+          { type: 'transfer', amount: 20 },
+          { type: 'income', amount: 500, isGhost: true },
+        ],
+      },
+      forecastEngine,
+      balancePredictor,
+      { createLineChart: vi.fn().mockResolvedValue({}) },
+      new Map()
+    );
+
+    expect(balancePredictor.projectBalances).toHaveBeenCalledWith(
+      80,
+      expect.any(Array),
+      expect.any(Array),
+      6
+    );
+  });
+
+  it('summarizes change from the starting balance across the full projection', async () => {
+    const { section } = await createProjectedBalanceChart(
+      { createLineChart: vi.fn().mockResolvedValue({}) },
+      [
+        {
+          period: new Date('2027-01-01'),
+          projectedBalance: 2342.14,
+          netCashFlow: 135.66,
+        },
+        {
+          period: new Date('2027-06-01'),
+          projectedBalance: 2032.17,
+          netCashFlow: -193.77,
+        },
+      ],
+      { currentBalance: 2206.48 }
+    );
+    const stats = [...section.querySelectorAll('.fp-stat-div')].map(
+      stat => stat.textContent
+    );
+
+    expect(stats).toEqual([
+      'Current Balance€2,206.48',
+      'Projected Change-€174.31',
+      'Lowest Point€2,032.17',
+    ]);
   });
 });

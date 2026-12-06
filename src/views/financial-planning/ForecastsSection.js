@@ -196,7 +196,10 @@ export const ForecastsSection = async (
 
     const currentBalance = planningData.transactions.reduce((balance, tx) => {
       if (tx.isGhost) return balance;
-      return balance + (tx.type === 'income' ? tx.amount : -tx.amount);
+      if (tx.type === 'income') return balance + tx.amount;
+      if (tx.type === 'expense') return balance - tx.amount;
+      if (tx.type === 'refund') return balance + tx.amount;
+      return balance;
     }, 0);
 
     const comparisonSlot = document.createElement('div');
@@ -225,7 +228,9 @@ export const ForecastsSection = async (
       expenseForecasts,
       6
     );
-    createProjectedBalanceChart(chartRenderer, balanceProjections)
+    createProjectedBalanceChart(chartRenderer, balanceProjections, {
+      currentBalance,
+    })
       .then(({ section: chartSection, chart }) => {
         balanceSlot.appendChild(chartSection);
         activeCharts.set('projected-balance', chart);
