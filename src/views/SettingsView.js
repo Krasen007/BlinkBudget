@@ -19,6 +19,7 @@ import {
   TIMING,
 } from '../utils/constants.js';
 import { DateFormatSection } from '../components/DateFormatSection.js';
+import { AnomalyThresholdSection } from '../components/AnomalyThresholdSection.js';
 import { SettingsService } from '../core/settings-service.js';
 import {
   CURRENT_VERSION,
@@ -121,6 +122,10 @@ export const SettingsView = () => {
   // General Section
   const generalSection = GeneralSection();
   content.appendChild(generalSection);
+
+  // Unusual Spending Warning Threshold Section
+  const anomalyThresholdSection = AnomalyThresholdSection();
+  content.appendChild(anomalyThresholdSection);
 
   // Advanced Settings Toggle
   const advancedToggleContainer = document.createElement('div');

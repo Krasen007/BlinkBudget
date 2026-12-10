@@ -31,6 +31,8 @@
  * @typedef {Object} Settings
  * @property {'US'|'EU'|'ISO'} [dateFormat]
  * @property {string} [theme]
+ * @property {number} [anomalyWarningThreshold] Number of standard deviations
+ *   above a category's average that flags an expense as unusual (default 3).
  */
 
 export {};

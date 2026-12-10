@@ -6,15 +6,29 @@
 import { TRANSACTION_TYPES } from '../../utils/constants.js';
 import { FilteringService } from './FilteringService.js';
 import { formatCurrency } from '../../utils/financial-planning-helpers.js';
-
-// Spending-spike sensitivity *inside* a category: mean + 1.5σ. Looser than the
-// 3σ used for the per-row ⚠️ highlights because an insight card asks the user
-// to look at a category, while a row badge claims one specific purchase is odd.
-const SPIKE_THRESHOLD_MULTIPLIER = 1.5;
+import { SettingsService } from '../settings-service.js';
 
 // A category needs this many expenses before it has a "normal range" to deviate
 // from. Below it, a purchase would only be compared against itself.
 const MIN_SPIKE_SAMPLE_SIZE = 5;
+
+// Default warning sensitivity: a transaction is flagged as unusual when it
+// exceeds its category average by this many standard deviations. The user can
+// raise it in Settings so small, normal purchases (e.g. cafés) stop triggering
+// warnings on categories with tight averages.
+const DEFAULT_ANOMALY_MULTIPLIER = 3;
+
+/**
+ * Read the user-configured anomaly warning threshold (σ multiplier) from
+ * settings. Falls back to DEFAULT_ANOMALY_MULTIPLIER when unset or invalid.
+ * Reads live on every call so a settings change takes effect immediately.
+ * @returns {number} The configured σ multiplier.
+ */
+const getAnomalyMultiplier = () => {
+  const value = SettingsService.getSetting('anomalyWarningThreshold');
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_ANOMALY_MULTIPLIER;
+};
 
 // Longest transaction note repeated inside an insight message.
 const MAX_NOTE_LENGTH = 40;
@@ -125,7 +139,7 @@ export class AnomalyService {
     )) {
       const catSpikes = this.detectUnusualTransactions(periodTransactions, {
         category,
-        multiplier: SPIKE_THRESHOLD_MULTIPLIER,
+        multiplier: getAnomalyMultiplier(),
         minTransactions: MIN_SPIKE_SAMPLE_SIZE,
       });
       if (catSpikes.length === 0) continue;
@@ -537,7 +551,7 @@ Object.assign(AnomalyService, {
    * @returns {Array} Unusual transactions with `unusualSpending` metadata
    */
   detectUnusualTransactions(transactions, options = {}) {
-    const { multiplier = 3, minTransactions = 5, category = null } = options;
+    const { multiplier = getAnomalyMultiplier(), minTransactions = 5, category = null } = options;
 
     if (!transactions || transactions.length < minTransactions) {
       return [];
