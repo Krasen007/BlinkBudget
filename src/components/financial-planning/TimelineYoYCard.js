@@ -15,6 +15,7 @@
 import { INSIGHTS_CHART_COLORS } from './insights-chart-theme.js';
 import { showChartFallback } from '../ChartRenderer.js';
 import { AnomalyService } from '../../core/analytics/AnomalyService.js';
+import { getChartColors } from '../../core/chart-config.js';
 
 const MONTH_LABELS = [
   'Jan',
@@ -35,6 +36,9 @@ const GRAINS = {
   MONTH: 'month',
   YEAR: 'year',
 };
+
+// Shared 31-day x axis so every month of the year can be superimposed
+const DAY_AXIS_LABELS = Array.from({ length: 31 }, (_v, i) => String(i + 1));
 
 /**
  * Resolve the first day of the month currently selected in the shared state.
@@ -240,6 +244,51 @@ export function calculateMonthlyComparison(
 }
 
 /**
+ * Cumulative day-by-day expense series for every month of a year, aligned on
+ * a shared 31-day axis so all months can be superimposed on one chart.
+ * Months without expenses are skipped.
+ * @param {Array} transactions
+ * @param {number} [year]
+ * @returns {{ label: string, data: (number|null)[] }[]}
+ */
+export function calculateYearMonthOverlays(transactions = [], year = null) {
+  const valid = transactions.filter(t => !t.isGhost);
+  const yr = year || new Date().getFullYear();
+
+  // Sparse daily expense deltas per month index
+  const dailyTotals = Array.from({ length: 12 }, () => []);
+  valid.forEach(t => {
+    const d = new Date(t.date || t.timestamp);
+    if (isNaN(d.getTime()) || d.getFullYear() !== yr) return;
+
+    const delta = getExpenseDelta(t);
+    if (delta === 0) return;
+
+    const monthTotals = dailyTotals[d.getMonth()];
+    const dayIndex = d.getDate() - 1;
+    monthTotals[dayIndex] = (monthTotals[dayIndex] || 0) + delta;
+  });
+
+  const overlays = [];
+  for (let m = 0; m < 12; m++) {
+    const daysInMonth = new Date(yr, m + 1, 0).getDate();
+    const daily = new Array(daysInMonth).fill(0);
+    dailyTotals[m].forEach((value, index) => {
+      daily[index] = value;
+    });
+    if (!daily.some(value => value !== 0)) continue;
+
+    const cumulative = toCumulative(daily);
+    const aligned = new Array(31).fill(null);
+    cumulative.forEach((value, index) => {
+      aligned[index] = value;
+    });
+    overlays.push({ label: MONTH_LABELS[m], data: aligned });
+  }
+  return overlays;
+}
+
+/**
  * TimelineYoYCard Component
  * @param {Object} props
  * @param {Array} props.transactions
@@ -258,6 +307,7 @@ export const TimelineYoYCard = ({
   let currentGrain = GRAINS.MONTH;
   let currentTransactions = transactions;
   let chartInstance = null;
+  let overlayAllMonths = false;
 
   // Header
   const header = document.createElement('div');
@@ -324,6 +374,26 @@ export const TimelineYoYCard = ({
   if (sharedMonthState) {
     actions.appendChild(navGroup);
   }
+
+  // "All year" toggle — superimposes one cumulative line per month of the
+  // selected year (month grain only)
+  const overlayBtn = document.createElement('button');
+  overlayBtn.type = 'button';
+  overlayBtn.className = 'timeline-overlay-btn';
+  overlayBtn.textContent = 'All year';
+  overlayBtn.setAttribute('aria-pressed', 'false');
+  overlayBtn.setAttribute(
+    'aria-label',
+    'Superimpose cumulative spending lines for every month of the year'
+  );
+  overlayBtn.addEventListener('click', () => {
+    overlayAllMonths = !overlayAllMonths;
+    overlayBtn.setAttribute('aria-pressed', String(overlayAllMonths));
+    overlayBtn.classList.toggle('is-active', overlayAllMonths);
+    render();
+  });
+
+  actions.appendChild(overlayBtn);
   actions.appendChild(grainSelect);
   header.appendChild(actions);
   card.appendChild(header);
@@ -341,12 +411,18 @@ export const TimelineYoYCard = ({
    * Toggle the month navigation (only meaningful in month grain).
    */
   function updateNavVisibility() {
-    if (!sharedMonthState) return;
-    const shouldShow = currentGrain === GRAINS.MONTH;
-    if (shouldShow && !navGroup.isConnected) {
-      actions.insertBefore(navGroup, grainSelect);
-    } else if (!shouldShow && navGroup.isConnected) {
-      navGroup.remove();
+    const showMonthTools = currentGrain === GRAINS.MONTH;
+    if (sharedMonthState) {
+      if (showMonthTools && !navGroup.isConnected) {
+        actions.insertBefore(navGroup, grainSelect);
+      } else if (!showMonthTools && navGroup.isConnected) {
+        navGroup.remove();
+      }
+    }
+    if (showMonthTools && !overlayBtn.isConnected) {
+      actions.insertBefore(overlayBtn, grainSelect);
+    } else if (!showMonthTools && overlayBtn.isConnected) {
+      overlayBtn.remove();
     }
   }
 
@@ -414,14 +490,7 @@ export const TimelineYoYCard = ({
    * Draw the cumulative line comparison.
    * @param {Object} series
    */
-  function drawChart({
-    labels,
-    currentData,
-    priorData,
-    currentLabel,
-    priorLabel,
-    anomalyByIndex = null,
-  }) {
+  function drawChart({ labels, datasets, anomalyByIndex = null }) {
     if (!chartRenderer) return;
 
     chartRenderer
@@ -429,30 +498,7 @@ export const TimelineYoYCard = ({
         canvas,
         {
           labels,
-          datasets: [
-            {
-              label: priorLabel,
-              data: priorData,
-              borderColor: INSIGHTS_CHART_COLORS.previousPeriod,
-              backgroundColor: 'transparent',
-              borderWidth: 2,
-              tension: 0.25,
-              pointRadius: 0,
-              pointHoverRadius: 4,
-              pointBackgroundColor: INSIGHTS_CHART_COLORS.previousPeriod,
-            },
-            {
-              label: currentLabel,
-              data: currentData,
-              borderColor: INSIGHTS_CHART_COLORS.expense,
-              backgroundColor: 'transparent',
-              borderWidth: 2.5,
-              tension: 0.25,
-              pointRadius: 2,
-              pointHoverRadius: 5,
-              pointBackgroundColor: INSIGHTS_CHART_COLORS.expense,
-            },
-          ],
+          datasets,
         },
         {
           responsive: true,
@@ -548,6 +594,38 @@ export const TimelineYoYCard = ({
     };
 
     if (currentGrain === GRAINS.MONTH) {
+      if (overlayAllMonths) {
+        const overlays = calculateYearMonthOverlays(
+          currentTransactions,
+          referenceDate.getFullYear()
+        );
+
+        subtitle.textContent = `All months · ${referenceDate.getFullYear()}`;
+
+        if (!overlays.length) {
+          setEmptyState('No expenses recorded this year.');
+          return;
+        }
+
+        setEmptyState(null);
+        const overlayColors = getChartColors(overlays.length);
+        drawChart({
+          labels: DAY_AXIS_LABELS,
+          datasets: overlays.map((overlay, index) => ({
+            label: overlay.label,
+            data: overlay.data,
+            borderColor: overlayColors[index],
+            backgroundColor: 'transparent',
+            borderWidth: 2,
+            tension: 0.25,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            pointBackgroundColor: overlayColors[index],
+          })),
+        });
+        return;
+      }
+
       const {
         labels,
         targetLabel,
@@ -570,10 +648,30 @@ export const TimelineYoYCard = ({
       setEmptyState(null);
       drawChart({
         labels,
-        currentData: targetCumulative,
-        priorData: priorCumulative,
-        currentLabel: targetLabel,
-        priorLabel,
+        datasets: [
+          {
+            label: priorLabel,
+            data: priorCumulative,
+            borderColor: INSIGHTS_CHART_COLORS.previousPeriod,
+            backgroundColor: 'transparent',
+            borderWidth: 2,
+            tension: 0.25,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            pointBackgroundColor: INSIGHTS_CHART_COLORS.previousPeriod,
+          },
+          {
+            label: targetLabel,
+            data: targetCumulative,
+            borderColor: INSIGHTS_CHART_COLORS.expense,
+            backgroundColor: 'transparent',
+            borderWidth: 2.5,
+            tension: 0.25,
+            pointRadius: 2,
+            pointHoverRadius: 5,
+            pointBackgroundColor: INSIGHTS_CHART_COLORS.expense,
+          },
+        ],
         anomalyByIndex: buildMonthAnomalyIndex(),
       });
       return;
@@ -598,10 +696,30 @@ export const TimelineYoYCard = ({
     setEmptyState(null);
     drawChart({
       labels: MONTH_LABELS,
-      currentData: currentCumulative,
-      priorData: priorCumulative,
-      currentLabel: String(targetYear),
-      priorLabel: String(priorYear),
+      datasets: [
+        {
+          label: String(priorYear),
+          data: priorCumulative,
+          borderColor: INSIGHTS_CHART_COLORS.previousPeriod,
+          backgroundColor: 'transparent',
+          borderWidth: 2,
+          tension: 0.25,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          pointBackgroundColor: INSIGHTS_CHART_COLORS.previousPeriod,
+        },
+        {
+          label: String(targetYear),
+          data: currentCumulative,
+          borderColor: INSIGHTS_CHART_COLORS.expense,
+          backgroundColor: 'transparent',
+          borderWidth: 2.5,
+          tension: 0.25,
+          pointRadius: 2,
+          pointHoverRadius: 5,
+          pointBackgroundColor: INSIGHTS_CHART_COLORS.expense,
+        },
+      ],
       anomalyByIndex: buildYearAnomalyIndex(targetYear),
     });
   }

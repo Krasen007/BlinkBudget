@@ -25,9 +25,20 @@
     "validate-docs": "node scripts/validate-docs.js",
     "validate-docs:stats": "node scripts/validate-docs.js --stats"
   },
-  "keywords": [],
+  "keywords": [
+    "expense-tracker",
+    "budget",
+    "personal-finance",
+    "vanilla-javascript",
+    "pwa"
+  ],
   "author": "Krasen Ivanov",
   "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Krasen007/BlinkBudget.git"
+  },
+  "homepage": "https://blinkbudget.netlify.app",
   "engines": {
     "node": ">=26.0.0",
     "yarn": ">=4.0.0"

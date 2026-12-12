@@ -2,7 +2,22 @@
 
 <img src="public/favicon.png" alt="Icon" width="256"/>
 
-**Track your expenses in 3 clicks max.** BlinkBudget transforms expense tracking into a swift, almost unconscious habit with beautiful, actionable insights for smarter financial decisions. | src/utils/form-utils/submission.js:handleFormSubmit() | src/components/TransactionForm.js:TransactionForm() | src/utils/form-utils/category-chips.js:createCategorySelector()
+**Track your expenses in 3 clicks max.** BlinkBudget transforms expense tracking into a swift, almost unconscious habit with beautiful, actionable insights for smarter financial decisions.
+
+## Quick Start
+
+**Try it now — no install:** [blinkbudget.netlify.app](https://blinkbudget.netlify.app). Add it to your home screen as a PWA, or grab the Android APK (see below).
+
+**Run from source:**
+
+```bash
+git clone https://github.com/Krasen007/BlinkBudget.git
+cd BlinkBudget
+yarn install
+yarn run dev   # http://localhost:3000
+```
+
+**First result:** open the app, tap **Add**, enter an amount, pick a category — your first expense is logged in 3 clicks and stored locally, online or offline.
 
 ## Screenshots
 
@@ -34,7 +49,7 @@
 ### Transaction Management
 
 - **Multiple transaction types**: Support for Expenses, Income, Transfers, and Refunds, with enhanced validation and error reporting. Typing `-` in the amount field automatically switches to Refund | src/utils/form-utils/type-toggle.js:createTypeToggleGroup() | src/utils/form-utils/validation.js:validateAmount() | src/utils/form-utils/validation.js:validateCategory()
-- **Undo for Deleted Transactions**: Accidentally deleted a transaction? An undo toast appears at the bottom of the screen, giving you a chance to restore it. Works for both single and bulk deletions | src/utils/transaction-undo.js:notifyTransactionDeleted() | src/utils/toast-notifications.js:showUndoToast() | src/views/EditView.js:delete with undo | src/views/DashboardView.js:bulk delete with und
+- **Undo for Deleted Transactions**: Accidentally deleted a transaction? An undo toast appears at the bottom of the screen, giving you a chance to restore it. Works for both single and bulk deletions | src/utils/transaction-undo.js:notifyTransactionDeleted() | src/utils/toast-notifications.js:showUndoToast() | src/views/EditView.js:delete with undo | src/views/DashboardView.js:handleBulkDelete()
 - **Spending spike insights**: Each purchase is now judged against its own category (mean + 1.5σ, minimum 5 expenses), so a €15.83 lunch isn't marked "unusually large" just because the month also has €1.65 bus tickets. Single-purchase categories no longer report "100.0% of category spending."
 - **Category drill-downs**: Clicking a category opens a history strip showing 12-month spending trends. Tapping a month re-filters the transaction list using the same state as the Spent-card arrows. Account filter is honored while period filters are deliberately bypassed.
 
@@ -328,9 +343,7 @@ BlinkBudget delivers exceptional performance with modern web technologies:
 - **Package Manager**: Yarn for improved dependency management
 - **Android**: Trusted Web Activity (TWA) with Bubblewrap CLI for Play Store deployment
 
-## Quick Start
-
-For everyday use, visit the live web app at [blinkbudget.netlify.app](https://blinkbudget.netlify.app). From there, you can install it as a PWA or download the TWA Android App.
+## App Downloads & Scripts
 
 ### Android App (Trusted Web Activity)
 
@@ -338,24 +351,7 @@ Download and install the [BlinkBudget APK](https://github.com/Krasen007/BlinkBud
 
 **Note**: You may need to enable "Install from Unknown Sources" in your Android settings. The app is signed and safe to install.
 
-### Prerequisites from source
-
-- Node.js (v26 or higher)
-- yarn (v4 or higher)
-
-### Installation
-
-```bash
-# Clone the repository
-git clone <repository-url>
-cd blinkbudget
-
-# Install dependencies
-yarn install
-
-# Start development server
-yarn run dev
-```
+Running from source requires Node.js (v26 or higher) and Yarn (v4 or higher).
 
 ### Available Scripts
 

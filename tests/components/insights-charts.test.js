@@ -7,6 +7,7 @@ import {
 import {
   calculateYoYCumulative,
   calculateMonthlyComparison,
+  calculateYearMonthOverlays,
   TimelineYoYCard,
 } from '../../src/components/financial-planning/TimelineYoYCard.js';
 import {
@@ -174,6 +175,80 @@ describe('Insights Charts Components', () => {
       // default "% of total" line hidden
       expect(afterBody([{ dataIndex: 0 }])).toBe('');
       expect(afterBody([])).toBe('');
+
+      card.cleanup();
+    });
+
+    it('calculates superimposed cumulative lines for every month of a year', () => {
+      const overlays = calculateYearMonthOverlays(mockTransactions, 2026);
+      const labels = overlays.map(o => o.label);
+
+      // Months with expenses only — January 2026 has income, no expenses
+      expect(labels).toEqual(['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug']);
+
+      const marchTx = mockTransactions.find(t => t.id === 'tx-1');
+      const marchDay = new Date(marchTx.timestamp).getDate() - 1;
+      const march = overlays.find(o => o.label === 'Mar');
+      expect(march.data.length).toBe(31);
+      expect(march.data[marchDay]).toBe(1191.13);
+      // Cumulative value carries through the end of the aligned day axis
+      expect(march.data[march.data.length - 1]).toBe(1191.13);
+    });
+
+    it('pads shorter months with nulls on the shared day axis', () => {
+      const febTx = [
+        {
+          id: 'feb-1',
+          amount: 100,
+          type: 'expense',
+          timestamp: '2026-02-10T10:00:00.000Z',
+        },
+      ];
+      const overlays = calculateYearMonthOverlays(febTx, 2026);
+      const feb = overlays.find(o => o.label === 'Feb');
+
+      expect(feb.data.length).toBe(31);
+      expect(feb.data[27]).toBe(100); // last day of Feb 2026
+      expect(feb.data[28]).toBeNull(); // days 29–31 don't exist in Feb
+      expect(feb.data[9]).toBe(100);
+    });
+
+    it('toggles superimposed month lines via the "All year" button', () => {
+      const mockRenderer = {
+        createLineChart: vi.fn().mockResolvedValue({}),
+        destroyChart: vi.fn(),
+      };
+
+      const card = TimelineYoYCard({
+        transactions: mockTransactions,
+        chartRenderer: mockRenderer,
+      });
+
+      const toggle = card.element.querySelector('.timeline-overlay-btn');
+      expect(toggle).not.toBeNull();
+      expect(toggle.getAttribute('aria-pressed')).toBe('false');
+
+      toggle.click();
+
+      expect(toggle.getAttribute('aria-pressed')).toBe('true');
+      const lastCall =
+        mockRenderer.createLineChart.mock.calls[
+          mockRenderer.createLineChart.mock.calls.length - 1
+        ];
+      expect(lastCall[1].labels.length).toBe(31);
+      expect(lastCall[1].datasets.length).toBe(6); // Mar–Aug 2026
+      expect(lastCall[1].datasets.map(d => d.label)).toContain('Jun');
+      expect(
+        card.element.querySelector('.timeline-subtitle').textContent
+      ).toContain('All months');
+
+      // Toggling back restores the two-series month comparison
+      toggle.click();
+      const restoredCall =
+        mockRenderer.createLineChart.mock.calls[
+          mockRenderer.createLineChart.mock.calls.length - 1
+        ];
+      expect(restoredCall[1].datasets.length).toBe(2);
 
       card.cleanup();
     });
