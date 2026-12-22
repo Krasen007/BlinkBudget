@@ -34,6 +34,7 @@ export const showProgressIndicator = (
   // Create progress indicator container
   const indicatorContainer = document.createElement('div');
   indicatorContainer.className = 'progress-indicator';
+  // eslint-disable-next-line local/no-raw-style-values -- modal scrim alpha 0.8 has no token (--color-overlay is 0.5); lightening would change the dimming
   indicatorContainer.style.cssText = `
     position: fixed;
     top: 50%;
@@ -50,8 +51,8 @@ export const showProgressIndicator = (
   const spinner = document.createElement('div');
   spinner.className = 'progress-spinner';
   spinner.style.cssText = `
-    width: 32px;
-    height: 32px;
+    width: var(--spacing-2xl);
+    height: var(--spacing-2xl);
     border: var(--border-width-accent) solid var(--color-border);
     border-radius: 50%;
     border-top-color: var(--color-primary);
@@ -79,7 +80,7 @@ export const showProgressIndicator = (
       border: var(--border-width) solid var(--color-text-main);
       color: var(--color-text-main);
       padding: ${SPACING.XS} ${SPACING.SM};
-      border-radius: 4px;
+      border-radius: ${SPACING.XS};
       cursor: pointer;
       font-size: ${FONT_SIZES.SM};
       margin-top: ${SPACING.SM};

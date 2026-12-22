@@ -33,6 +33,7 @@ export const BudgetForm = ({
     background: COLORS.BACKGROUND,
     borderRadius: 'var(--radius-md)',
     border: `var(--border-width) solid ${COLORS.BORDER}`,
+    // eslint-disable-next-line local/no-raw-style-values -- 6px accent border has no token (--border-width-accent is 3px); snapping would change the visual indicator
     borderLeft: `6px solid ${categoryColor}`, // Visual indicator
   });
 

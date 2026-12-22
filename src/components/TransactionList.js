@@ -190,11 +190,11 @@ export const TransactionList = ({
       textDecoration: isExcluded ? 'line-through' : 'none',
       opacity: isExcluded ? '0.6' : '1',
       fontSize: '0.65rem',
-      padding: '4px 8px',
+      padding: `${SPACING.XS} ${SPACING.SM}`,
       borderRadius: 'var(--radius-sm)',
       display: 'inline-flex',
       alignItems: 'center',
-      gap: '4px',
+      gap: SPACING.XS,
       cursor: 'pointer',
     });
 

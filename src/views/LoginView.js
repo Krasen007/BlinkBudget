@@ -29,6 +29,7 @@ const createPasswordResetModal = () => {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
+    // eslint-disable-next-line local/no-raw-style-values -- modal scrim alpha 0.7 has no token (--color-overlay is 0.5); lightening would change the dimming
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
     zIndex: Z_INDEX.MODAL_OVERLAY,
     padding: SPACING.MD,
@@ -270,6 +271,7 @@ export const LoginView = () => {
     justifyContent: 'center',
     padding: '0',
     color: COLORS.TEXT_MUTED,
+    // eslint-disable-next-line local/no-raw-style-values -- eye button stacks above the password input; no token for local z-index 2
     zIndex: 2,
   });
 
@@ -342,7 +344,7 @@ export const LoginView = () => {
   const makeReq = text => {
     const li = document.createElement('li');
     li.textContent = text;
-    Object.assign(li.style, { marginBottom: '4px' });
+    Object.assign(li.style, { marginBottom: SPACING.XS });
     const indicator = document.createElement('span');
     Object.assign(indicator.style, {
       display: 'inline-block',
@@ -562,7 +564,7 @@ export const LoginView = () => {
     cursor: 'pointer',
     fontSize: FONT_SIZES.SM,
     marginTop: SPACING.MD,
-    minHeight: '24px',
+    minHeight: SPACING.XL,
     padding: `${SPACING.XS} 0`,
     textDecoration: 'underline',
   });
@@ -596,7 +598,7 @@ export const LoginView = () => {
     cursor: 'pointer',
     fontSize: FONT_SIZES.SM,
     padding: '0',
-    minHeight: '24px',
+    minHeight: SPACING.XL,
     alignSelf: 'flex-end',
     textAlign: 'right',
     textDecoration: 'underline',

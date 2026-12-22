@@ -23,6 +23,7 @@ export const AddView = ({ accountId, amount } = {}) => {
   const header = document.createElement('div');
   header.style.position = 'sticky';
   header.style.top = '0';
+  // eslint-disable-next-line local/no-raw-style-values -- sticky header sits above scrolling content but below modals; no token for 10
   header.style.zIndex = '10';
   header.style.background = 'var(--color-background)'; // Use CSS variable
   header.style.padding = `${SPACING.XS} 0`;

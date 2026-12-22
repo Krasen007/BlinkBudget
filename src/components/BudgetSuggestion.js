@@ -31,6 +31,7 @@ export const BudgetSuggestion = (suggestion, handlers) => {
     background: COLORS.BACKGROUND,
     borderRadius: 'var(--radius-md)',
     border: `var(--border-width) solid ${COLORS.BORDER}`,
+    // eslint-disable-next-line local/no-raw-style-values -- 4px accent border has no token (--border-width-accent is 3px); snapping would change the visual indicator
     borderLeft: `4px solid ${getColorForCategory(category)}`,
   });
 
@@ -55,7 +56,7 @@ export const BudgetSuggestion = (suggestion, handlers) => {
     fontSize: '1.2rem',
     cursor: 'pointer',
     color: COLORS.TEXT_MUTED,
-    padding: '0 4px',
+    padding: `0 ${SPACING.XS}`,
   });
   dismissBtn.addEventListener('click', onDismiss);
   dismissBtn.addEventListener('mouseenter', () => {

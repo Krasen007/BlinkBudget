@@ -34,6 +34,7 @@ export const EditView = ({ id }) => {
   header.style.gap = SPACING.SM;
   header.style.position = 'sticky';
   header.style.top = '0';
+  // eslint-disable-next-line local/no-raw-style-values -- sticky header sits above scrolling content but below modals; no token for 10
   header.style.zIndex = '10';
   header.style.background = COLORS.BACKGROUND;
   header.style.padding = `${SPACING.XS} 0`;

@@ -203,6 +203,7 @@ export const CustomCategoryManager = ({
       `${category.name} category, ${category.type}`
     );
     card.setAttribute('data-category-id', category.id);
+    // eslint-disable-next-line local/no-raw-style-values -- 160px min-height has no token; snapping would change the card layout
     card.style.cssText = `
       display: flex;
       flex-direction: column;
@@ -249,6 +250,7 @@ export const CustomCategoryManager = ({
 
     // Category color indicator
     const colorIndicator = document.createElement('div');
+    // eslint-disable-next-line local/no-raw-style-values -- 14px swatch and #6b7280 fallback gray have no tokens; snapping would change the indicator
     colorIndicator.style.cssText = `
       width: 14px;
       height: 14px;
@@ -315,14 +317,14 @@ export const CustomCategoryManager = ({
     upButton.setAttribute('aria-label', 'Move category up');
     upButton.disabled = index === 0;
     upButton.style.cssText = `
-      width: 24px;
-      height: 24px;
+      width: var(--spacing-xl);
+      height: var(--spacing-xl);
       padding: 0;
       border: var(--border-width) solid var(--color-border);
       border-radius: var(--radius-sm);
       background: var(--color-surface);
       color: var(--color-text-main);
-      font-size: 14px;
+      font-size: var(--font-size-sm);
       cursor: ${index === 0 ? 'not-allowed' : 'pointer'};
       opacity: ${index === 0 ? '0.3' : '1'};
       transition: all var(--transition-fast);
@@ -351,14 +353,14 @@ export const CustomCategoryManager = ({
     downButton.setAttribute('aria-label', 'Move category down');
     downButton.disabled = index === totalCount - 1;
     downButton.style.cssText = `
-      width: 24px;
-      height: 24px;
+      width: var(--spacing-xl);
+      height: var(--spacing-xl);
       padding: 0;
       border: var(--border-width) solid var(--color-border);
       border-radius: var(--radius-sm);
       background: var(--color-surface);
       color: var(--color-text-main);
-      font-size: 14px;
+      font-size: var(--font-size-sm);
       cursor: ${index === totalCount - 1 ? 'not-allowed' : 'pointer'};
       opacity: ${index === totalCount - 1 ? '0.3' : '1'};
       transition: all var(--transition-fast);
@@ -509,6 +511,7 @@ export const CustomCategoryManager = ({
     button.textContent = text;
     button.className = 'action-button';
     button.setAttribute('aria-label', `${text} category`);
+    // eslint-disable-next-line local/no-raw-style-values -- 30px button height has no token (scale 24/32); snapping would change the action row layout
     button.style.cssText = `
       padding: var(--spacing-xs) var(--spacing-sm);
       border: var(--border-width) solid ${COLORS.BORDER};
@@ -547,11 +550,11 @@ export const CustomCategoryManager = ({
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(0, 0, 0, 0.5);
+      background: var(--color-overlay);
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 1000;
+      z-index: var(--z-index-modal);
       opacity: 1;
     `;
 
@@ -561,6 +564,7 @@ export const CustomCategoryManager = ({
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
     modal.setAttribute('aria-labelledby', 'category-form-title');
+    // eslint-disable-next-line local/no-raw-style-values -- 500px max-width has no token (--modal-max-width is 400px); snapping would change the form width
     modal.style.cssText = `
       background: var(--color-surface);
       border: var(--border-width) solid ${COLORS.BORDER};

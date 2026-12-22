@@ -655,6 +655,7 @@ export async function createIncomeExpenseChart(chartRenderer, currentData) {
   section.style.marginBottom = '0 !important';
   section.style.paddingBottom = `calc(${SPACING.MD}) !important`;
   section.style.position = 'relative';
+  // eslint-disable-next-line local/no-raw-style-values -- local stacking above sibling chart sections has no token; reusing a layer token would change chart overlap order
   section.style.zIndex = '2';
   section.style.display = 'block';
   section.style.width = '100%';

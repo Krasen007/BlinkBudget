@@ -10,6 +10,7 @@ import {
   TOUCH_TARGETS,
   BREAKPOINTS,
   CURRENCY_SYMBOL,
+  Z_INDEX,
 } from '../utils/constants.js';
 
 // Month-nav geometry: the arrow width and the content clearance it needs must match
@@ -148,9 +149,9 @@ export const DashboardStatsCard = ({
     const progressBarBg = document.createElement('div');
     progressBarBg.style.cssText = `
       width: 100%;
-      height: 4px;
+      height: var(--spacing-xs);
       background: ${COLORS.BORDER};
-      border-radius: 2px;
+      border-radius: ${SPACING.XXS};
       overflow: hidden;
     `;
 
@@ -170,7 +171,7 @@ export const DashboardStatsCard = ({
       height: 100%;
       width: ${progressWidth}%;
       background: ${color};
-      border-radius: 2px;
+      border-radius: ${SPACING.XXS};
       transition: width 0.3s ease;
     `;
 
@@ -184,7 +185,7 @@ export const DashboardStatsCard = ({
       targetText.style.cssText = `
         font-size: 0.7rem;
         color: ${COLORS.TEXT_MUTED};
-        margin-top: 2px;
+        margin-top: ${SPACING.XXS};
       `;
       progressContainer.appendChild(targetText);
     }
@@ -209,6 +210,7 @@ export const DashboardStatsCard = ({
     resetBtn.style.color = COLORS.TEXT_MUTED || 'var(--color-text-muted)';
     resetBtn.style.transition = 'all 0.2s';
     resetBtn.style.borderRadius = SPACING.XS;
+    // eslint-disable-next-line local/no-raw-style-values -- component-local stacking above the nav arrows has no token; reusing a layer token would change overlay order
     resetBtn.style.zIndex = '2';
     resetBtn.title = 'Reset all filters to show total amount';
     resetBtn.setAttribute('aria-label', 'Reset all filters');
@@ -255,7 +257,7 @@ export const DashboardStatsCard = ({
     prevBtn.style.fontSize = FONT_SIZES.BASE;
     prevBtn.style.color = COLORS.TEXT_MUTED || 'var(--color-text-muted)';
     prevBtn.style.transition = 'all 0.2s';
-    prevBtn.style.zIndex = '1';
+    prevBtn.style.zIndex = Z_INDEX.DEFAULT;
     prevBtn.style.display = 'flex';
     prevBtn.style.alignItems = 'center';
     prevBtn.style.justifyContent = 'center';
@@ -278,7 +280,7 @@ export const DashboardStatsCard = ({
     nextBtn.style.fontSize = FONT_SIZES.BASE;
     nextBtn.style.color = COLORS.TEXT_MUTED || 'var(--color-text-muted)';
     nextBtn.style.transition = 'all 0.2s';
-    nextBtn.style.zIndex = '1';
+    nextBtn.style.zIndex = Z_INDEX.DEFAULT;
     nextBtn.style.display = 'flex';
     nextBtn.style.alignItems = 'center';
     nextBtn.style.justifyContent = 'center';

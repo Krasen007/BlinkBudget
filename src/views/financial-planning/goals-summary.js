@@ -8,6 +8,7 @@ import { COLORS, SPACING } from '../../utils/constants.js';
 export function createGoalsSummaryCard(goals) {
   const card = document.createElement('div');
   card.className = 'goals-summary-card';
+  // eslint-disable-next-line local/no-raw-style-values -- 150px grid minmax has no design token; snapping would be a design change
   card.style.cssText = `
     background: ${COLORS.SURFACE};
     border: var(--border-width) solid ${COLORS.BORDER};

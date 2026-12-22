@@ -50,6 +50,7 @@ export const CategoryCard = (
   card.addEventListener('mouseenter', () => {
     // eslint-disable-next-line local/no-raw-style-values -- -2px lift has no design token; snapping to --hover-lift (-1px) would be a design change
     card.style.transform = 'translateY(-2px)';
+    // eslint-disable-next-line local/no-raw-style-values -- hover glow shadow alpha has no token; snapping to --shadow-md would change the lift effect
     card.style.boxShadow = `0 ${SPACING.XS} ${SPACING.MD} rgba(0, 0, 0, 0.1)`;
   });
 
@@ -155,7 +156,8 @@ export const CategoryCard = (
     budgetEl.style.borderRadius = 'var(--radius-sm)';
 
     if (budget.isExceeded) {
-      budgetEl.style.background = 'color-mix(in srgb, var(--color-error) 10%, transparent)';
+      budgetEl.style.background =
+        'color-mix(in srgb, var(--color-error) 10%, transparent)';
       budgetEl.style.color = COLORS.ERROR;
       const actual = typeof budget?.actual === 'number' ? budget.actual : 0;
       // periodLimit is the budget scaled to the selected report period
@@ -168,13 +170,15 @@ export const CategoryCard = (
             : 0;
       budgetEl.textContent = `Over budget by ${formatCurrency(actual - limit)}`;
     } else if (budget.isWarning) {
-      budgetEl.style.background = 'color-mix(in srgb, var(--color-warning) 10%, transparent)';
+      budgetEl.style.background =
+        'color-mix(in srgb, var(--color-warning) 10%, transparent)';
       budgetEl.style.color = COLORS.WARNING;
       const utilization =
         typeof budget?.utilization === 'number' ? budget.utilization : 0;
       budgetEl.textContent = `${utilization.toFixed(0)}% used`;
     } else {
-      budgetEl.style.background = 'color-mix(in srgb, var(--color-success) 10%, transparent)';
+      budgetEl.style.background =
+        'color-mix(in srgb, var(--color-success) 10%, transparent)';
       budgetEl.style.color = COLORS.SUCCESS;
       const remaining =
         typeof budget?.remaining === 'number' ? budget.remaining : 0;

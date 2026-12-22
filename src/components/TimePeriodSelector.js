@@ -6,7 +6,7 @@
  *
  */
 
-import { COLORS, SPACING, FONT_SIZES } from '../utils/constants.js';
+import { COLORS, SPACING, FONT_SIZES, Z_INDEX } from '../utils/constants.js';
 import { DateInput } from './DateInput.js';
 import {
   formatDate,
@@ -209,7 +209,7 @@ export const TimePeriodSelector = (options = {}) => {
         : 'borderBottomRightRadius'
     ] = 'var(--radius-md)';
     arrow.style.transition = 'background 0.2s ease';
-    arrow.style.zIndex = '1';
+    arrow.style.zIndex = Z_INDEX.DEFAULT;
     arrow.className = `arrow-${direction}`;
 
     // ARIA and keyboard support
@@ -221,6 +221,7 @@ export const TimePeriodSelector = (options = {}) => {
     );
 
     arrow.addEventListener('mouseenter', () => {
+      // eslint-disable-next-line local/no-raw-style-values -- hover wash alpha has no token; --color-surface-hover is opaque and would change the arrow hover
       arrow.style.background = 'rgba(255, 255, 255, 0.1)';
     });
     arrow.addEventListener('mouseleave', () => {

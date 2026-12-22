@@ -32,7 +32,7 @@ export const BudgetProgress = ({
     Object.assign(labelsRow.style, {
       display: 'flex',
       justifyContent: 'space-between',
-      marginBottom: '4px',
+      marginBottom: SPACING.XS,
       fontSize: FONT_SIZES.SM,
       color: COLORS.TEXT_MUTED,
     });
@@ -58,10 +58,10 @@ export const BudgetProgress = ({
   // Progress Track
   const track = document.createElement('div');
   Object.assign(track.style, {
-    height: '8px',
+    height: SPACING.SM,
     width: '100%',
     background: COLORS.BORDER,
-    borderRadius: '4px',
+    borderRadius: 'var(--spacing-xs)',
     overflow: 'hidden',
     position: 'relative',
   });
@@ -74,7 +74,7 @@ export const BudgetProgress = ({
     height: '100%',
     width: `${clampedUtilization}%`,
     transition: 'width 0.3s ease, background-color 0.3s ease',
-    borderRadius: '4px',
+    borderRadius: 'var(--spacing-xs)',
   });
 
   // Color logic

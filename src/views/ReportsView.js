@@ -237,6 +237,7 @@ export const ReportsView = (params = {}) => {
     const originalShadow = categoryCard.style.boxShadow;
 
     categoryCard.style.borderColor = COLORS.PRIMARY;
+    // eslint-disable-next-line local/no-raw-style-values -- selection glow uses a dynamic primary alpha; 15px blur has no token and snapping changes the highlight
     categoryCard.style.boxShadow = `0 0 15px ${COLORS.PRIMARY}44`;
 
     const timeoutId = setTimeout(() => {

@@ -415,7 +415,8 @@ export const TransactionListItem = ({
       fontSize: isMobile ? FONT_SIZES.XS : '0.7rem',
       color: COLORS.TEXT_MUTED,
       fontStyle: 'italic',
-      marginTop: '2px',
+      marginTop: SPACING.XXS,
+      // eslint-disable-next-line local/no-raw-style-values -- 200px description cap has no token; snapping would change truncation width
       maxWidth: '200px',
       overflow: 'hidden',
       textOverflow: 'ellipsis',

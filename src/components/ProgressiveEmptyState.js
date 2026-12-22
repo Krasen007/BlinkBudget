@@ -142,9 +142,10 @@ export const ProgressiveEmptyState = ({
     fontSize: fontSm,
     color: colorPrimary,
     fontWeight: '500',
+    // eslint-disable-next-line local/no-raw-style-values -- badge tint alpha has no token; snapping to --color-primary-light would change the badge look
     backgroundColor: 'rgba(59, 130, 246, 0.1)',
-    padding: '2px 8px',
-    borderRadius: '12px',
+    padding: `${SPACING.XXS} ${SPACING.SM}`,
+    borderRadius: 'var(--radius-lg)',
   });
 
   header.appendChild(titleBox);
@@ -168,9 +169,10 @@ export const ProgressiveEmptyState = ({
   const track = document.createElement('div');
   Object.assign(track.style, {
     width: '100%',
+    // eslint-disable-next-line local/no-raw-style-values -- 6px track height has no token (scale 4/8); snapping would change the bar thickness
     height: '6px',
     backgroundColor: colorSurfaceHover,
-    borderRadius: '3px',
+    borderRadius: 'var(--radius-full)',
     overflow: 'hidden',
   });
 
@@ -179,7 +181,7 @@ export const ProgressiveEmptyState = ({
     width: `${progressPercent}%`,
     height: '100%',
     backgroundColor: colorPrimary,
-    borderRadius: '3px',
+    borderRadius: 'var(--radius-full)',
     transition: 'width 0.3s ease',
   });
   track.appendChild(fill);
@@ -206,10 +208,10 @@ export const ProgressiveEmptyState = ({
       padding: `${spaceXs} ${spaceMd}`,
       fontSize: fontSm,
       fontWeight: '500',
-      color: '#ffffff',
+      color: 'var(--color-text-main)',
       backgroundColor: colorPrimary,
       border: 'none',
-      borderRadius: '6px',
+      borderRadius: 'var(--radius-sm)',
       cursor: 'pointer',
     });
     btn.addEventListener('click', onAction);

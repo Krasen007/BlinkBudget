@@ -41,9 +41,9 @@ export const FeedbackLink = () => {
   githubLink.style.cssText = `
     display: inline-block;
     background: var(--color-primary);
-    color: white;
+    color: var(--color-text-main);
     padding: ${SPACING.SM} ${SPACING.LG};
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     text-decoration: none;
     font-weight: 600;
     font-size: ${FONT_SIZES.BASE};
@@ -65,7 +65,7 @@ export const FeedbackLink = () => {
   guideContent.style.cssText = `
     background: var(--color-surface);
     border: var(--border-width) solid var(--color-border);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     padding: ${SPACING.MD};
   `;
 
@@ -101,7 +101,7 @@ export const FeedbackLink = () => {
   existingIssues.style.cssText = `
     display: inline-flex;
     align-items: center;
-    min-height: 24px;
+    min-height: var(--spacing-xl);
     margin-top: ${SPACING.SM};
     color: var(--color-primary-text);
     font-size: ${FONT_SIZES.SM};

@@ -75,7 +75,8 @@ const createCategoryChip = options => {
   chip.addEventListener(
     'touchstart',
     () => {
-      chip.style.boxShadow = `0 4px 20px ${color}60`;
+      // eslint-disable-next-line local/no-raw-style-values -- dynamic category-color glow; 20px blur has no token and snapping changes the press feedback
+      chip.style.boxShadow = `0 ${SPACING.XS} 20px ${color}60`;
       chip.style.border = `var(--border-width) solid ${color}`;
     },
     { passive: true }
@@ -108,7 +109,7 @@ const createCategoryChip = options => {
     if (!isSelected) {
       chip.style.border = `var(--border-width) solid ${color}`;
       chip.style.color = color;
-      chip.style.boxShadow = `0 0 8px ${color}40`;
+      chip.style.boxShadow = `0 0 ${SPACING.SM} ${color}40`;
     }
   });
 

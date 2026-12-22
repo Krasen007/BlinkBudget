@@ -148,7 +148,8 @@ export const QuickAmountPresets = ({ onPresetSelect }) => {
       counterBadge.style.bottom = SPACING.XXS;
       counterBadge.style.right = SPACING.XXS;
       counterBadge.style.transform = 'translateY(-50%)';
-      counterBadge.style.textShadow = `0 1px ${SPACING.XXS} rgba(0, 0, 0, 0.25)`;
+      // eslint-disable-next-line local/no-raw-style-values -- badge drop-shadow alpha has no token; snapping to --shadow-sm would change the badge legibility treatment
+      counterBadge.style.textShadow = `0 var(--border-width) ${SPACING.XXS} rgba(0, 0, 0, 0.25)`;
       counterBadge.style.textTransform = 'uppercase';
 
       button.appendChild(counterBadge);

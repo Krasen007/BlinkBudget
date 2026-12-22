@@ -94,7 +94,7 @@ export const SecuritySection = () => {
       minHeight: TOUCH_TARGETS.MIN_HEIGHT,
       padding: `${SPACING.SM} ${SPACING.MD}`,
       fontSize: FONT_SIZES.SM,
-      color: 'var(--color-primary, #00d084)',
+      color: 'var(--color-primary)',
       textDecoration: 'none',
     });
     legalLinks.appendChild(link);

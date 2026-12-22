@@ -191,6 +191,7 @@ export function createEnhancedEmptyState(scenario, options = {}) {
     minHeight: compact ? '200px' : '400px',
     color: COLORS.TEXT_MUTED,
     opacity: '0',
+    // eslint-disable-next-line local/no-raw-style-values -- 20px entrance offset has no token (--page-transition-translate-y is 8px); snapping would change the reveal distance
     transform: 'translateY(20px)',
     transition: `opacity ${TIMING.ANIMATION_NORMAL}ms ease-out, transform ${TIMING.ANIMATION_NORMAL}ms ease-out`,
   });
@@ -311,10 +312,10 @@ export function createEnhancedEmptyState(scenario, options = {}) {
       padding: `${SPACING.SM} ${SPACING.LG}`,
       fontSize: FONT_SIZES.MD,
       fontWeight: '500',
-      borderRadius: '6px',
+      borderRadius: 'var(--radius-sm)',
       border: isPrimary ? 'none' : `var(--border-width) solid ${COLORS.BORDER}`,
       backgroundColor: isPrimary ? COLORS.PRIMARY : 'transparent',
-      color: isPrimary ? 'white' : COLORS.PRIMARY,
+      color: isPrimary ? 'var(--color-text-main)' : COLORS.PRIMARY,
       cursor: 'pointer',
       transition: `all ${TIMING.ANIMATION_FAST}ms ease`,
       textDecoration: 'none',

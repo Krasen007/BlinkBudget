@@ -68,6 +68,7 @@ export const ActionCard = options => {
 
   const colors = typeColors[type] || typeColors.default;
 
+  // eslint-disable-next-line local/no-raw-style-values -- 4px severity accent border has no token (--border-width-accent is 3px); snapping would change the card indicator
   card.style.cssText = `
     background: ${colors.bg};
     border: var(--border-width) solid ${colors.border};
@@ -95,6 +96,7 @@ export const ActionCard = options => {
 
   const iconEl = document.createElement('div');
   iconEl.className = 'icon';
+  // eslint-disable-next-line local/no-raw-style-values -- 40px icon disc has no token (scale 32/48); snapping would change the icon size
   iconEl.style.cssText = `
     width: 40px;
     height: 40px;
@@ -114,6 +116,7 @@ export const ActionCard = options => {
   if (percentage !== undefined) {
     const progressIndicator = document.createElement('div');
     progressIndicator.className = 'progress-indicator';
+    // eslint-disable-next-line local/no-raw-style-values -- 40px track width and 0.1 track alpha have no tokens; snapping would change the progress indicator
     progressIndicator.style.cssText = `
       width: 40px;
       height: ${SPACING.XS};
@@ -192,11 +195,12 @@ export const ActionCard = options => {
     if (percentage !== undefined) {
       const percentBadge = document.createElement('span');
       percentBadge.textContent = `${Math.round(percentage)}%`;
+      // eslint-disable-next-line local/no-raw-style-values -- 6px badge padding has no token (scale 4/8); snapping would change the badge padding
       percentBadge.style.cssText = `
         background: ${colors.accent}20;
         color: ${colors.accent};
-        padding: 2px 6px;
-        border-radius: 12px;
+        padding: ${SPACING.XXS} 6px;
+        border-radius: var(--radius-lg);
         font-size: 0.6875rem;
         font-weight: 500;
       `;
@@ -212,7 +216,7 @@ export const ActionCard = options => {
     actionBtn.textContent = actionText;
     actionBtn.style.cssText = `
       background: ${colors.accent};
-      color: white;
+      color: var(--color-text-main);
       border: none;
       border-radius: var(--radius-sm);
       padding: ${SPACING.XS} ${SPACING.SM};

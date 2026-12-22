@@ -21,6 +21,9 @@ import {
 import { showWarningToast } from '../utils/toast-notifications.js';
 import { loadMobileAlert } from '../utils/mobile-alert.js';
 
+// Subtle white wash behind colored action buttons; no design token matches this alpha
+const SUBTLE_BUTTON_BG = 'rgba(255, 255, 255, 0.05)';
+
 async function loadMobileAlertWithFallback() {
   try {
     const { MobileAlert } = await import('./MobileModal.js');
@@ -232,7 +235,7 @@ export const DataManagementSection = () => {
     fontSize: FONT_SIZES.BASE,
     borderColor: 'var(--color-primary)',
     color: 'var(--color-primary-light)',
-    background: 'rgba(255, 255, 255, 0.05)',
+    background: SUBTLE_BUTTON_BG,
   });
 
   section.appendChild(emergencyBtn);
@@ -297,7 +300,7 @@ export const DataManagementSection = () => {
     fontSize: FONT_SIZES.BASE,
     borderColor: 'var(--color-success)',
     color: 'var(--color-success-light)',
-    background: 'rgba(255, 255, 255, 0.05)',
+    background: SUBTLE_BUTTON_BG,
   });
 
   section.appendChild(integrityBtn);
@@ -360,7 +363,7 @@ export const DataManagementSection = () => {
     fontSize: FONT_SIZES.BASE,
     borderColor: 'var(--color-warning)',
     color: 'var(--color-warning)',
-    background: 'rgba(255, 255, 255, 0.05)',
+    background: SUBTLE_BUTTON_BG,
   });
 
   section.appendChild(cleanupBtn);
@@ -428,7 +431,7 @@ export const DataManagementSection = () => {
     fontSize: FONT_SIZES.BASE,
     borderColor: 'var(--color-error)',
     color: 'var(--color-error-light)',
-    background: 'rgba(255, 255, 255, 0.05)',
+    background: SUBTLE_BUTTON_BG,
   });
 
   section.appendChild(recoveryBtn);
@@ -508,7 +511,7 @@ export const DataManagementSection = () => {
     fontSize: FONT_SIZES.BASE,
     borderColor: 'var(--color-info)',
     color: 'var(--color-info)',
-    background: 'rgba(255, 255, 255, 0.05)',
+    background: SUBTLE_BUTTON_BG,
   });
 
   section.appendChild(restoreBtn);

@@ -80,15 +80,18 @@ export const BudgetSummaryCard = (summary, timePeriod = null) => {
 
   if (summary.exceededCount > 0) {
     statusBadge.textContent = `${summary.exceededCount} Over`;
-    statusBadge.style.background = 'color-mix(in srgb, var(--color-error) 10%, transparent)';
+    statusBadge.style.background =
+      'color-mix(in srgb, var(--color-error) 10%, transparent)';
     statusBadge.style.color = COLORS.ERROR;
   } else if (summary.warningCount > 0) {
     statusBadge.textContent = 'At Risk';
-    statusBadge.style.background = 'color-mix(in srgb, var(--color-warning) 10%, transparent)';
+    statusBadge.style.background =
+      'color-mix(in srgb, var(--color-warning) 10%, transparent)';
     statusBadge.style.color = COLORS.WARNING;
   } else {
     statusBadge.textContent = 'On Track';
-    statusBadge.style.background = 'color-mix(in srgb, var(--color-success) 10%, transparent)';
+    statusBadge.style.background =
+      'color-mix(in srgb, var(--color-success) 10%, transparent)';
     statusBadge.style.color = COLORS.SUCCESS;
   }
   header.appendChild(statusBadge);

@@ -61,6 +61,7 @@ export const AccountSection = () => {
         card.setAttribute('aria-modal', 'true');
         card.setAttribute('aria-labelledby', 'add-account-title');
         card.tabIndex = -1;
+        // eslint-disable-next-line local/no-raw-style-values -- decorative second shadow layer has no token; dropping it would change the dialog elevation
         card.style.cssText = `
           background: var(--color-surface);
           border: var(--border-width) solid ${COLORS.BORDER};
@@ -114,6 +115,7 @@ export const AccountSection = () => {
         `;
 
         const errorText = document.createElement('span');
+        // eslint-disable-next-line local/no-raw-style-values -- 20px min-height has no token (scale 16/24); snapping would shift the error text layout
         errorText.style.cssText = `
           display: block;
           color: ${COLORS.ERROR};
@@ -368,7 +370,7 @@ export const AccountSection = () => {
           padding: ${SPACING.SM} ${SPACING.MD};
           background: ${COLORS.SURFACE};
           border: var(--border-width) solid ${COLORS.BORDER};
-          border-radius: 8px;
+          border-radius: var(--radius-md);
           margin-bottom: ${SPACING.XS};
         `;
 
@@ -382,7 +384,7 @@ export const AccountSection = () => {
         accountName.style.cssText = `
           font-weight: 500;
           color: ${COLORS.TEXT_MAIN};
-          margin-bottom: 2px;
+          margin-bottom: ${SPACING.XXS};
         `;
 
         const typeLabel = getAccountTypeLabel(account.type);
@@ -416,7 +418,7 @@ export const AccountSection = () => {
           border-radius: var(--radius-sm);
           font-size: ${FONT_SIZES.SM};
           cursor: pointer;
-          min-height: 32px;
+          min-height: var(--spacing-2xl);
         `;
         renameBtn.addEventListener('click', () => {
           const showAccountEditDialog = () => {
@@ -441,6 +443,7 @@ export const AccountSection = () => {
             card.setAttribute('aria-modal', 'true');
             card.setAttribute('aria-labelledby', 'edit-account-title');
             card.tabIndex = -1;
+            // eslint-disable-next-line local/no-raw-style-values -- decorative second shadow layer has no token; dropping it would change the dialog elevation
             card.style.cssText = `
               background: var(--color-surface);
               border: var(--border-width) solid ${COLORS.BORDER};
@@ -494,6 +497,7 @@ export const AccountSection = () => {
             `;
 
             const errorText = document.createElement('span');
+            // eslint-disable-next-line local/no-raw-style-values -- 20px min-height has no token (scale 16/24); snapping would shift the error text layout
             errorText.style.cssText = `
               display: block;
               color: ${COLORS.ERROR};
@@ -708,12 +712,12 @@ export const AccountSection = () => {
         deleteBtn.style.cssText = `
           padding: ${SPACING.XS} ${SPACING.SM};
           background: var(--color-error-dark);
-          color: #fff;
+          color: var(--color-text-main);
           border: none;
           border-radius: var(--radius-sm);
           font-size: ${FONT_SIZES.SM};
           cursor: pointer;
-          min-height: 32px;
+          min-height: var(--spacing-2xl);
         `;
         deleteBtn.addEventListener('click', () => {
           import('./ConfirmDialog.js')

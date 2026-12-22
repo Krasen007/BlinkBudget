@@ -1,5 +1,10 @@
 import { COLORS, SPACING } from '../utils/constants.js';
 
+// Glassmorphism values with no design token; shared by the backdrop blur, border, and icon glow
+const GLASS_BLUR = 'blur(10px)';
+const GLASS_BORDER_COLOR = 'rgba(255, 236, 218, 0.2)';
+const ICON_GLOW = 'rgba(255, 159, 67, 0.5)';
+
 /**
  * NetworkStatus - A subtle indicator showing offline/online status
  * Only visible when offline
@@ -21,16 +26,17 @@ export const NetworkStatus = () => {
     backgroundColor: 'transparent',
     color: COLORS.TEXT_MAIN,
     padding: `${SPACING.XS} ${SPACING.MD}`,
-    borderRadius: '8px',
+    borderRadius: 'var(--radius-md)',
     fontSize: '0.8rem',
     fontWeight: '500',
+    // eslint-disable-next-line local/no-raw-style-values -- topmost banner layer sits between app surfaces and toasts; no token for 9999
     zIndex: '9999',
     display: 'flex',
     alignItems: 'center',
     gap: SPACING.XS,
-    backdropFilter: 'blur(10px)',
-    WebkitBackdropFilter: 'blur(10px)',
-    border: 'var(--border-width) solid rgba(255, 236, 218, 0.2)',
+    backdropFilter: GLASS_BLUR,
+    WebkitBackdropFilter: GLASS_BLUR,
+    border: `var(--border-width) solid ${GLASS_BORDER_COLOR}`,
     transition:
       'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease',
     pointerEvents: 'none',
@@ -40,7 +46,7 @@ export const NetworkStatus = () => {
   const icon = document.createElement('span');
   icon.textContent = '📡';
   icon.style.fontSize = '1rem';
-  icon.style.filter = `drop-shadow(0 0 ${SPACING.SM} rgba(255, 159, 67, 0.5))`;
+  icon.style.filter = `drop-shadow(0 0 ${SPACING.SM} ${ICON_GLOW})`;
 
   const text = document.createElement('span');
   text.textContent = 'Offline';
