@@ -485,7 +485,7 @@ export const FinancialPlanningView = (params = {}) => {
       content.replaceChildren(
         createPlaceholder(
           'Unable to Load Financial Data',
-          'There was an error loading your financial planning data. Please try refreshing.',
+          "We couldn't load your financial planning data. Reload the page to try again.",
           '⚠️'
         )
       );

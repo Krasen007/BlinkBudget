@@ -163,7 +163,7 @@ export const ReportsView = (params = {}) => {
     console.error(`[ReportsView] Global error in ${context}:`, error);
     showErrorState(
       errorState,
-      `Something went wrong while ${context.toLowerCase()}. Please try refreshing the page.`,
+      'Reports hit an error while loading. Your data is safe. Try again.',
       () => loadReportData()
     );
 
@@ -782,7 +782,7 @@ export const ReportsView = (params = {}) => {
       console.error('Error loading report data:', error);
 
       let userMessage =
-        'An unexpected error occurred while loading your reports.';
+        "We couldn't load your reports. Check your connection and try again.";
 
       if (error?.userFacingMessage) {
         userMessage = error.userFacingMessage;

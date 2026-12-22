@@ -33,7 +33,8 @@ export const COPY_STRINGS = {
     loading: 'Loading...',
     saving: 'Saving...',
     success: 'Success!',
-    somethingWentWrong: 'Something went wrong. Please try again.',
+    somethingWentWrong:
+      "That didn't work. Your data is safe, please try again.",
     areYouSure: 'Are you sure?',
     nothingHereYet: 'Nothing here yet',
     getStarted: 'Get started by adding a transaction',

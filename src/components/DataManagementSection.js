@@ -213,7 +213,8 @@ export const DataManagementSection = () => {
         console.error('Emergency export failed:', error);
         MobileAlert?.({
           title: 'Export Failed',
-          message: `An unexpected error occurred: ${error.message}`,
+          message:
+            'The export did not finish. Nothing was changed, so try again.',
           buttonText: 'OK',
         });
       } finally {

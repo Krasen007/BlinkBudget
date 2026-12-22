@@ -248,7 +248,7 @@ export const ForecastsSection = async (
     section.appendChild(
       createPlaceholder(
         'Error Generating Forecasts',
-        'There was an error processing your transaction data. Please try refreshing the page.',
+        "We couldn't build your forecasts from your transactions. Reload the page to try again.",
         '⚠️'
       )
     );

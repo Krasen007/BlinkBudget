@@ -562,6 +562,8 @@ export const LoginView = () => {
     cursor: 'pointer',
     fontSize: FONT_SIZES.SM,
     marginTop: SPACING.MD,
+    minHeight: '24px',
+    padding: `${SPACING.XS} 0`,
     textDecoration: 'underline',
   });
 

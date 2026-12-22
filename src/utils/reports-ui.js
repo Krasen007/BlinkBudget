@@ -148,7 +148,7 @@ export function showErrorState(errorState, customMessage, onRetry) {
     : 'Unable to Load Reports';
   const errorDescription =
     customMessage ||
-    'There was an error loading your financial data. Please try again.';
+    "We couldn't load your financial data. Check your connection and try again.";
 
   // safe-anything:ignore — dynamic values escaped via escapeHtml()
   message.innerHTML = `
