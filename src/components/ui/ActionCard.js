@@ -70,7 +70,7 @@ export const ActionCard = options => {
 
   card.style.cssText = `
     background: ${colors.bg};
-    border: 1px solid ${colors.border};
+    border: var(--border-width) solid ${colors.border};
     border-left: 4px solid ${colors.accent};
     border-radius: var(--radius-md);
     padding: ${SPACING.MD};

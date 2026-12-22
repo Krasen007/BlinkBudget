@@ -63,7 +63,7 @@ export const AnomalyThresholdSection = () => {
     width: '100%',
     padding: SPACING.SM,
     borderRadius: 'var(--radius-md)',
-    border: `1px solid ${COLORS.BORDER}`,
+    border: `var(--border-width) solid ${COLORS.BORDER}`,
     background: 'var(--color-surface)',
     color: 'var(--color-text-main)',
     fontSize: FONT_SIZES.BASE,

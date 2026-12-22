@@ -114,7 +114,7 @@ export const DateFormatSection = ({
     const manualSection = document.createElement('div');
     manualSection.style.marginTop = SPACING.MD;
     manualSection.style.paddingTop = SPACING.MD;
-    manualSection.style.borderTop = `1px solid ${COLORS.BORDER}`;
+    manualSection.style.borderTop = `var(--border-width) solid ${COLORS.BORDER}`;
 
     const manualLabel = document.createElement('label');
     manualLabel.textContent = 'Manually select date format:';
@@ -131,7 +131,7 @@ export const DateFormatSection = ({
       width: '100%',
       padding: SPACING.SM,
       borderRadius: 'var(--radius-md)',
-      border: '1px solid var(--color-border)',
+      border: 'var(--border-width) solid var(--color-border)',
       background: 'var(--color-surface)',
       color: 'var(--color-text-main)',
       fontSize: FONT_SIZES.BASE,

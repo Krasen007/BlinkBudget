@@ -38,7 +38,7 @@ const createCategoryChip = options => {
   }
 
   // Base styles
-  chip.style.border = `1px solid ${COLORS.BORDER}`;
+  chip.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
   chip.style.transition = 'all 0.2s ease';
   chip.style.borderRadius = 'var(--radius-lg)';
 
@@ -67,8 +67,8 @@ const createCategoryChip = options => {
       ? 'var(--color-text-main)'
       : 'var(--color-text-muted)';
     chip.style.border = selectedState
-      ? '1px solid var(--color-primary)'
-      : '1px solid var(--color-border)';
+      ? 'var(--border-width) solid var(--color-primary)'
+      : 'var(--border-width) solid var(--color-border)';
   };
 
   // Enhanced touch feedback
@@ -76,7 +76,7 @@ const createCategoryChip = options => {
     'touchstart',
     () => {
       chip.style.boxShadow = `0 4px 20px ${color}60`;
-      chip.style.border = `1px solid ${color}`;
+      chip.style.border = `var(--border-width) solid ${color}`;
     },
     { passive: true }
   );
@@ -86,7 +86,7 @@ const createCategoryChip = options => {
     () => {
       if (!isSelected) {
         chip.style.boxShadow = 'none';
-        chip.style.border = `1px solid ${COLORS.BORDER}`;
+        chip.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
       }
     },
     { passive: true }
@@ -97,7 +97,7 @@ const createCategoryChip = options => {
     () => {
       if (!isSelected) {
         chip.style.boxShadow = 'none';
-        chip.style.border = `1px solid ${COLORS.BORDER}`;
+        chip.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
       }
     },
     { passive: true }
@@ -106,7 +106,7 @@ const createCategoryChip = options => {
   // Hover effects for desktop
   chip.addEventListener('mouseenter', () => {
     if (!isSelected) {
-      chip.style.border = `1px solid ${color}`;
+      chip.style.border = `var(--border-width) solid ${color}`;
       chip.style.color = color;
       chip.style.boxShadow = `0 0 8px ${color}40`;
     }
@@ -114,7 +114,7 @@ const createCategoryChip = options => {
 
   chip.addEventListener('mouseleave', () => {
     if (!isSelected) {
-      chip.style.border = `1px solid ${COLORS.BORDER}`;
+      chip.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
       chip.style.color = 'var(--color-text-muted)';
       chip.style.boxShadow = 'none';
     }
@@ -156,7 +156,7 @@ const createCategoryContainer = () => {
   container.style.boxSizing = 'border-box';
   container.style.borderRadius = 'var(--radius-md)';
   container.style.background = 'var(--color-surface)';
-  container.style.border = `1px solid ${COLORS.BORDER}`;
+  container.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
   container.style.overflowX = 'auto';
   container.style.overflowY = 'hidden';
   container.style.webkitOverflowScrolling = 'touch';

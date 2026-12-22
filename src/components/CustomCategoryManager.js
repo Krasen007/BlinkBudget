@@ -20,7 +20,7 @@ export const CustomCategoryManager = ({
   container.className = 'custom-category-manager';
   container.style.cssText = `
     background: var(--color-surface);
-    border: 1px solid ${COLORS.BORDER};
+    border: var(--border-width) solid ${COLORS.BORDER};
     border-radius: var(--radius-lg);
     padding: var(--spacing-lg);
     width: 100%;
@@ -208,7 +208,7 @@ export const CustomCategoryManager = ({
       flex-direction: column;
       gap: var(--spacing-sm);
       padding: var(--spacing-md);
-      border: 1px solid ${COLORS.BORDER};
+      border: var(--border-width) solid ${COLORS.BORDER};
       border-radius: var(--radius-md);
       background: var(--color-background);
       transition: all var(--transition-fast);
@@ -318,7 +318,7 @@ export const CustomCategoryManager = ({
       width: 24px;
       height: 24px;
       padding: 0;
-      border: 1px solid var(--color-border);
+      border: var(--border-width) solid var(--color-border);
       border-radius: var(--radius-sm);
       background: var(--color-surface);
       color: var(--color-text-main);
@@ -354,7 +354,7 @@ export const CustomCategoryManager = ({
       width: 24px;
       height: 24px;
       padding: 0;
-      border: 1px solid var(--color-border);
+      border: var(--border-width) solid var(--color-border);
       border-radius: var(--radius-sm);
       background: var(--color-surface);
       color: var(--color-text-main);
@@ -511,7 +511,7 @@ export const CustomCategoryManager = ({
     button.setAttribute('aria-label', `${text} category`);
     button.style.cssText = `
       padding: var(--spacing-xs) var(--spacing-sm);
-      border: 1px solid ${COLORS.BORDER};
+      border: var(--border-width) solid ${COLORS.BORDER};
       border-radius: var(--radius-sm);
       background: var(--color-surface);
       color: var(--color-text-main);
@@ -563,7 +563,7 @@ export const CustomCategoryManager = ({
     modal.setAttribute('aria-labelledby', 'category-form-title');
     modal.style.cssText = `
       background: var(--color-surface);
-      border: 1px solid ${COLORS.BORDER};
+      border: var(--border-width) solid ${COLORS.BORDER};
       border-radius: var(--radius-lg);
       padding: var(--spacing-lg);
       width: 90%;
@@ -622,7 +622,7 @@ export const CustomCategoryManager = ({
     typeSelect.className = 'input-select';
     typeSelect.style.cssText = `
       padding: var(--spacing-sm);
-      border: 1px solid ${COLORS.BORDER};
+      border: var(--border-width) solid ${COLORS.BORDER};
       border-radius: var(--radius-md);
       background: var(--color-background);
       color: var(--color-text-main);
@@ -860,7 +860,7 @@ export const CustomCategoryManager = ({
     input.setAttribute('aria-label', label);
     input.style.cssText = `
       padding: var(--spacing-sm);
-      border: 1px solid ${COLORS.BORDER};
+      border: var(--border-width) solid ${COLORS.BORDER};
       border-radius: var(--radius-md);
       background: var(--color-background);
       color: var(--color-text-main);

@@ -549,7 +549,7 @@ export const TimePeriodSelector = (options = {}) => {
     customContainer.style.gap = SPACING.MD;
     customContainer.style.padding = SPACING.MD;
     customContainer.style.background = COLORS.SURFACE;
-    customContainer.style.border = `1px solid ${COLORS.BORDER}`;
+    customContainer.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
     customContainer.style.borderRadius = 'var(--radius-lg)';
     customContainer.style.marginTop = SPACING.SM;
 
@@ -653,7 +653,7 @@ export const TimePeriodSelector = (options = {}) => {
     cancelButton.style.padding = `${SPACING.SM} ${SPACING.MD}`;
     cancelButton.style.background = 'transparent';
     cancelButton.style.color = COLORS.TEXT_MUTED;
-    cancelButton.style.border = `1px solid ${COLORS.BORDER}`;
+    cancelButton.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
     cancelButton.style.borderRadius = 'var(--radius-md)';
     cancelButton.style.cursor = 'pointer';
     cancelButton.style.fontSize = FONT_SIZES.SM;

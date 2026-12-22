@@ -67,7 +67,7 @@ export function createGoalsList(
         li.style.padding = SPACING.MD;
         li.style.background = COLORS.SURFACE;
         li.style.borderRadius = 'var(--radius-md)';
-        li.style.border = `1px solid ${COLORS.BORDER}`;
+        li.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
 
         const topRow = document.createElement('div');
         topRow.style.display = 'flex';

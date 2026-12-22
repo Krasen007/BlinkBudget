@@ -55,7 +55,7 @@ export const QuickAmountPresets = ({ onPresetSelect }) => {
       button.style.fontWeight = '600';
       button.style.color = 'var(--color-primary)';
       button.style.backgroundColor = 'var(--color-surface)';
-      button.style.border = `1px solid ${COLORS.BORDER}`;
+      button.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
       button.style.borderRadius = 'var(--radius-md)';
       button.style.cursor = 'pointer';
       button.style.transition = 'all var(--transition-fast)';
@@ -172,7 +172,7 @@ export const QuickAmountPresets = ({ onPresetSelect }) => {
     resetBtn.style.fontWeight = 'normal';
     resetBtn.style.color = 'var(--color-text-muted)';
     resetBtn.style.backgroundColor = 'transparent';
-    resetBtn.style.border = `1px dashed ${COLORS.BORDER}`;
+    resetBtn.style.border = `var(--border-width) dashed ${COLORS.BORDER}`;
     resetBtn.style.borderRadius = 'var(--radius-md)';
     resetBtn.style.cursor = 'pointer';
     resetBtn.style.transition = 'all var(--transition-fast)';

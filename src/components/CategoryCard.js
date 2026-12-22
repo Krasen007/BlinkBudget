@@ -29,7 +29,7 @@ export const CategoryCard = (
   card.className = 'category-card';
   card.setAttribute('data-category', category.name);
   card.style.background = COLORS.SURFACE;
-  card.style.border = `2px solid ${COLORS.BORDER}`;
+  card.style.border = `var(--border-width-thick) solid ${COLORS.BORDER}`;
 
   card.style.borderLeft = 'none';
   card.style.borderRadius = 'var(--radius-md)';

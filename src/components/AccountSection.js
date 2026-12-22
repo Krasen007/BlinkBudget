@@ -63,7 +63,7 @@ export const AccountSection = () => {
         card.tabIndex = -1;
         card.style.cssText = `
           background: var(--color-surface);
-          border: 1px solid ${COLORS.BORDER};
+          border: var(--border-width) solid ${COLORS.BORDER};
           padding: var(--spacing-lg);
           border-radius: var(--radius-lg);
           max-width: var(--modal-max-width);
@@ -104,7 +104,7 @@ export const AccountSection = () => {
           width: 100%;
           padding: var(--spacing-md);
           margin-bottom: var(--spacing-xs);
-          border: 1px solid ${COLORS.BORDER};
+          border: var(--border-width) solid ${COLORS.BORDER};
           border-radius: var(--radius-md);
           font-size: var(--font-size-base);
           background: var(--color-background);
@@ -170,7 +170,7 @@ export const AccountSection = () => {
           width: 100%;
           padding: var(--spacing-md);
           margin-bottom: var(--spacing-lg);
-          border: 1px solid ${COLORS.BORDER};
+          border: var(--border-width) solid ${COLORS.BORDER};
           border-radius: var(--radius-md);
           font-size: var(--font-size-base);
           background: var(--color-background);
@@ -367,7 +367,7 @@ export const AccountSection = () => {
           align-items: center;
           padding: ${SPACING.SM} ${SPACING.MD};
           background: ${COLORS.SURFACE};
-          border: 1px solid ${COLORS.BORDER};
+          border: var(--border-width) solid ${COLORS.BORDER};
           border-radius: 8px;
           margin-bottom: ${SPACING.XS};
         `;
@@ -443,7 +443,7 @@ export const AccountSection = () => {
             card.tabIndex = -1;
             card.style.cssText = `
               background: var(--color-surface);
-              border: 1px solid ${COLORS.BORDER};
+              border: var(--border-width) solid ${COLORS.BORDER};
               padding: var(--spacing-lg);
               border-radius: var(--radius-lg);
               max-width: var(--modal-max-width);
@@ -484,7 +484,7 @@ export const AccountSection = () => {
               width: 100%;
               padding: var(--spacing-md);
               margin-bottom: var(--spacing-xs);
-              border: 1px solid ${COLORS.BORDER};
+              border: var(--border-width) solid ${COLORS.BORDER};
               border-radius: var(--radius-md);
               font-size: var(--font-size-base);
               background: var(--color-background);
@@ -550,7 +550,7 @@ export const AccountSection = () => {
               width: 100%;
               padding: var(--spacing-md);
               margin-bottom: var(--spacing-lg);
-              border: 1px solid ${COLORS.BORDER};
+              border: var(--border-width) solid ${COLORS.BORDER};
               border-radius: var(--radius-md);
               font-size: var(--font-size-base);
               background: var(--color-background);

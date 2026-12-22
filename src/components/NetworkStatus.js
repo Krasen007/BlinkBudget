@@ -30,7 +30,7 @@ export const NetworkStatus = () => {
     gap: SPACING.XS,
     backdropFilter: 'blur(10px)',
     WebkitBackdropFilter: 'blur(10px)',
-    border: '1px solid rgba(255, 236, 218, 0.2)',
+    border: 'var(--border-width) solid rgba(255, 236, 218, 0.2)',
     transition:
       'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease',
     pointerEvents: 'none',

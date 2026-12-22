@@ -43,7 +43,7 @@ export const BackupRestoreSection = () => {
     padding: SPACING.MD,
     borderRadius: 'var(--radius-md)',
     marginBottom: SPACING.MD,
-    border: '1px solid var(--color-border)',
+    border: 'var(--border-width) solid var(--color-border)',
   });
 
   const metadataTitle = document.createElement('h4');

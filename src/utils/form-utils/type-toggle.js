@@ -22,7 +22,7 @@ const createTypeButton = options => {
   btn.textContent = label;
   btn.className = 'btn type-toggle-btn';
   btn.style.flex = '1';
-  btn.style.border = `1px solid ${COLORS.BORDER}`;
+  btn.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
   btn.style.transition = 'all 0.2s ease';
   btn.style.borderRadius = 'var(--radius-lg)';
 
@@ -75,7 +75,7 @@ const createTypeButton = options => {
     const currentTypeValue =
       typeof currentType === 'function' ? currentType() : currentType;
     if (currentTypeValue !== type) {
-      btn.style.border = `1px solid ${COLORS.TEXT_MUTED}`;
+      btn.style.border = `var(--border-width) solid ${COLORS.TEXT_MUTED}`;
       btn.style.backgroundColor = 'var(--color-surface-hover)';
       btn.style.color = 'var(--color-text-main)';
       btn.style.boxShadow = 'none';
@@ -86,7 +86,7 @@ const createTypeButton = options => {
     const currentTypeValue =
       typeof currentType === 'function' ? currentType() : currentType;
     if (currentTypeValue !== type) {
-      btn.style.border = `1px solid ${COLORS.BORDER}`;
+      btn.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
       btn.style.backgroundColor = 'transparent';
       btn.style.color = 'var(--color-text-muted)';
       btn.style.boxShadow = 'none';
@@ -149,8 +149,8 @@ export const createTypeToggleGroup = (options = {}) => {
 
       btn.style.background = isActive ? activeColor : 'transparent';
       btn.style.border = isActive
-        ? '1px solid transparent'
-        : '1px solid var(--color-border)';
+        ? 'var(--border-width) solid transparent'
+        : 'var(--border-width) solid var(--color-border)';
       btn.style.color = isActive ? 'white' : 'var(--color-text-muted)';
     });
   };

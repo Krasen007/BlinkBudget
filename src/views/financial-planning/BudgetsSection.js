@@ -297,7 +297,7 @@ export const BudgetsSection = async planningData => {
       Object.assign(card.style, {
         background: COLORS.SURFACE,
         borderRadius: 'var(--radius-md)',
-        border: `1px solid ${COLORS.BORDER}`,
+        border: `var(--border-width) solid ${COLORS.BORDER}`,
         padding: SPACING.MD,
         display: 'flex',
         flexDirection: 'column',

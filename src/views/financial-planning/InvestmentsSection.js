@@ -365,7 +365,7 @@ function createInvestmentsList(onAddHolding) {
         const group = document.createElement('li');
         group.className = 'investment-group';
         group.style.background = COLORS.SURFACE;
-        group.style.border = `1px solid ${COLORS.BORDER}`;
+        group.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
         group.style.borderRadius = 'var(--radius-lg)';
         group.style.overflow = 'hidden';
         group.style.display = 'flex';
@@ -379,7 +379,7 @@ function createInvestmentsList(onAddHolding) {
         summary.style.justifyContent = 'space-between';
         summary.style.gap = SPACING.SM;
         summary.style.padding = `${SPACING.SM} ${SPACING.MD}`;
-        summary.style.borderBottom = `1px solid ${COLORS.BORDER}`;
+        summary.style.borderBottom = `var(--border-width) solid ${COLORS.BORDER}`;
 
         const summaryLeft = document.createElement('div');
         summaryLeft.style.display = 'flex';
@@ -549,7 +549,7 @@ function createInvestmentsList(onAddHolding) {
         lotsHeader.style.color = COLORS.TEXT_MUTED;
         lotsHeader.style.textTransform = 'uppercase';
         lotsHeader.style.letterSpacing = '0.04em';
-        lotsHeader.style.borderBottom = `1px solid ${COLORS.BORDER}`;
+        lotsHeader.style.borderBottom = `var(--border-width) solid ${COLORS.BORDER}`;
         ['Date', 'Shares', 'Price', 'Total', 'Actions'].forEach(
           (label, index) => {
             const cell = document.createElement('div');
@@ -578,7 +578,7 @@ function createInvestmentsList(onAddHolding) {
           row.style.gap = SPACING.XS;
           row.style.alignItems = 'center';
           row.style.padding = `${SPACING.XS} ${SPACING.MD}`;
-          row.style.borderBottom = `1px solid ${COLORS.BORDER}`;
+          row.style.borderBottom = `var(--border-width) solid ${COLORS.BORDER}`;
           row.style.minHeight = '2.25rem';
 
           const dateCell = document.createElement('div');
@@ -786,9 +786,9 @@ function createInvestmentsList(onAddHolding) {
     form.style.gap = SPACING.SM;
     form.style.padding = `${SPACING.SM} ${SPACING.MD} ${SPACING.MD}`;
     form.style.background = 'var(--color-surface-hover)';
-    form.style.borderBottom = `1px solid ${COLORS.BORDER}`;
+    form.style.borderBottom = `var(--border-width) solid ${COLORS.BORDER}`;
 
-    const inputStyle = `width:100%;padding:${SPACING.SM};border:1px solid ${COLORS.BORDER};border-radius:var(--radius-md);font-size:var(--font-size-sm);background:${COLORS.BACKGROUND};color:var(--color-text-main);box-sizing:border-box;`;
+    const inputStyle = `width:100%;padding:${SPACING.SM};border:var(--border-width) solid ${COLORS.BORDER};border-radius:var(--radius-md);font-size:var(--font-size-sm);background:${COLORS.BACKGROUND};color:var(--color-text-main);box-sizing:border-box;`;
     const labelStyle = `font-size:var(--font-size-xs);font-weight:500;color:${COLORS.TEXT_MUTED};margin-bottom:2px;`;
     const fieldPrefix = `edit-lot-${String(lot.id || 'investment').replace(/[^a-zA-Z0-9_-]+/g, '-')}-`;
 

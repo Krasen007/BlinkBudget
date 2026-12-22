@@ -32,7 +32,7 @@ export const BudgetForm = ({
     padding: SPACING.MD,
     background: COLORS.BACKGROUND,
     borderRadius: 'var(--radius-md)',
-    border: `1px solid ${COLORS.BORDER}`,
+    border: `var(--border-width) solid ${COLORS.BORDER}`,
     borderLeft: `6px solid ${categoryColor}`, // Visual indicator
   });
 
@@ -69,7 +69,7 @@ export const BudgetForm = ({
   Object.assign(input.style, {
     padding: `${SPACING.SM} ${SPACING.MD}`,
     borderRadius: 'var(--radius-sm)',
-    border: `1px solid ${COLORS.BORDER}`,
+    border: `var(--border-width) solid ${COLORS.BORDER}`,
     background: COLORS.SURFACE,
     color: COLORS.TEXT_MAIN,
     fontSize: FONT_SIZES.MD,

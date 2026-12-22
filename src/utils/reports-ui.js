@@ -63,8 +63,8 @@ export function createLoadingState() {
     style: {
       width: '40px',
       height: '40px',
-      border: `3px solid ${COLORS.BORDER}`,
-      borderTop: `3px solid ${COLORS.PRIMARY}`,
+      border: `var(--border-width-accent) solid ${COLORS.BORDER}`,
+      borderTop: `var(--border-width-accent) solid ${COLORS.PRIMARY}`,
       borderRadius: '50%',
     },
   });
@@ -173,7 +173,7 @@ export function showErrorState(errorState, customMessage, onRetry) {
   retryButton.style.padding = `${SPACING.MD} ${SPACING.XL}`;
   retryButton.style.background = 'transparent';
   retryButton.style.color = COLORS.PRIMARY;
-  retryButton.style.border = `1px solid ${COLORS.PRIMARY}`;
+  retryButton.style.border = `var(--border-width) solid ${COLORS.PRIMARY}`;
   retryButton.style.borderRadius = 'var(--radius-md)';
   retryButton.style.cursor = 'pointer';
   retryButton.style.fontSize = 'var(--font-size-base)';
@@ -269,7 +269,7 @@ export function showUnsupportedBrowserError(container, missingFeatures) {
 export function showBrowserWarning(container, limitedFeatures) {
   const warning = document.createElement('div');
   warning.style.background = WARNING_TINT;
-  warning.style.border = `1px solid ${WARNING_BORDER}`;
+  warning.style.border = `var(--border-width) solid ${WARNING_BORDER}`;
   warning.style.borderRadius = 'var(--radius-md)';
   warning.style.padding = SPACING.MD;
   warning.style.margin = `${SPACING.XS} 0`;
@@ -317,7 +317,7 @@ export function showPerformanceWarning(container, processingTime) {
   const warning = dom.div({
     style: {
       background: WARNING_TINT,
-      border: `1px solid ${WARNING_BORDER}`,
+      border: `var(--border-width) solid ${WARNING_BORDER}`,
       borderRadius: 'var(--radius-md)',
       padding: SPACING.MD,
       margin: `${SPACING.XS} 0`,
@@ -370,7 +370,7 @@ export function showChartRenderingWarning(container, failedCharts) {
   const warning = dom.div({
     style: {
       background: ERROR_TINT,
-      border: `1px solid ${ERROR_BORDER}`,
+      border: `var(--border-width) solid ${ERROR_BORDER}`,
       borderRadius: 'var(--radius-md)',
       padding: SPACING.MD,
       margin: `${SPACING.XS} 0`,

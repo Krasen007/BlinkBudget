@@ -109,11 +109,11 @@ export const validateLength = (value, maxLength, fieldName = 'Field') => {
 };
 
 const flashErrorBorder = element => {
-  element.style.border = `1px solid ${COLORS.ERROR}`;
+  element.style.border = `var(--border-width) solid ${COLORS.ERROR}`;
 
   // Auto-clear error after timeout
   setTimeout(() => {
-    element.style.border = `1px solid ${COLORS.BORDER}`;
+    element.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
   }, TIMING.ANIMATION_NORMAL * 10); // 2 seconds
 };
 

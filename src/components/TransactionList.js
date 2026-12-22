@@ -186,7 +186,7 @@ export const TransactionList = ({
       color: tagColor,
       background: isExcluded ? `${tagColor}11` : `${tagColor}22`,
       borderColor: tagColor,
-      outline: isExcluded ? 'none' : `1px solid ${tagColor}`,
+      outline: isExcluded ? 'none' : `var(--border-width) solid ${tagColor}`,
       textDecoration: isExcluded ? 'line-through' : 'none',
       opacity: isExcluded ? '0.6' : '1',
       fontSize: '0.65rem',
@@ -269,7 +269,7 @@ export const TransactionList = ({
       listStyle: 'none',
       padding: 0,
       margin: 0,
-      borderTop: '1px solid var(--color-surface-hover)',
+      borderTop: 'var(--border-width) solid var(--color-surface-hover)',
     });
 
     transactions.forEach(transaction => {

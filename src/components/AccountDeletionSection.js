@@ -45,7 +45,7 @@ export const AccountDeletionSection = () => {
   // Warning box
   const warningBox = document.createElement('div');
   warningBox.style.backgroundColor = 'rgba(220, 38, 38, 0.1)';
-  warningBox.style.border = `1px solid ${COLORS.ERROR}`;
+  warningBox.style.border = `var(--border-width) solid ${COLORS.ERROR}`;
   warningBox.style.borderRadius = 'var(--radius-md)';
   warningBox.style.padding = SPACING.MD;
   warningBox.style.marginBottom = SPACING.MD;
@@ -251,7 +251,7 @@ export const AccountDeletionSection = () => {
   const helpText = document.createElement('div');
   // safe-anything:ignore
   helpText.innerHTML = `
-    <div style="margin-top: ${SPACING.MD}; padding-top: ${SPACING.MD}; border-top: 1px solid var(--color-border);">
+    <div style="margin-top: ${SPACING.MD}; padding-top: ${SPACING.MD}; border-top: var(--border-width) solid var(--color-border);">
       <p style="font-size: ${FONT_SIZES.XS}; color: var(--color-text-muted); line-height: 1.5; margin: 0;">
         <strong>Need help?</strong> Open GitHub issue for assistance with account deletion or data export requests.
       </p>

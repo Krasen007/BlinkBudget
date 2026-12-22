@@ -61,7 +61,7 @@ export function createForecastTable(
   const container = document.createElement('div');
   container.className = 'forecast-table-container';
   container.style.background = COLORS.SURFACE;
-  container.style.border = `1px solid ${COLORS.BORDER}`;
+  container.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
   container.style.borderRadius = 'var(--radius-lg)';
   container.style.padding = SPACING.LG;
 
@@ -92,7 +92,7 @@ export function createForecastTable(
     cell.style.fontWeight = '600';
     cell.style.color = COLORS.TEXT_MUTED;
     cell.style.paddingBottom = SPACING.SM;
-    cell.style.borderBottom = `1px solid ${COLORS.BORDER}`;
+    cell.style.borderBottom = `var(--border-width) solid ${COLORS.BORDER}`;
     table.appendChild(cell);
   });
 

@@ -47,7 +47,7 @@ export const TransactionListItem = ({
     display: 'flex',
     justifyContent: 'space-between',
     padding: SPACING.MD,
-    borderBottom: `1px solid ${COLORS.SURFACE_HOVER}`,
+    borderBottom: `var(--border-width) solid ${COLORS.SURFACE_HOVER}`,
     cursor: 'pointer',
     minHeight: TOUCH_TARGETS.MIN_HEIGHT,
     alignItems: 'center',
@@ -332,7 +332,7 @@ export const TransactionListItem = ({
       color: tagColor,
       background: isExcluded ? `${tagColor}11` : `${tagColor}22`,
       borderColor: isIncluded || isExcluded ? tagColor : 'transparent',
-      outline: isIncluded ? `1px solid ${tagColor}` : 'none',
+      outline: isIncluded ? `var(--border-width) solid ${tagColor}` : 'none',
       textDecoration: isExcluded ? 'line-through' : 'none',
     });
 

@@ -52,7 +52,7 @@ export const showProgressIndicator = (
   spinner.style.cssText = `
     width: 32px;
     height: 32px;
-    border: 3px solid var(--color-border);
+    border: var(--border-width-accent) solid var(--color-border);
     border-radius: 50%;
     border-top-color: var(--color-primary);
     animation: spin 1s linear infinite;
@@ -76,7 +76,7 @@ export const showProgressIndicator = (
     cancelButton.textContent = 'Cancel';
     cancelButton.style.cssText = `
       background: transparent;
-      border: 1px solid var(--color-text-main);
+      border: var(--border-width) solid var(--color-text-main);
       color: var(--color-text-main);
       padding: ${SPACING.XS} ${SPACING.SM};
       border-radius: 4px;

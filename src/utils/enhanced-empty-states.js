@@ -265,7 +265,7 @@ export function createEnhancedEmptyState(scenario, options = {}) {
       padding: `${SPACING.MD} ${SPACING.LG}`,
       backgroundColor: `color-mix(in srgb, ${COLORS.SURFACE} 12.5%, transparent)`,
       borderRadius: 'var(--radius-md)',
-      border: `1px solid color-mix(in srgb, ${COLORS.BORDER} 12.5%, transparent)`,
+      border: `var(--border-width) solid color-mix(in srgb, ${COLORS.BORDER} 12.5%, transparent)`,
     });
 
     const tipsTitle = document.createElement('h4');
@@ -312,7 +312,7 @@ export function createEnhancedEmptyState(scenario, options = {}) {
       fontSize: FONT_SIZES.MD,
       fontWeight: '500',
       borderRadius: '6px',
-      border: isPrimary ? 'none' : `1px solid ${COLORS.BORDER}`,
+      border: isPrimary ? 'none' : `var(--border-width) solid ${COLORS.BORDER}`,
       backgroundColor: isPrimary ? COLORS.PRIMARY : 'transparent',
       color: isPrimary ? 'white' : COLORS.PRIMARY,
       cursor: 'pointer',

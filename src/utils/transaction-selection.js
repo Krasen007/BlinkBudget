@@ -15,7 +15,7 @@ export const setSelectedStyle = (item, isSelected) => {
   if (isSelected) {
     item.style.background =
       'color-mix(in srgb, var(--color-primary) 12%, transparent)';
-    item.style.borderLeft = `3px solid ${COLORS.PRIMARY}`;
+    item.style.borderLeft = `var(--border-width-accent) solid ${COLORS.PRIMARY}`;
   } else {
     item.style.background = '';
     item.style.borderLeft = '';

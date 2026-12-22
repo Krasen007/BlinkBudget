@@ -162,6 +162,11 @@
   --radius-xl: 1.25rem;
   --radius-full: 9999px;
 
+  /* Border widths — components must use these instead of raw pixel values */
+  --border-width: 1px; /* standard border */
+  --border-width-thick: 2px; /* emphasized border */
+  --border-width-accent: 3px; /* selection / category accent indicator */
+
   /* Shadow system - For consistent elevation and visual hierarchy */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);

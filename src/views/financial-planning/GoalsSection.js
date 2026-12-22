@@ -62,7 +62,7 @@ export const GoalsSection = async (chartRenderer, activeCharts) => {
   insights.style.padding = SPACING.MD;
   insights.style.background = COLORS.SURFACE;
   insights.style.borderRadius = 'var(--radius-md)';
-  insights.style.border = `1px solid ${COLORS.BORDER}`;
+  insights.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
 
   const heading = document.createElement('h4');
   heading.textContent = 'Goal Insights';
@@ -212,7 +212,7 @@ export const GoalsSection = async (chartRenderer, activeCharts) => {
       recommendationsSection.style.padding = SPACING.MD;
       recommendationsSection.style.background = COLORS.SURFACE;
       recommendationsSection.style.borderRadius = 'var(--radius-md)';
-      recommendationsSection.style.border = `1px solid ${COLORS.BORDER}`;
+      recommendationsSection.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
 
       const recommendationsTitle = document.createElement('h4');
       recommendationsTitle.textContent = 'Recommended Goals';
@@ -224,7 +224,7 @@ export const GoalsSection = async (chartRenderer, activeCharts) => {
         const recommendationCard = document.createElement('div');
         recommendationCard.style.cssText = `
           background: ${COLORS.SURFACE};
-          border: 1px solid ${COLORS.BORDER};
+          border: var(--border-width) solid ${COLORS.BORDER};
           border-radius: var(--radius-sm);
           padding: ${SPACING.SM};
           margin-bottom: ${SPACING.SM};

@@ -540,7 +540,7 @@ export const LoginView = () => {
     marginTop: '0',
     background: COLORS.SURFACE,
     color: COLORS.TEXT_MAIN,
-    border: `1px solid ${COLORS.BORDER}`,
+    border: `var(--border-width) solid ${COLORS.BORDER}`,
   });
 
   const guestBtn = ButtonComponent({
@@ -641,7 +641,7 @@ function applyInputStyles(el) {
   Object.assign(el.style, {
     padding: SPACING.MD,
     borderRadius: 'var(--radius-md)',
-    border: `1px solid ${COLORS.BORDER}`,
+    border: `var(--border-width) solid ${COLORS.BORDER}`,
     background: COLORS.SURFACE,
     color: COLORS.TEXT_MAIN,
     fontSize: FONT_SIZES.BASE,

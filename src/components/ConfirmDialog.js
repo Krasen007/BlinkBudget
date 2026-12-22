@@ -76,7 +76,7 @@ export const ConfirmDialog = ({
   if (variant === 'danger') {
     confirmBtn.style.backgroundColor = COLORS.ERROR;
     confirmBtn.style.color = 'white';
-    confirmBtn.style.border = `1px solid ${COLORS.ERROR}`;
+    confirmBtn.style.border = `var(--border-width) solid ${COLORS.ERROR}`;
   }
 
   btnGroup.appendChild(cancelBtn);

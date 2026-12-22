@@ -407,7 +407,7 @@ function createEmergencyFundCard(assessment) {
   const recommendation = document.createElement('div');
   recommendation.className = 'fp-recommendation';
   recommendation.style.background = riskStyle.background;
-  recommendation.style.border = `1px solid ${riskStyle.border}`;
+  recommendation.style.border = `var(--border-width) solid ${riskStyle.border}`;
   const recommendationLabel = document.createElement('div');
   recommendationLabel.className = 'fp-recommendation-label';
   recommendationLabel.textContent = 'Recommendation';

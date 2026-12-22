@@ -343,7 +343,7 @@ export const SettingsView = () => {
     align-items: center;
     justify-content: space-between;
     padding: ${SPACING.XS} 0;
-    border-bottom: 1px solid var(--color-border);
+    border-bottom: var(--border-width) solid var(--color-border);
     margin-bottom: ${SPACING.MD};
   `;
   const labelSpan = document.createElement('span');

@@ -64,7 +64,7 @@ export const FeedbackLink = () => {
   const guideContent = document.createElement('div');
   guideContent.style.cssText = `
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
+    border: var(--border-width) solid var(--color-border);
     border-radius: 8px;
     padding: ${SPACING.MD};
   `;

@@ -1397,7 +1397,7 @@ export const DashboardView = (params = {}) => {
       const bulkToolbar = document.createElement('div');
       bulkToolbar.className = 'bulk-actions-toolbar flex-between flex-gap-sm';
       bulkToolbar.style.padding = `${SPACING.SM} 0 ${SPACING.SM} 0`;
-      bulkToolbar.style.borderBottom = `1px solid ${COLORS.SURFACE_HOVER}`;
+      bulkToolbar.style.borderBottom = `var(--border-width) solid ${COLORS.SURFACE_HOVER}`;
       bulkToolbar.style.marginBottom = SPACING.SM;
 
       const selectionInfo = document.createElement('div');

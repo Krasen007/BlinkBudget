@@ -98,7 +98,7 @@ export const BulkEditDialog = ({ selectedIds, onClose }) => {
   dateInput.setAttribute('aria-label', 'Change date of selected transactions');
   dateInput.style.width = '100%';
   dateInput.style.padding = `${SPACING.SM} ${SPACING.MD}`;
-  dateInput.style.border = `1px solid ${COLORS.BORDER}`;
+  dateInput.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
   dateInput.style.borderRadius = 'var(--radius-md)';
   dateInput.style.background = COLORS.SURFACE;
   dateInput.style.color = COLORS.TEXT_MAIN;

@@ -271,7 +271,7 @@ export const TransactionForm = ({
     cancelBtn.style.fontSize = 'var(--font-size-base)';
     cancelBtn.style.fontWeight = '500';
     cancelBtn.style.borderRadius = 'var(--radius-md)';
-    cancelBtn.style.border = `1px solid ${COLORS.BORDER}`;
+    cancelBtn.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
     cancelBtn.style.background = COLORS.SURFACE;
     cancelBtn.style.color = COLORS.TEXT_MAIN;
 
@@ -378,7 +378,7 @@ export const TransactionForm = ({
       deleteBtn.style.borderRadius = 'var(--radius-md)';
       deleteBtn.style.backgroundColor = 'transparent';
       deleteBtn.style.color = COLORS.ERROR;
-      deleteBtn.style.border = `1px solid ${COLORS.ERROR}`;
+      deleteBtn.style.border = `var(--border-width) solid ${COLORS.ERROR}`;
       // Remove transition animation
 
       if (isMobile) {

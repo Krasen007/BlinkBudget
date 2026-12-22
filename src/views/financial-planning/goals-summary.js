@@ -10,7 +10,7 @@ export function createGoalsSummaryCard(goals) {
   card.className = 'goals-summary-card';
   card.style.cssText = `
     background: ${COLORS.SURFACE};
-    border: 1px solid ${COLORS.BORDER};
+    border: var(--border-width) solid ${COLORS.BORDER};
     border-radius: var(--radius-md);
     padding: ${SPACING.MD};
     display: grid;

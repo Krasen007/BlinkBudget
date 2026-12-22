@@ -168,7 +168,7 @@ export const CategorySelector = (
     // Add tag section divider/title
     const divider = document.createElement('hr');
     divider.style.border = 'none';
-    divider.style.borderTop = `1px solid ${COLORS.BORDER}`;
+    divider.style.borderTop = `var(--border-width) solid ${COLORS.BORDER}`;
     divider.style.margin = `${SPACING.LG} 0`;
     section.appendChild(divider);
 
@@ -230,7 +230,7 @@ export const CategorySelector = (
     if (accountBreakdown.length > 0) {
       const accountDivider = document.createElement('hr');
       accountDivider.style.border = 'none';
-      accountDivider.style.borderTop = `1px solid ${COLORS.BORDER}`;
+      accountDivider.style.borderTop = `var(--border-width) solid ${COLORS.BORDER}`;
       accountDivider.style.margin = `${SPACING.LG} 0`;
       section.appendChild(accountDivider);
 
@@ -308,7 +308,7 @@ export const CategorySelector = (
   if (visibleIncomeGroups.length > 0) {
     const incomeDivider = document.createElement('hr');
     incomeDivider.style.border = 'none';
-    incomeDivider.style.borderTop = `1px solid ${COLORS.BORDER}`;
+    incomeDivider.style.borderTop = `var(--border-width) solid ${COLORS.BORDER}`;
     incomeDivider.style.margin = `${SPACING.LG} 0`;
     section.appendChild(incomeDivider);
 

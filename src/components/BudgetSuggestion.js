@@ -30,7 +30,7 @@ export const BudgetSuggestion = (suggestion, handlers) => {
     padding: SPACING.MD,
     background: COLORS.BACKGROUND,
     borderRadius: 'var(--radius-md)',
-    border: `1px solid ${COLORS.BORDER}`,
+    border: `var(--border-width) solid ${COLORS.BORDER}`,
     borderLeft: `4px solid ${getColorForCategory(category)}`,
   });
 

@@ -913,7 +913,7 @@ export const ReportsView = (params = {}) => {
         fallbackWarning.className = 'fallback-warning';
         fallbackWarning.style.padding = SPACING.SM;
         fallbackWarning.style.background = WARNING_TINT;
-        fallbackWarning.style.border = `1px solid ${WARNING_BORDER}`;
+        fallbackWarning.style.border = `var(--border-width) solid ${WARNING_BORDER}`;
         fallbackWarning.style.borderRadius = 'var(--radius-sm)';
         fallbackWarning.style.color = 'var(--color-warning-dark)';
         fallbackWarning.style.fontSize = 'var(--font-size-sm)';

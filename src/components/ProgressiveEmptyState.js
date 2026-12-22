@@ -105,7 +105,7 @@ export const ProgressiveEmptyState = ({
     padding: spaceMd,
     backgroundColor: colorSurface,
     borderRadius: 'var(--radius-md)',
-    border: `1px solid ${colorBorder}`,
+    border: `var(--border-width) solid ${colorBorder}`,
     margin: `${spaceMd} 0`,
   });
 

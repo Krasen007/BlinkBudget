@@ -166,7 +166,7 @@ export const DataManagementSection = () => {
   // Emergency Recovery Section
   const emergencyDivider = document.createElement('div');
   emergencyDivider.style.margin = `${SPACING.LG} 0`;
-  emergencyDivider.style.borderTop = `1px solid ${COLORS.BORDER}`;
+  emergencyDivider.style.borderTop = `var(--border-width) solid ${COLORS.BORDER}`;
   section.appendChild(emergencyDivider);
 
   const emergencyTitle = document.createElement('h4');

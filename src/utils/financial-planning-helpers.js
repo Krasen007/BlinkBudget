@@ -39,7 +39,7 @@ export function createPlaceholder(title, description, icon) {
   placeholder.style.justifyContent = 'center';
   placeholder.style.padding = `${SPACING.XL} ${SPACING.LG}`;
   placeholder.style.background = COLORS.SURFACE;
-  placeholder.style.border = `2px dashed ${COLORS.BORDER}`;
+  placeholder.style.border = `var(--border-width-thick) dashed ${COLORS.BORDER}`;
   placeholder.style.borderRadius = 'var(--radius-lg)';
   placeholder.style.textAlign = 'center';
   placeholder.style.minHeight = DIMENSIONS.PLACEHOLDER_MIN_HEIGHT;

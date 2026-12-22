@@ -23,7 +23,7 @@ export const StatsCard = ({
   card.className = 'stats-card';
   card.style.padding = SPACING.LG;
   card.style.background = COLORS.SURFACE;
-  card.style.border = `1px solid ${COLORS.BORDER}`;
+  card.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
   card.style.borderRadius = 'var(--radius-lg)';
   card.style.display = 'flex';
   card.style.flexDirection = 'column';
@@ -69,7 +69,7 @@ export const StatsCard = ({
     const helpSection = document.createElement('div');
     helpSection.style.marginTop = SPACING.SM;
     helpSection.style.paddingTop = SPACING.XS;
-    helpSection.style.borderTop = `1px solid ${COLORS.BORDER}`;
+    helpSection.style.borderTop = `var(--border-width) solid ${COLORS.BORDER}`;
 
     const helpTitle = document.createElement('div');
     helpTitle.style.display = 'flex';
