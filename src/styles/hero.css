@@ -1,5 +1,10 @@
 /* Hero Styles - Landing Page Only */
 
+/* Imported directly from LandingView.js (lazy chunk), outside the main.css
+   @import chain — without this, @custom-media definitions are invisible to
+   postcss-custom-media and `@media (--sm/--md/--lg)` ship unresolved. */
+@import './tokens.css';
+
 .hero-section {
   display: flex;
   flex-direction: column;
