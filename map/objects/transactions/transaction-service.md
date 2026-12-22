@@ -37,9 +37,9 @@ Citations: `src/core/transaction-service.js:1`, `src/core/transaction-service.js
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
-| Views/forms | read/write |
+| Surface     | Role                   |
+| ----------- | ---------------------- |
+| Views/forms | read/write             |
 | SyncService | read/write integration |
 
 ## See

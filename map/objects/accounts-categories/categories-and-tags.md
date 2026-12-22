@@ -37,8 +37,8 @@ Citations: `src/core/custom-category-service.js:1`, `src/utils/form-utils/catego
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
+| Surface                                        | Role       |
+| ---------------------------------------------- | ---------- |
 | Transaction form / manager / dashboard filters | read/write |
 
 ## See

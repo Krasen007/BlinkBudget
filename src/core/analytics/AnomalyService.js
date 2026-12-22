@@ -27,7 +27,9 @@ const DEFAULT_ANOMALY_MULTIPLIER = 3;
 const getAnomalyMultiplier = () => {
   const value = SettingsService.getSetting('anomalyWarningThreshold');
   const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_ANOMALY_MULTIPLIER;
+  return Number.isFinite(parsed) && parsed > 0
+    ? parsed
+    : DEFAULT_ANOMALY_MULTIPLIER;
 };
 
 // Longest transaction note repeated inside an insight message.
@@ -551,7 +553,11 @@ Object.assign(AnomalyService, {
    * @returns {Array} Unusual transactions with `unusualSpending` metadata
    */
   detectUnusualTransactions(transactions, options = {}) {
-    const { multiplier = getAnomalyMultiplier(), minTransactions = 5, category = null } = options;
+    const {
+      multiplier = getAnomalyMultiplier(),
+      minTransactions = 5,
+      category = null,
+    } = options;
 
     if (!transactions || transactions.length < minTransactions) {
       return [];

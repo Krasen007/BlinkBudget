@@ -34,10 +34,10 @@ Offline-first means local write is primary; sync is best-effort with conflict ha
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
+| Surface      | Role         |
+| ------------ | ------------ |
 | localStorage | reads/writes |
-| Firestore | reads/writes |
+| Firestore    | reads/writes |
 
 ## See
 

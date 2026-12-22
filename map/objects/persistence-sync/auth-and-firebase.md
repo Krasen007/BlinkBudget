@@ -38,8 +38,8 @@ Citations: `src/core/firebase-config.js:1`, `src/core/auth-service.js:1`, `confi
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
+| Surface                    | Role         |
+| -------------------------- | ------------ |
 | Firebase Auth / env config | reads/writes |
 
 ## See

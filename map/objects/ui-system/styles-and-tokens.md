@@ -37,8 +37,8 @@ Citations: `src/styles/main.css:1`, `src/styles/tokens.css:1`, `src/styles/base.
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
+| Surface                       | Role |
+| ----------------------------- | ---- |
 | All rendered views/components | read |
 
 ## See

@@ -37,8 +37,8 @@ Citations: `src/views/FinancialPlanningView.js:1`, `src/views/financial-planning
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
+| Surface                 | Role         |
+| ----------------------- | ------------ |
 | Financial Planning page | reads/writes |
 
 ## See

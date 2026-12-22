@@ -1,9 +1,9 @@
 ---
 type: object
-cluster: {cluster}
+cluster: { cluster }
 universe: live
 status: stub
-entity: {path to the owning file}
+entity: { path to the owning file }
 ---
 
 # {Name}
@@ -34,9 +34,9 @@ Citations: `{path}:{line}`
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
-| {who} | {reads / writes / none} |
+| Surface | Role                    |
+| ------- | ----------------------- |
+| {who}   | {reads / writes / none} |
 
 ## See
 

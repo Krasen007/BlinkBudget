@@ -37,8 +37,8 @@ Citations: `src/core/view-manager.js:1`, `src/router/routes.js:20`, `src/router/
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
+| Surface          | Role   |
+| ---------------- | ------ |
 | `#app` container | writes |
 
 ## See

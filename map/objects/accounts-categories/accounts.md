@@ -37,8 +37,8 @@ Citations: `src/core/Account/account-service.js:1`, `src/core/Account/account-ba
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
+| Surface                 | Role       |
+| ----------------------- | ---------- |
 | Forms/dashboard/reports | read/write |
 
 ## See

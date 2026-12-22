@@ -34,9 +34,9 @@ Local mode and offline-first require the app to render without Firebase; auth ca
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
-| Browser startup | runs |
+| Surface                    | Role         |
+| -------------------------- | ------------ |
+| Browser startup            | runs         |
 | Firebase Auth/localStorage | reads/writes |
 
 ## See

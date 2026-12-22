@@ -37,8 +37,8 @@ Citations: `src/components/TransactionForm.js:1`, `src/views/AddView.js:1`, `src
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
+| Surface                     | Role         |
+| --------------------------- | ------------ |
 | User input (mobile/desktop) | reads/writes |
 
 ## See

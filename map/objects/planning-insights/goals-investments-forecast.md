@@ -38,8 +38,8 @@ Citations: `src/core/goal-planner.js:1`, `src/core/investment-tracker.js:1`, `sr
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
+| Surface           | Role       |
+| ----------------- | ---------- |
 | Planning sections | read/write |
 
 ## See

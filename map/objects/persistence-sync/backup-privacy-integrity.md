@@ -38,8 +38,8 @@ Citations: `src/core/backup-service.js:1`, `src/core/privacy-service.js:1`, `src
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
+| Surface                     | Role         |
+| --------------------------- | ------------ |
 | Settings/data management UI | reads/writes |
 
 ## See

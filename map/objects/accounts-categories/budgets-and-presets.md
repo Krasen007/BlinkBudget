@@ -37,8 +37,8 @@ Citations: `src/core/budget-service.js:1`, `src/core/amount-preset-service.js:1`
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
+| Surface                      | Role       |
+| ---------------------------- | ---------- |
 | Add form / planning sections | read/write |
 
 ## See

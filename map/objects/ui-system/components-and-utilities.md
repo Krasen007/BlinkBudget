@@ -37,9 +37,9 @@ Citations: `src/components/TransactionForm.js:1`, `src/components/TransactionLis
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
-| Views | read/compose |
+| Surface | Role         |
+| ------- | ------------ |
+| Views   | read/compose |
 
 ## See
 

@@ -9,11 +9,7 @@
  */
 
 import { SettingsService } from '../core/settings-service.js';
-import {
-  SPACING,
-  COLORS,
-  FONT_SIZES,
-} from '../utils/constants.js';
+import { SPACING, COLORS, FONT_SIZES } from '../utils/constants.js';
 import { showErrorToast } from '../utils/toast-notifications.js';
 
 const DEFAULT_THRESHOLD = 3;
@@ -97,7 +93,10 @@ export const AnomalyThresholdSection = () => {
       hint.textContent = `Higher = fewer warnings. Current: ${currentThreshold}σ.`;
     } catch (error) {
       input.value = currentThreshold;
-      console.error('[AnomalyThresholdSection] Failed to save threshold:', error);
+      console.error(
+        '[AnomalyThresholdSection] Failed to save threshold:',
+        error
+      );
       showErrorToast('Failed to save warning threshold. Please try again.');
     }
   };

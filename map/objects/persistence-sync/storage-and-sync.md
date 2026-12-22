@@ -38,8 +38,8 @@ Citations: `src/core/storage.js:1`, `src/core/sync-service.js:1`, `src/core/tran
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
+| Surface                  | Role         |
+| ------------------------ | ------------ |
 | localStorage / Firestore | reads/writes |
 
 ## See

@@ -38,10 +38,10 @@ Citations: `src/core/router.js:1`, `src/router/routes.js:1`, `src/router/guard.j
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
-| URL hash | reads/writes |
-| Mobile/desktop nav | writes |
+| Surface            | Role         |
+| ------------------ | ------------ |
+| URL hash           | reads/writes |
+| Mobile/desktop nav | writes       |
 
 ## See
 

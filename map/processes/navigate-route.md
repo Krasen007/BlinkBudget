@@ -33,10 +33,10 @@ A tiny hash router avoids framework routing while keeping links/bookmarks/PWA na
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
-| URL hash | reads/writes |
-| `#app` DOM | writes |
+| Surface    | Role         |
+| ---------- | ------------ |
+| URL hash   | reads/writes |
+| `#app` DOM | writes       |
 
 ## See
 

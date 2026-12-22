@@ -4,11 +4,11 @@ This map is a **record library of nouns** (`objects/`), a small shelf of **verbs
 
 ## Universes
 
-| Universe | Meaning |
-|---|---|
-| `live` | In force. Implement and cite against these. |
-| `leftover` | Present but not the main path. Touch only if in scope. |
-| `ghost` | Named/filed but not wired. Do not implement against these. |
+| Universe   | Meaning                                                    |
+| ---------- | ---------------------------------------------------------- |
+| `live`     | In force. Implement and cite against these.                |
+| `leftover` | Present but not the main path. Touch only if in scope.     |
+| `ghost`    | Named/filed but not wired. Do not implement against these. |
 
 ## Name collisions (product word = code name)
 

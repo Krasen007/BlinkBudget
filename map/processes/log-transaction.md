@@ -34,10 +34,10 @@ This is the product's core promise; persistence is local-first so save succeeds 
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
-| Add/Edit form UI | reads/writes |
-| localStorage (`transactions`) | writes |
+| Surface                       | Role         |
+| ----------------------------- | ------------ |
+| Add/Edit form UI              | reads/writes |
+| localStorage (`transactions`) | writes       |
 
 ## See
 

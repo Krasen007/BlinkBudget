@@ -37,8 +37,8 @@ Citations: `src/views/DashboardView.js:1`, `src/components/TransactionList.js:1`
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
+| Surface           | Role         |
+| ----------------- | ------------ |
 | User dashboard UI | reads/writes |
 
 ## See

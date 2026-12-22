@@ -37,8 +37,8 @@ Citations: `src/core/analytics-engine.js:1`, `src/views/ReportsView.js:1`, `src/
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
+| Surface                | Role |
+| ---------------------- | ---- |
 | Reports/Planning views | read |
 
 ## See

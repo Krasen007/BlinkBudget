@@ -37,8 +37,8 @@ Citations: `src/core/types.js:1`
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
+| Surface                  | Role |
+| ------------------------ | ---- |
 | Core services/components | read |
 
 ## See

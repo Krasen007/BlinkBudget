@@ -37,10 +37,10 @@ Citations: `src/main.js:1`, `src/main.js:66`, `src/main.js:120`, `src/main.js:18
 
 ## Surfaces
 
-| Surface | Role |
-|---|---|
-| Browser app load | reads/wires |
-| AuthService callback | reads |
+| Surface              | Role        |
+| -------------------- | ----------- |
+| Browser app load     | reads/wires |
+| AuthService callback | reads       |
 
 ## See
 

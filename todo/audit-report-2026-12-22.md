@@ -146,18 +146,18 @@ R17 not assessed (no specific session diff in scope).
 
 ## Traceability
 
-| Finding | Destination |
-|---|---|
-| R3-A dead media queries | Scheduled — small fix, high visibility |
-| R5 dead SyncService.init | User Review Required (restore call vs remove feature) |
-| critical/tokens drift | User Review Required (design decision on intended values) |
-| Undefined var() tokens | Scheduled pending token decision |
-| GeneralSection logout | Scheduled (mirror AccountSection) |
-| main.js backup import | Scheduled |
-| R2-A sync-service shape | Deferred — resolves with SyncService.init decision |
-| R15 file sizes | Deferred — report only per playbook |
-| Lint blind spots / z-index | Deferred — needs design pass for token scale |
-| Comment noise / theme-color | Deferred — trivial |
+| Finding                     | Destination                                               |
+| --------------------------- | --------------------------------------------------------- |
+| R3-A dead media queries     | Scheduled — small fix, high visibility                    |
+| R5 dead SyncService.init    | User Review Required (restore call vs remove feature)     |
+| critical/tokens drift       | User Review Required (design decision on intended values) |
+| Undefined var() tokens      | Scheduled pending token decision                          |
+| GeneralSection logout       | Scheduled (mirror AccountSection)                         |
+| main.js backup import       | Scheduled                                                 |
+| R2-A sync-service shape     | Deferred — resolves with SyncService.init decision        |
+| R15 file sizes              | Deferred — report only per playbook                       |
+| Lint blind spots / z-index  | Deferred — needs design pass for token scale              |
+| Comment noise / theme-color | Deferred — trivial                                        |
 
 ## Not audited / out of scope
 
