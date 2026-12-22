@@ -12,6 +12,12 @@ import { SettingsService } from '../settings-service.js';
 // from. Below it, a purchase would only be compared against itself.
 const MIN_SPIKE_SAMPLE_SIZE = 5;
 
+// Spending-spike sensitivity *inside* a category: mean + 1.5σ. Looser than the
+// user-configured threshold used for the per-row ⚠️ highlights because an
+// insight card asks the user to look at a category, while a row badge claims
+// one specific purchase is odd.
+const SPIKE_THRESHOLD_MULTIPLIER = 1.5;
+
 // Default warning sensitivity: a transaction is flagged as unusual when it
 // exceeds its category average by this many standard deviations. The user can
 // raise it in Settings so small, normal purchases (e.g. cafés) stop triggering
@@ -139,9 +145,15 @@ export class AnomalyService {
     for (const category of new Set(
       expenses.map(t => t.category || 'Uncategorized')
     )) {
+      // Spike insights are capped at 1.5σ (looser than row badges by design),
+      // but a user who lowers the warning threshold below that gets the more
+      // sensitive value here too.
       const catSpikes = this.detectUnusualTransactions(periodTransactions, {
         category,
-        multiplier: getAnomalyMultiplier(),
+        multiplier: Math.min(
+          getAnomalyMultiplier(),
+          SPIKE_THRESHOLD_MULTIPLIER
+        ),
         minTransactions: MIN_SPIKE_SAMPLE_SIZE,
       });
       if (catSpikes.length === 0) continue;
