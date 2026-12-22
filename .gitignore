@@ -110,7 +110,7 @@ release-artifacts-*
 .gradle/
 gradle/
 **/build/
-
+icm-architect/
 .devin
 !**/src/**/build/
 
