@@ -36,55 +36,7 @@ export const SyncService = {
   _pushChains: new Map(), // Serialized per-key push chains (see pushToCloudSafe)
   lastPushTimes: new Map(), // Track last push time per dataType for rate limiting
   _debounceTimeouts: new Map(), // Track active debounces per dataType
-  _conflictResolutionHandler: null,
-  isOnline: navigator.onLine,
   _pendingPullPromise: null, // Track pending pull to prevent duplicates
-
-  async init() {
-    this.setupConnectionMonitoring();
-
-    // Remove existing listener if any to avoid duplicates when `init()` is called multiple times
-    if (this._conflictResolutionHandler) {
-      window.removeEventListener(
-        'sync-conflict-resolution',
-        this._conflictResolutionHandler
-      );
-    }
-
-    // Listen for user-driven conflict resolutions from the UI
-    this._conflictResolutionHandler = e => {
-      try {
-        const detail = e.detail || {};
-        this.handleConflictResolution(detail);
-      } catch (err) {
-        console.warn('[Sync] Error handling conflict resolution event:', err);
-      }
-    };
-    window.addEventListener(
-      'sync-conflict-resolution',
-      this._conflictResolutionHandler
-    );
-
-    // handle visibility change to pause/resume sync
-    document.addEventListener('visibilitychange', () => {
-      this.handleVisibilityChange();
-    });
-  },
-
-  handleVisibilityChange() {
-    if (document.hidden) {
-      console.log('[Sync] App hidden, pausing real-time sync...');
-      this.stopSync();
-    } else {
-      const userId = AuthService.getUserId();
-      if (userId && this.unsubscribes.length === 0) {
-        console.log('[Sync] App visible, resuming real-time sync...');
-        this.startRealtimeSync(userId);
-      } else if (userId && this.unsubscribes.length > 0) {
-        console.log('[Sync] App visible, sync already running');
-      }
-    }
-  },
 
   stopSync() {
     this.unsubscribes.forEach(unsub => unsub());
@@ -593,55 +545,6 @@ export const SyncService = {
     return merged;
   },
 
-  /**
-   * Handle conflict resolution choices from the UI.
-   * detail: { resolution: 'local'|'cloud', conflict: { key, id, localItem, cloudItem } }
-   */
-  async handleConflictResolution(detail = {}) {
-    try {
-      const { resolution, conflict } = detail;
-      if (!conflict || !conflict.key || !conflict.id) return;
-      const key = conflict.key;
-
-      // Load current local array
-      const localRaw = localStorage.getItem(key) || '[]';
-      const localArray = safeJsonParse(localRaw);
-
-      if (resolution === 'local') {
-        // Push local state to cloud (authoritative single-doc pattern)
-        await this.pushToCloud(key, localArray);
-        console.log(
-          `[Sync] Conflict resolved: kept local for ${key}/${conflict.id}`
-        );
-        return;
-      }
-
-      if (resolution === 'cloud') {
-        // Replace local item with cloud item
-        const cloudItem = conflict.cloudItem;
-        if (!cloudItem) return;
-        const idx = (localArray || []).findIndex(
-          item => item && item.id === cloudItem.id
-        );
-        if (idx >= 0) {
-          localArray[idx] = cloudItem;
-        } else {
-          localArray.push(cloudItem); // Item was deleted locally, restore from cloud
-        }
-        localStorage.setItem(key, JSON.stringify(localArray));
-        window.dispatchEvent(
-          new CustomEvent('storage-updated', { detail: { key } })
-        );
-        console.log(
-          `[Sync] Conflict resolved: kept cloud for ${key}/${cloudItem.id}`
-        );
-        return;
-      }
-    } catch (error) {
-      console.error('[Sync] Error in handleConflictResolution:', error);
-    }
-  },
-
   uniqueById(items, key = null) {
     const seenId = new Set();
     const seenNameType = new Set();
@@ -658,71 +561,6 @@ export const SyncService = {
 
       seenId.add(item.id);
       return true;
-    });
-  },
-
-  setupConnectionMonitoring() {
-    window.addEventListener('online', () => {
-      this.isOnline = true;
-      console.log('[Sync] Connection restored, resuming sync...');
-      this.resumeSync();
-    });
-
-    window.addEventListener('offline', () => {
-      this.isOnline = false;
-      console.log('[Sync] Connection lost, pausing sync...');
-      this.pauseSync();
-    });
-
-    // Log initial connection status
-    console.log(
-      `[Sync] Initial connection status: ${this.isOnline ? 'Online' : 'Offline'}`
-    );
-  },
-
-  resumeSync() {
-    // Trigger background sync when connection is restored
-    console.log('[Sync] Triggering background sync...');
-    this.triggerBackgroundSync();
-
-    // Notify UI about connection change
-    window.dispatchEvent(
-      new CustomEvent('connection-change', {
-        detail: { isOnline: true, timestamp: Date.now() },
-      })
-    );
-  },
-
-  pauseSync() {
-    // Notify UI about connection change
-    window.dispatchEvent(
-      new CustomEvent('connection-change', {
-        detail: { isOnline: false, timestamp: Date.now() },
-      })
-    );
-  },
-
-  triggerBackgroundSync() {
-    // Sync all data types that might have pending changes
-    const dataTypes = [
-      STORAGE_KEYS.TRANSACTIONS,
-      STORAGE_KEYS.ACCOUNTS,
-      STORAGE_KEYS.CUSTOM_CATEGORIES,
-      STORAGE_KEYS.SETTINGS,
-      STORAGE_KEYS.GOALS,
-      STORAGE_KEYS.INVESTMENTS,
-      STORAGE_KEYS.BUDGETS,
-    ];
-
-    dataTypes.forEach(dataType => {
-      try {
-        const data = localStorage.getItem(dataType);
-        if (data) {
-          this.pushToCloud(dataType, safeJsonParse(data));
-        }
-      } catch (error) {
-        console.error(`[Sync] Background sync failed for ${dataType}:`, error);
-      }
     });
   },
 };
