@@ -97,44 +97,50 @@ const localRules = {
         return node.property.type === 'Identifier' ? node.property.name : null;
       };
 
-      // Static text of a string literal or template literal. Template
-      // expressions contribute their static text when they are themselves
-      // literals; dynamic expressions contribute nothing but do not void the
-      // static parts around them.
+      // Static text of a string literal or template literal, plus whether the
+      // text is complete. Template expressions contribute their static text
+      // when they are themselves literals; a dynamic expression contributes
+      // nothing and marks the result incomplete, so property-aware checks
+      // (unitless z-index, named colors) only run on fully-known values.
       const staticText = node => {
         if (node.type === 'Literal') {
           return typeof node.value === 'string' ||
             typeof node.value === 'number'
-            ? String(node.value)
+            ? { text: String(node.value), complete: true }
             : null;
         }
         if (node.type !== 'TemplateLiteral') {
           return null;
         }
         let text = '';
+        let complete = true;
         node.quasis.forEach((quasi, index) => {
           text += quasi.value.cooked;
           const expression = node.expressions[index];
-          if (expression) {
-            const inner = staticText(expression);
-            if (inner !== null) text += inner;
+          if (!expression) return;
+          const inner = staticText(expression);
+          if (inner === null) {
+            complete = false;
+          } else {
+            text += inner.text;
+            if (!inner.complete) complete = false;
           }
         });
-        return text;
+        return { text, complete };
       };
 
       const checkValue = (propName, valueNode) => {
-        const value = staticText(valueNode);
-        if (value === null) return;
-        const trimmed = value.trim();
+        const result = staticText(valueNode);
+        if (result === null) return;
+        const { text, complete } = result;
+        const trimmed = text.trim();
         if (
-          rawStyleValue.test(value) ||
-          (propName !== null &&
-            zIndexProperty.test(propName) &&
-            unitlessNumber.test(trimmed)) ||
-          (propName !== null &&
-            colorProperty.test(propName) &&
-            namedColors.has(trimmed.toLowerCase()))
+          rawStyleValue.test(text) ||
+          (complete &&
+            propName !== null &&
+            ((zIndexProperty.test(propName) && unitlessNumber.test(trimmed)) ||
+              (colorProperty.test(propName) &&
+                namedColors.has(trimmed.toLowerCase()))))
         ) {
           context.report({
             node: valueNode,
@@ -147,22 +153,28 @@ const localRules = {
       // cssText holds a full declaration list, so property-aware checks run
       // per declaration. Dynamic template expressions split declarations
       // across quasis; each quasi is scanned independently, which still
-      // catches every fully-static declaration.
+      // catches every fully-static declaration. A quasi followed by an
+      // expression is "open-ended": its trailing declaration may continue
+      // inside the expression, so property-aware checks are skipped for a
+      // declaration whose value reaches the end of that quasi.
       const checkCssText = node => {
         const pieces = [];
         const collect = current => {
           if (current.type === 'Literal' && typeof current.value === 'string') {
-            pieces.push(current.value);
+            pieces.push({ text: current.value, openEnded: false });
             return;
           }
           if (current.type !== 'TemplateLiteral') return;
           current.quasis.forEach((quasi, index) => {
-            pieces.push(quasi.value.cooked);
+            pieces.push({
+              text: quasi.value.cooked,
+              openEnded: index < current.expressions.length,
+            });
             const expression = current.expressions[index];
             if (!expression) return;
             const inner = staticText(expression);
-            if (inner !== null && inner.trim() !== '') {
-              pieces.push(inner);
+            if (inner !== null && inner.text.trim() !== '') {
+              pieces.push({ text: inner.text, openEnded: !inner.complete });
             }
           });
         };
@@ -181,7 +193,7 @@ const localRules = {
           }
         };
 
-        for (const piece of pieces) {
+        for (const { text: piece, openEnded } of pieces) {
           if (rawStyleValue.test(piece)) {
             report(node);
             return;
@@ -190,6 +202,9 @@ const localRules = {
           let match;
           while ((match = cssDeclaration.exec(piece)) !== null) {
             const [, prop, val] = match;
+            const valueEndsPiece =
+              piece.slice(match.index + match[0].length).trim() === '';
+            if (openEnded && valueEndsPiece) continue;
             const trimmed = val.trim();
             if (
               (zIndexProperty.test(prop) && unitlessNumber.test(trimmed)) ||
