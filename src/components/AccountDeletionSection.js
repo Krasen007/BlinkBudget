@@ -44,7 +44,7 @@ export const AccountDeletionSection = () => {
 
   // Warning box
   const warningBox = document.createElement('div');
-  warningBox.style.backgroundColor = 'rgba(220, 38, 38, 0.1)';
+  warningBox.style.backgroundColor = 'color-mix(in srgb, var(--color-error) 10%, transparent)';
   warningBox.style.border = `var(--border-width) solid ${COLORS.ERROR}`;
   warningBox.style.borderRadius = 'var(--radius-md)';
   warningBox.style.padding = SPACING.MD;
@@ -241,7 +241,7 @@ export const AccountDeletionSection = () => {
     fontSize: FONT_SIZES.BASE,
     borderColor: 'var(--color-error)',
     color: 'var(--color-error-light)',
-    background: 'rgba(220, 38, 38, 0.1)',
+    background: 'color-mix(in srgb, var(--color-error) 10%, transparent)',
     fontWeight: '600',
   });
 

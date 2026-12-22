@@ -565,7 +565,7 @@ export const FinancialPlanningView = (params = {}) => {
     } else if (detail.state === 'error') {
       right.textContent = `Sync error (${detail.dataType})`;
       right.style.background = COLORS.ERROR;
-      right.style.color = 'white';
+      right.style.color = 'var(--color-text-on-primary)';
     }
   };
 

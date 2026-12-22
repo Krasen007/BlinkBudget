@@ -155,7 +155,7 @@ export const CategoryCard = (
     budgetEl.style.borderRadius = 'var(--radius-sm)';
 
     if (budget.isExceeded) {
-      budgetEl.style.background = 'rgba(239, 68, 68, 0.1)';
+      budgetEl.style.background = 'color-mix(in srgb, var(--color-error) 10%, transparent)';
       budgetEl.style.color = COLORS.ERROR;
       const actual = typeof budget?.actual === 'number' ? budget.actual : 0;
       // periodLimit is the budget scaled to the selected report period
@@ -168,13 +168,13 @@ export const CategoryCard = (
             : 0;
       budgetEl.textContent = `Over budget by ${formatCurrency(actual - limit)}`;
     } else if (budget.isWarning) {
-      budgetEl.style.background = 'rgba(251, 191, 36, 0.1)';
+      budgetEl.style.background = 'color-mix(in srgb, var(--color-warning) 10%, transparent)';
       budgetEl.style.color = COLORS.WARNING;
       const utilization =
         typeof budget?.utilization === 'number' ? budget.utilization : 0;
       budgetEl.textContent = `${utilization.toFixed(0)}% used`;
     } else {
-      budgetEl.style.background = 'rgba(34, 197, 94, 0.1)';
+      budgetEl.style.background = 'color-mix(in srgb, var(--color-success) 10%, transparent)';
       budgetEl.style.color = COLORS.SUCCESS;
       const remaining =
         typeof budget?.remaining === 'number' ? budget.remaining : 0;

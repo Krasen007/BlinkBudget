@@ -528,7 +528,7 @@ export const TimePeriodSelector = (options = {}) => {
     // Standardize hover/active in CSS, but handle active state here for JS logic
     if (period.key === initialKey) {
       button.style.background = COLORS.PRIMARY;
-      button.style.color = 'white';
+      button.style.color = 'var(--color-text-on-primary)';
       button.classList.add('active');
       button.setAttribute('aria-selected', 'true');
     } else {
@@ -639,7 +639,7 @@ export const TimePeriodSelector = (options = {}) => {
     applyButton.className = 'btn btn-primary';
     applyButton.style.padding = `${SPACING.SM} ${SPACING.MD}`;
     applyButton.style.background = COLORS.PRIMARY;
-    applyButton.style.color = 'white';
+    applyButton.style.color = 'var(--color-text-on-primary)';
     applyButton.style.border = 'none';
     applyButton.style.borderRadius = 'var(--radius-md)';
     applyButton.style.cursor = 'pointer';
@@ -1040,7 +1040,7 @@ export const TimePeriodSelector = (options = {}) => {
     });
 
     activeButton.style.background = COLORS.PRIMARY;
-    activeButton.style.color = 'white';
+    activeButton.style.color = 'var(--color-text-on-primary)';
     activeButton.setAttribute('aria-selected', 'true');
     activeButton.classList.add('active');
   }

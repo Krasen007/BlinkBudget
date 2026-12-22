@@ -94,7 +94,7 @@ export function createGoalsList(
           warningBadge.className = 'warning-badge';
           warningBadge.textContent = 'Overdue';
           warningBadge.style.background = COLORS.ERROR;
-          warningBadge.style.color = 'white';
+          warningBadge.style.color = 'var(--color-text-on-primary)';
           warningBadge.style.fontSize = '0.7rem';
           warningBadge.style.padding = `${SPACING.XXS} ${SPACING.XS}`;
           warningBadge.style.borderRadius = 'var(--radius-sm)';
