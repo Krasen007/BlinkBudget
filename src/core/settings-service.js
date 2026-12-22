@@ -47,6 +47,10 @@ export const SettingsService = {
       lastBackupDate: null,
       lastBackupDataAsOf: null,
       showQuickPresets: false,
+      // Number of standard deviations above a category's average that flags an
+      // expense as unusual. Raising it suppresses warnings on small, normal
+      // purchases (e.g. cafés) that sit just above a tight average.
+      anomalyWarningThreshold: 3,
     };
     const stored = safeJsonParse(localStorage.getItem(SETTINGS_KEY) || '{}');
     return { ...defaults, ...stored };
