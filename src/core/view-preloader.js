@@ -99,6 +99,10 @@ export const ViewPreloader = {
             'FinancialPlanningView',
             () => import('../views/FinancialPlanningView.js')
           ),
+          this.preloadView(
+            'WrappedView',
+            () => import('../views/WrappedView.js')
+          ),
           this.preloadView('LoginView', () => import('../views/LoginView.js')),
           this.preloadView(
             'CustomCategoryManager',

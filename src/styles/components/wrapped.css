@@ -1,0 +1,503 @@
+/* BlinkBudget Wrapped — Year-in-Review Story View & Entry Banner */
+
+.wrapped-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  width: 100%;
+  padding: var(--spacing-md) var(--spacing-lg);
+  margin-bottom: var(--spacing-sm);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-primary) 22%, var(--color-surface)) 0%,
+    color-mix(in srgb, var(--color-info) 12%, var(--color-surface)) 100%
+  );
+  color: var(--color-text-main);
+  text-align: left;
+  cursor: pointer;
+  min-height: var(--touch-target-min);
+  transition:
+    transform var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+.wrapped-banner:hover {
+  transform: translateY(-1px);
+}
+
+.wrapped-banner:active {
+  transform: scale(0.99);
+}
+
+.wrapped-banner:focus-visible {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: var(--focus-offset);
+}
+
+.wrapped-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wrapped-banner-title {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  color: var(--color-text-main);
+}
+
+.wrapped-banner-sub {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.wrapped-banner-cta {
+  flex-shrink: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-primary-text);
+}
+
+.view-wrapped {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  min-height: calc(100vh - var(--spacing-4xl));
+  padding-bottom: calc(var(--spacing-3xl) + var(--safe-area-inset-bottom));
+}
+
+.wrapped-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+.wrapped-header-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.wrapped-counter {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wrapped-year-select {
+  min-height: var(--touch-target-min);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-main);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.wrapped-progress {
+  display: flex;
+  gap: var(--spacing-xs);
+  width: 100%;
+}
+
+.wrapped-progress[hidden],
+.wrapped-nav[hidden] {
+  display: none;
+}
+
+.wrapped-progress-seg {
+  flex: 1;
+  height: 6px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--color-border);
+  cursor: pointer;
+  opacity: 0.55;
+  transition:
+    opacity var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.wrapped-progress-seg--done {
+  background: var(--color-primary-light);
+  opacity: 0.85;
+}
+
+.wrapped-progress-seg--active {
+  background: var(--color-primary);
+  opacity: 1;
+}
+
+.wrapped-progress-seg:focus-visible {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: var(--focus-offset);
+}
+
+.wrapped-stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  touch-action: pan-y;
+}
+
+@keyframes wrappedSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.wrapped-slide {
+  --slide-accent: var(--color-primary);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--spacing-md);
+  width: 100%;
+  min-height: clamp(360px, 58vh, 520px);
+  padding: var(--spacing-2xl) var(--spacing-xl);
+  border: 1px solid
+    color-mix(in srgb, var(--slide-accent) 32%, var(--color-border));
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(
+      circle at 85% 12%,
+      color-mix(in srgb, var(--slide-accent) 26%, transparent) 0%,
+      transparent 58%
+    ),
+    var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  animation: wrappedSlideIn var(--duration-normal) var(--ease-out);
+}
+
+.wrapped-slide--cover {
+  --slide-accent: var(--color-primary);
+}
+
+.wrapped-slide--money {
+  --slide-accent: var(--color-success);
+}
+
+.wrapped-slide--categories {
+  --slide-accent: var(--color-info);
+}
+
+.wrapped-slide--months {
+  --slide-accent: var(--color-warning);
+}
+
+.wrapped-slide--rhythm {
+  --slide-accent: var(--color-accent);
+}
+
+.wrapped-slide--standouts {
+  --slide-accent: var(--color-error);
+}
+
+.wrapped-slide--patterns {
+  --slide-accent: var(--color-info);
+}
+
+.wrapped-slide--planning {
+  --slide-accent: var(--color-success);
+}
+
+.wrapped-slide--habit {
+  --slide-accent: var(--color-primary);
+}
+
+.wrapped-eyebrow {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slide-accent);
+}
+
+.wrapped-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-fluid-xl);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+  color: var(--color-text-main);
+  overflow-wrap: anywhere;
+}
+
+.wrapped-hero {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(2.25rem, 10vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--color-text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.wrapped-hero-unit {
+  margin: calc(var(--spacing-xs) * -1) 0 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--color-text-on-surface);
+}
+
+.wrapped-context {
+  margin: 0;
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-muted);
+}
+
+.wrapped-footnote {
+  margin: var(--spacing-xs) 0 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-surface);
+}
+
+.wrapped-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-sm);
+}
+
+.wrapped-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--spacing-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-background) 55%, transparent);
+  min-width: 0;
+}
+
+.wrapped-stat-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.wrapped-stat-value {
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  color: var(--color-text-main);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.wrapped-stat--positive .wrapped-stat-value {
+  color: var(--color-success);
+}
+
+.wrapped-stat--negative .wrapped-stat-value {
+  color: var(--color-error);
+}
+
+.wrapped-rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-sm);
+}
+
+.wrapped-rank-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.wrapped-rank-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+}
+
+.wrapped-rank-name {
+  font-weight: 600;
+  color: var(--color-text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wrapped-rank-value {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wrapped-bar-track {
+  width: 100%;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-background);
+  overflow: hidden;
+}
+
+.wrapped-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--bar-color, var(--slide-accent));
+}
+
+.wrapped-col-chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--spacing-xs);
+  align-items: end;
+  height: 132px;
+  margin-top: var(--spacing-sm);
+  padding: var(--spacing-md) var(--spacing-sm) var(--spacing-xs);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-background) 55%, transparent);
+}
+
+.wrapped-col-chart--months {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.wrapped-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+}
+
+.wrapped-col-track {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.wrapped-col-bar {
+  width: 72%;
+  min-height: 3px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: color-mix(in srgb, var(--slide-accent) 48%, var(--color-border));
+}
+
+.wrapped-col-bar--peak {
+  background: var(--slide-accent);
+}
+
+.wrapped-col-bar--light {
+  background: var(--color-success);
+}
+
+.wrapped-col-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.wrapped-detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-sm);
+}
+
+.wrapped-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-background) 55%, transparent);
+}
+
+.wrapped-detail-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.wrapped-detail-value {
+  flex-shrink: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-text-main);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.wrapped-closing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-md);
+}
+
+.wrapped-action-btn {
+  flex: 1;
+  min-width: 140px;
+}
+
+.wrapped-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+}
+
+.wrapped-nav-btn {
+  flex: 1;
+}
+
+.wrapped-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-md);
+  text-align: center;
+  padding: var(--spacing-2xl) var(--spacing-lg);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+@media (width <= 420px) {
+  .wrapped-slide {
+    padding: var(--spacing-xl) var(--spacing-lg);
+  }
+
+  .wrapped-stat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrapped-banner,
+  .wrapped-progress-seg {
+    transition: none;
+  }
+
+  .wrapped-slide {
+    animation: none;
+  }
+}

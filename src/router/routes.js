@@ -83,6 +83,15 @@ export const routes = {
     ViewManager.setView(ReportsView(params));
     updateMobileNavigation('reports');
   },
+  wrapped: async (params = {}) => {
+    const { WrappedView } = await loadCachedOrImport(
+      'WrappedView',
+      () => import('../views/WrappedView.js')
+    );
+    NavigationState.setLastActiveView('wrapped');
+    ViewManager.setView(WrappedView(params));
+    updateMobileNavigation('reports');
+  },
   'financial-planning': async (params = {}) => {
     NavigationState.setLastActiveView('financial-planning');
     const currentView = ViewManager.getCurrentView();

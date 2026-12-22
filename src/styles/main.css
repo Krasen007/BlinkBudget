@@ -11,6 +11,7 @@
 @import './components/forms-dialogs.css';
 @import './components/goals.css';
 @import './components/reports.css';
+@import './components/wrapped.css';
 @import './components/category-history.css';
 @import './components/inflation-trends.css';
 @import './components/insights-charts.css';
