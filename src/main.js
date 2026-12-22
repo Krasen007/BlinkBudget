@@ -134,9 +134,13 @@ const initApp = () => {
 
       SyncService.startRealtimeSync(user.uid);
       // Initialize backup service after sync service
-      import('./core/backup-service.js').then(({ BackupService }) => {
-        BackupService.init();
-      });
+      import('./core/backup-service.js')
+        .then(({ BackupService }) => {
+          BackupService.init();
+        })
+        .catch(error => {
+          console.warn('[Main] BackupService failed to load:', error);
+        });
     } else if (config.localMode) {
       // Local mode: auto-navigate to dashboard, skip sync
       console.log('[Main] Local mode — navigating to dashboard directly.');

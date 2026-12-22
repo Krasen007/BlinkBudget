@@ -222,9 +222,11 @@ npx snyk test --severity-threshold=high
 
 ```bash
 # Security Testing Tools (standalone global installs; npm -g is fine regardless of the project's yarn)
-npm install -g owasp-zap2
 npm install -g snyk
 npm install -g audit-ci
+
+# OWASP ZAP is not distributed via npm — use the official Docker image instead:
+# docker run -t owasp/zap2docker-stable zap-baseline.py -t $URL
 
 # Browser Extensions
 # - OWASP ZAP
@@ -356,5 +358,5 @@ Each security task has assigned ownership:
 - **Incident Response**: Participate in security incident response procedures
 - **Documentation**: Maintain security documentation and runbooks
 
-**Last Updated**: September 15, 2026  
-**Version**: 1.1
+**Last Updated**: December 22, 2026  
+**Version**: 1.2
