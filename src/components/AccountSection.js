@@ -48,11 +48,11 @@ export const AccountSection = () => {
           left: 0;
           width: 100%;
           height: 100%;
-          background: var(--color-overlay, rgba(0, 0, 0, 0.5));
+          background: var(--color-overlay);
           display: flex;
           align-items: center;
           justify-content: center;
-          z-index: var(--z-index-modal, 1000);
+          z-index: var(--z-index-modal);
         `;
 
         const card = document.createElement('div');
@@ -411,7 +411,7 @@ export const AccountSection = () => {
         renameBtn.style.cssText = `
           padding: ${SPACING.XS} ${SPACING.SM};
           background: ${COLORS.PRIMARY};
-          color: var(--color-on-primary, #fff);
+          color: var(--color-text-on-primary);
           border: none;
           border-radius: var(--radius-sm);
           font-size: ${FONT_SIZES.SM};
@@ -428,11 +428,11 @@ export const AccountSection = () => {
               left: 0;
               width: 100%;
               height: 100%;
-              background: var(--color-overlay, rgba(0, 0, 0, 0.5));
+              background: var(--color-overlay);
               display: flex;
               align-items: center;
               justify-content: center;
-              z-index: var(--z-index-modal, 1000);
+              z-index: var(--z-index-modal);
             `;
 
             const card = document.createElement('div');

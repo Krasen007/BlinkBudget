@@ -322,6 +322,16 @@
   --color-accent: hsl(280, 100%, 60%);
   --color-accent-light: hsl(280, 100%, 60%, 0.1);
   --color-accent-dark: hsl(280, 100%, 50%);
+
+  /* Modal/dialog scrim behind overlays */
+  --color-overlay: rgb(0 0 0 / 0.5);
+}
+
+/* z-index.css */
+:root {
+  /* Layering scale — components must use these instead of raw integers */
+  --z-index-modal: 1000;
+  --z-index-toast: 10000;
 }
 
 /* typography.css (Tokens) */

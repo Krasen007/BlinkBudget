@@ -7,7 +7,11 @@ import { ButtonComponent } from './Button.js';
 import { Router } from '../core/router.js';
 import { AuthService } from '../core/auth-service.js';
 import { InstallService } from '../core/install.js';
-import { showToast, TOAST_TYPES } from '../utils/toast-notifications.js';
+import {
+  showToast,
+  showErrorToast,
+  TOAST_TYPES,
+} from '../utils/toast-notifications.js';
 import { SPACING, TOUCH_TARGETS, FONT_SIZES } from '../utils/constants.js';
 
 export const GeneralSection = () => {
@@ -113,18 +117,30 @@ export const GeneralSection = () => {
     text: 'Logout',
     variant: 'ghost',
     onClick: () => {
-      import('./ConfirmDialog.js').then(({ ConfirmDialog }) => {
-        ConfirmDialog({
-          title: 'Logout',
-          message: 'Are you sure you want to logout? Cloud sync will stop.',
-          confirmText: 'Logout',
-          variant: 'danger',
-          onConfirm: async () => {
-            await AuthService.logout();
-            Router.navigate('login');
-          },
+      import('./ConfirmDialog.js')
+        .then(({ ConfirmDialog }) => {
+          ConfirmDialog({
+            title: 'Logout',
+            message: 'Are you sure you want to logout? Cloud sync will stop.',
+            confirmText: 'Logout',
+            variant: 'danger',
+            onConfirm: async () => {
+              try {
+                await AuthService.logout();
+                Router.navigate('login');
+              } catch (error) {
+                console.error('Error during logout:', error);
+                showErrorToast('Logout failed. Please try again.');
+              }
+            },
+          });
+        })
+        .catch(error => {
+          console.error('Error loading ConfirmDialog:', error);
+          showErrorToast(
+            'Unable to open the logout confirmation dialog. Operation cancelled; no data was changed.'
+          );
         });
-      });
     },
   });
   logoutBtn.className += ' touch-target';

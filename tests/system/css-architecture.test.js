@@ -90,6 +90,63 @@ describe('CSS Architecture Foundation', () => {
     });
   });
 
+  /**
+   * Regression guard for the critical.css/tokens.css token drift.
+   *
+   * critical.css is the only render-blocking stylesheet (index.html loads it
+   * synchronously; main.css arrives via async preload), so it must declare the
+   * same custom-property values tokens.css will later overwrite. When the two
+   * disagreed (--container-max-width 480 vs 600px, --spacing-md 16 vs 12px,
+   * --spacing-lg 24 vs 16px), every load painted with the critical values and
+   * then reflowed when tokens.css arrived — a guaranteed layout shift.
+   *
+   * Comparison resolves single-token var() aliases (tokens.css defines
+   * --color-primary as var(--color-primary-500)) and ignores whitespace, since
+   * the two files format identical values differently. Color tokens that
+   * legitimately differ textually are still compared after alias resolution.
+   */
+  it('keeps critical.css custom-property values identical to tokens.css', () => {
+    const stripComments = css => css.replace(/\/\*[\s\S]*?\*\//g, '');
+    const declarations = css => {
+      const map = new Map();
+      for (const match of stripComments(css).matchAll(
+        /(--[a-z0-9-]+)\s*:\s*([^;]+);/g
+      )) {
+        map.set(match[1], match[2]);
+      }
+      return map;
+    };
+    const squash = value => value.replace(/\s+/g, '');
+    const resolveAlias = (map, name, depth = 0) => {
+      const raw = map.get(name);
+      if (raw === undefined || depth > 5) return raw;
+      const alias = raw.trim().match(/^var\(\s*(--[\w-]+)\s*\)$/);
+      return alias ? resolveAlias(map, alias[1], depth + 1) : raw;
+    };
+
+    const critical = declarations(
+      readFileSync(join(stylesDir, 'critical.css'), 'utf-8')
+    );
+    const tokens = declarations(
+      readFileSync(join(stylesDir, 'tokens.css'), 'utf-8')
+    );
+
+    const mismatches = [];
+    for (const name of critical.keys()) {
+      const tokenValue = tokens.get(name);
+      if (tokenValue === undefined) continue;
+      const criticalValue = squash(resolveAlias(critical, name) ?? '');
+      const expectedValue = squash(resolveAlias(tokens, name) ?? '');
+      if (criticalValue !== expectedValue) {
+        mismatches.push(
+          `${name}: critical.css=${critical.get(name).trim()} tokens.css=${tokenValue.trim()}`
+        );
+      }
+    }
+
+    expect(mismatches).toEqual([]);
+  });
+
   it('should have CSS custom properties defined in tokens', () => {
     const tokensCss = readFileSync(join(stylesDir, 'tokens.css'), 'utf-8');
 

@@ -245,7 +245,7 @@ export default defineConfig({
                   // Keeps declared tokens alive through the purge so a JS-only
                   // `var(--color-x)` reference can never silently resolve to
                   // nothing in production (see todo/ai-slop-report.md). ~1 KB.
-                  variables: [/^--(color|font|spacing|radius|shadow)/],
+                  variables: [/^--(color|font|spacing|radius|shadow|z-index)/],
                   // JS-driven animations: `spin`/`float` are applied from JS
                   // inline styles, so no surviving CSS rule references them
                   // and the purge drops the keyframes (`float` was missing

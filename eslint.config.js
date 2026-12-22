@@ -45,37 +45,161 @@ const localRules = {
       type: 'suggestion',
       docs: {
         description:
-          'disallow raw hex colors and pixel values in style assignments',
+          'disallow raw style values (hex, px, rgb/hsl, unitless z-index, named colors) in style assignments',
       },
       schema: [],
     },
     create(context) {
-      const rawStyleValue = /-?\d+(?:\.\d+)?px\b|#[\da-fA-F]{3,8}\b/;
+      const rawStyleValue =
+        /-?\d+(?:\.\d+)?px\b|#[\da-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\s*\(/i;
+      const unitlessNumber = /^-?\d+(?:\.\d+)?$/;
+      const colorProperty =
+        /color|background|border|outline|fill|stroke|caret/i;
+      const zIndexProperty = /^z-?index$/i;
+      const namedColors = new Set([
+        'white',
+        'black',
+        'red',
+        'green',
+        'blue',
+        'yellow',
+        'gray',
+        'grey',
+        'orange',
+        'purple',
+        'pink',
+        'brown',
+        'cyan',
+        'magenta',
+        'silver',
+        'gold',
+        'navy',
+        'teal',
+        'olive',
+        'maroon',
+        'lime',
+        'aqua',
+        'fuchsia',
+      ]);
+      const cssDeclaration = /([a-zA-Z-]+)\s*:\s*([^;{}]+)/g;
 
       const isStyleObject = node =>
         node.type === 'MemberExpression' &&
         !node.computed &&
         node.property.name === 'style';
 
-      const readValue = node => {
-        if (node.type === 'Literal') {
-          return typeof node.value === 'string' ? node.value : null;
+      const propertyName = node => {
+        if (node.computed) {
+          return node.property.type === 'Literal'
+            ? String(node.property.value)
+            : null;
         }
-        if (node.type === 'TemplateLiteral' && node.expressions.length === 0) {
-          return node.quasis[0].value.cooked;
-        }
-        return null;
+        return node.property.type === 'Identifier' ? node.property.name : null;
       };
 
-      const reportIfRaw = valueNode => {
-        const value = readValue(valueNode);
+      // Static text of a string literal or template literal. Template
+      // expressions contribute their static text when they are themselves
+      // literals; dynamic expressions contribute nothing but do not void the
+      // static parts around them.
+      const staticText = node => {
+        if (node.type === 'Literal') {
+          return typeof node.value === 'string' ||
+            typeof node.value === 'number'
+            ? String(node.value)
+            : null;
+        }
+        if (node.type !== 'TemplateLiteral') {
+          return null;
+        }
+        let text = '';
+        node.quasis.forEach((quasi, index) => {
+          text += quasi.value.cooked;
+          const expression = node.expressions[index];
+          if (expression) {
+            const inner = staticText(expression);
+            if (inner !== null) text += inner;
+          }
+        });
+        return text;
+      };
 
-        if (typeof value === 'string' && rawStyleValue.test(value)) {
+      const checkValue = (propName, valueNode) => {
+        const value = staticText(valueNode);
+        if (value === null) return;
+        const trimmed = value.trim();
+        if (
+          rawStyleValue.test(value) ||
+          (propName !== null &&
+            zIndexProperty.test(propName) &&
+            unitlessNumber.test(trimmed)) ||
+          (propName !== null &&
+            colorProperty.test(propName) &&
+            namedColors.has(trimmed.toLowerCase()))
+        ) {
           context.report({
             node: valueNode,
             message:
-              'Use a design token or CSS variable instead of raw hex or px values in .style assignments.',
+              'Use a design token or CSS variable instead of a raw style value in .style assignments.',
           });
+        }
+      };
+
+      // cssText holds a full declaration list, so property-aware checks run
+      // per declaration. Dynamic template expressions split declarations
+      // across quasis; each quasi is scanned independently, which still
+      // catches every fully-static declaration.
+      const checkCssText = node => {
+        const pieces = [];
+        const collect = current => {
+          if (current.type === 'Literal' && typeof current.value === 'string') {
+            pieces.push(current.value);
+            return;
+          }
+          if (current.type !== 'TemplateLiteral') return;
+          current.quasis.forEach((quasi, index) => {
+            pieces.push(quasi.value.cooked);
+            const expression = current.expressions[index];
+            if (!expression) return;
+            const inner = staticText(expression);
+            if (inner !== null && inner.trim() !== '') {
+              pieces.push(inner);
+            }
+          });
+        };
+        collect(node);
+        if (pieces.length === 0) return;
+
+        let reported = false;
+        const report = target => {
+          if (!reported) {
+            reported = true;
+            context.report({
+              node: target,
+              message:
+                'Use a design token or CSS variable instead of a raw style value in .style assignments.',
+            });
+          }
+        };
+
+        for (const piece of pieces) {
+          if (rawStyleValue.test(piece)) {
+            report(node);
+            return;
+          }
+          cssDeclaration.lastIndex = 0;
+          let match;
+          while ((match = cssDeclaration.exec(piece)) !== null) {
+            const [, prop, val] = match;
+            const trimmed = val.trim();
+            if (
+              (zIndexProperty.test(prop) && unitlessNumber.test(trimmed)) ||
+              (colorProperty.test(prop) &&
+                namedColors.has(trimmed.toLowerCase()))
+            ) {
+              report(node);
+              return;
+            }
+          }
         }
       };
 
@@ -87,7 +211,11 @@ const localRules = {
             return;
           }
 
-          reportIfRaw(node.right);
+          if (propertyName(left) === 'cssText') {
+            checkCssText(node.right);
+          } else {
+            checkValue(propertyName(left), node.right);
+          }
         },
         CallExpression(node) {
           const callee = node.callee;
@@ -95,16 +223,46 @@ const localRules = {
           if (
             callee.type !== 'MemberExpression' ||
             callee.computed ||
-            callee.property.name !== 'setProperty' ||
-            !isStyleObject(callee.object)
+            !isStyleObject(callee.object) ||
+            callee.property.type !== 'Identifier'
           ) {
+            // Object.assign(el.style, {...}) — callee.object is `Object`,
+            // not `.style`, so handle it before bailing.
+            if (
+              callee.type === 'MemberExpression' &&
+              !callee.computed &&
+              callee.object.type === 'Identifier' &&
+              callee.object.name === 'Object' &&
+              callee.property.type === 'Identifier' &&
+              callee.property.name === 'assign' &&
+              node.arguments[0] &&
+              isStyleObject(node.arguments[0]) &&
+              node.arguments[1] &&
+              node.arguments[1].type === 'ObjectExpression'
+            ) {
+              for (const prop of node.arguments[1].properties) {
+                if (prop.type !== 'Property' || prop.computed) continue;
+                const key =
+                  prop.key.type === 'Identifier'
+                    ? prop.key.name
+                    : prop.key.type === 'Literal'
+                      ? String(prop.key.value)
+                      : null;
+                if (key !== null) checkValue(key, prop.value);
+              }
+            }
             return;
           }
 
-          const valueNode = node.arguments[1];
-
-          if (valueNode) {
-            reportIfRaw(valueNode);
+          if (callee.property.name === 'setProperty') {
+            const propName =
+              node.arguments[0] && node.arguments[0].type === 'Literal'
+                ? String(node.arguments[0].value)
+                : null;
+            const valueNode = node.arguments[1];
+            if (valueNode) {
+              checkValue(propName, valueNode);
+            }
           }
         },
       };
