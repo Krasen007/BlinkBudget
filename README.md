@@ -52,6 +52,7 @@ yarn run dev   # http://localhost:3000
 - **Undo for Deleted Transactions**: Accidentally deleted a transaction? An undo toast appears at the bottom of the screen, giving you a chance to restore it. Works for both single and bulk deletions | src/utils/transaction-undo.js:notifyTransactionDeleted() | src/utils/toast-notifications.js:showUndoToast() | src/views/EditView.js:delete with undo | src/views/DashboardView.js:handleBulkDelete()
 - **Spending spike insights**: Each purchase is now judged against its own category (mean + 1.5σ, minimum 5 expenses), so a €15.83 lunch isn't marked "unusually large" just because the month also has €1.65 bus tickets. Single-purchase categories no longer report "100.0% of category spending."
 - **Category drill-downs**: Clicking a category opens a history strip showing 12-month spending trends. Tapping a month re-filters the transaction list using the same state as the Spent-card arrows. Account filter is honored while period filters are deliberately bypassed.
+- **Save by re-tapping the type**: While editing, clicking the already-selected transaction type saves the transaction once its category (or transfer destination) is chosen, instead of doing nothing | src/components/TransactionForm.js:type toggle click handler | src/components/TransactionForm.js:submitEditForm
 
 ### Insights & Drill-downs
 
@@ -74,7 +75,7 @@ yarn run dev   # http://localhost:3000
   - Food & Groceries, Dining & Coffee, Housing & Bills
   - Transportation, Leisure & Shopping, Personal Care
   - Plus your custom categories for complete control | src/utils/form-utils/category-chips.js:createCategoryChip() | src/core/custom-category-service.js:getAllCategoryNames()
-- **Paged category chips** - Category chips keep a 2-row paged grid with visible scrolling, a "Page X of Y" indicator, Previous/Next controls, and a "Show all (n)" / "Show pages" toggle; the layout refreshes via ResizeObserver and wheel interception is skipped in wrapped mode | src/utils/form-utils/category-chips.js:createCategorySelector()
+- **Scrolling category chips** - Category chips live in a naturally scrolling grid with no pagination controls; Ctrl+wheel and trackpad pinch keep their native browser-zoom behavior | src/utils/form-utils/category-chips.js:createCategorySelector()
 - **Multi-account support** (Checking, Savings, Credit Card, Cash) | src/core/Account/account-service.js:getAccounts() | src/components/TransactionForm.js:account selection
 - **Account-to-account transfers** with automatic balance updates | src/utils/form-utils/category-chips.js:transfer account rendering | src/core/transaction-service.js:updateAccountBalances()
 - **Data integrity validation** - Smart checks that recognize all transaction types while minimizing false warnings. Malformed amounts such as "1.2.3", "1,,25", and "12abc" are now rejected, while finite numeric inputs (including very small values like 0.0000001) are accepted | src/core/data-integrity-service.js:validateTransaction() | src/utils/form-utils/validation.js:validateAmount() | src/utils/form-utils/validation.js:parseAmount()
@@ -84,6 +85,7 @@ yarn run dev   # http://localhost:3000
 - **Smart time period navigation** with dynamic labels showing specific months and years | src/views/DashboardView.js:time navigation | src/utils/date-utils.js:date formatting
 - **Quarter-based navigation** for reports — Quickly jump between Q1, Q2, Q3, and Q4 periods when viewing reports for faster period switching | src/components/TimePeriodSelector.js:handleQuarterNavigation | src/utils/reports-utils.js:quarter helpers
 - **Day-level navigation for Today** - The Today period now carries the same `← →` arrows as This Month, Last Month, This Quarter and This Year, so you can step back to Yesterday and the days before it | src/components/TimePeriodSelector.js:TimePeriodSelector() | src/views/ReportsView.js:time period state
+- **Year in Review (Wrapped)** - A slide-through recap of your year, launched from a "YYYY Wrapped" banner at the top of Reports: cover, money summary, top categories, biggest and lightest months, weekly spending rhythm, standout transactions, steady bills, budget/goal/investing summaries, and a closing look at your logging habits. Includes a year switcher, Previous/Next buttons, keyboard arrows, and swipe navigation; slides without data are skipped | src/views/ReportsView.js:updateWrappedBanner() | src/views/WrappedView.js:WrappedView() | src/utils/wrapped-metrics.js:getAvailableWrappedYears() | src/components/wrapped/wrapped-cards.js:buildWrappedSlides()
 - **Honest category percentages** - When you hide categories in a report chart, the tooltip shows both the original share and the recalculated share, so the remaining numbers still make sense | src/utils/reports-charts.js:category chart tooltips
 - **Transaction Split** - Hold transaction to split in two | src/core/transaction-service.js:split()
 - **Duplicate transactions** - Long-press any transaction in the dashboard to duplicate it instantly | src/core/transaction-service.js:copy()
@@ -154,7 +156,7 @@ BlinkBudget includes a comprehensive financial planning suite with 6 specialized
 - **Account Balance Projections** - Future balances for all accounts up to 12 months | src/core/Account/account-balance-predictor.js:projectBalances() | src/views/financial-planning/ForecastsSection.js:balance projections
 - **Cash Flow Analysis** - Predicted cash inflows and outflows | src/core/forecast-engine.js:generateIncomeForecasts() | src/views/financial-planning/ForecastsSection.js:cash flow display
 - **Goal Connection** - Forecasts show whether your projected balance will reach an active savings goal by its target date | src/core/forecast-engine.js:\_generateGoalComparison() | src/views/financial-planning/ForecastsSection.js:goal connection card
-- **Honest forecasts** - Statistical forecasts say they are not event-based cash projections or guarantees, and the forecast-income goal projection was removed | src/core/forecast-engine.js:generateIncomeForecasts() | src/views/financial-planning/ForecastsSection.js:ForecastsSection()
+- **Honest forecasts** - Statistical forecasts say they are not event-based cash projections or guarantees, and the forecast-income goal projection was removed. The projected balance now starts from the same calculation as net worth, range charts read the engine's real confidence intervals, and each forecast card notes that scheduled bills and paydays are not included | src/core/forecast-engine.js:generateIncomeForecasts() | src/views/financial-planning/ForecastsSection.js:ForecastsSection()
 
 #### **Investments Section**
 
@@ -183,9 +185,9 @@ BlinkBudget includes a comprehensive financial planning suite with 6 specialized
 - **Spending Pattern Analysis** - Identify trends and anomalies in your habits | src/views/financial-planning/InsightsSection.js:InsightsSection() | src/core/analytics/TrendService.js:spending patterns
 - **Budget Recommendations** - Statistical suggestions for optimization | src/components/BudgetSuggestion.js:BudgetSuggestion() | src/views/financial-planning/InsightsSection.js:recommendations display
 - **Personal Inflation Trends** - Track how inflation affects your personal finances | src/components/InflationTrends.js:InflationTrends() | src/views/financial-planning/InsightsSection.js:inflation trends
-- **Unusual Spending Detection** - Automatic alerts for atypical transactions | src/core/analytics/AnomalyService.js:detectAnomalies() | src/views/financial-planning/InsightsSection.js:anomaly alerts
+- **Unusual Spending Detection** - Automatic alerts for atypical transactions, with a configurable sensitivity (σ threshold) in Settings so ordinary purchases stop triggering warnings | src/core/analytics/AnomalyService.js:detectAnomalies() | src/components/AnomalyThresholdSection.js:AnomalyThresholdSection() | src/views/financial-planning/InsightsSection.js:anomaly alerts
 - **Clearer Trend Chart** - Income (green) and expenses (red) are drawn as a single centered column per month or year instead of two side-by-side bars, which makes the net position obvious at a glance | src/components/financial-planning/TrendBarChartCard.js:TrendBarChartCard()
-- **Year-over-Year Timeline** - A cumulative timeline card compares this year against the last, so you can see exactly where you stand relative to your own history | src/components/financial-planning/TimelineYoYCard.js:calculateYoYCumulative() | src/components/financial-planning/TimelineYoYCard.js:TimelineYoYCard()
+- **Year-over-Year Timeline** - A cumulative timeline card compares this year against the last, so you can see exactly where you stand relative to your own history. An "All year" toggle (month grain) overlays one cumulative line per month for a whole-year comparison at a glance | src/components/financial-planning/TimelineYoYCard.js:calculateYoYCumulative() | src/components/financial-planning/TimelineYoYCard.js:TimelineYoYCard()
 - **One Clear Insights View** - The duplicated KPI summary bar and the Daily Expenses section that overlapped the Timeline card have been removed, and the Reports counterpart is now titled "Spending Insights" so no two screens share a name | src/views/financial-planning/InsightsSection.js:InsightsSection() | src/components/financial-planning/TrendBarChartCard.js:TrendBarChartCard()
 
 #### **Budgets Section**
@@ -228,7 +230,7 @@ BlinkBudget provides robust data management with cloud synchronization and local
 #### **Cloud Synchronization**
 
 - **Firebase Integration** - Real-time sync across all your devices | src/core/sync-service.js:SyncService | src/core/auth-service.js:Firebase auth
-- **Automatic Conflict Resolution** - Smart merging when data changes on multiple devices | src/core/sync-service.js:handleConflictResolution() | src/core/data-integrity-service.js:conflict resolution
+- **Automatic Conflict Resolution** - Smart merging when data changes on multiple devices | src/core/sync-service.js:mergeArraysById() | src/core/data-integrity-service.js:conflict resolution
 - **Offline-First Architecture** - Works perfectly offline, syncs when connection restored | src/core/sync-service.js:pullFromCloud() | src/components/NetworkStatus.js:connection monitoring
 - **Incremental Sync** - Only syncs changed data to minimize bandwidth usage | src/core/sync-service.js:pushToCloud() | src/core/transaction-service.js:change tracking
 - **Stable category sync** - Category normalization replaces changed entries with shallow copies, preserving original local objects for merge comparison, so stale local sort orders are persisted correctly | src/core/sync-service.js:SyncService
@@ -288,7 +290,7 @@ BlinkBudget delivers exceptional performance with modern web technologies:
 - **Instant Loading** - Background data preloading and intelligent caching | src/views/DashboardView.js:preloadReportsData() | src/core/analytics/AnalyticsCache.js:cache management
 - **5-Minute Cache System** - Fresh data with instant app startup | src/core/analytics/AnalyticsCache.js:setToPersistentStorage() | Cache TTL management
 - **Incremental Rendering** - Progressive content loading for smooth UX | src/views/DashboardView.js:preloadReportsData() | src/components/TransactionList.js:progressive loading
-- **Background Data Refresh** - Automatic updates without blocking the UI | src/core/sync-service.js:triggerBackgroundSync() | src/views/DashboardView.js:background refresh
+- **Background Data Refresh** - Automatic updates without blocking the UI | src/core/sync-service.js:startRealtimeSync() | src/views/DashboardView.js:background refresh
 - **Performance Monitoring** - Built-in performance tracking and optimization | src/core/analytics-engine.js:performance tracking | Performance metrics collection
 - **No Leaked Charts** - Chart instances are destroyed when you switch financial-planning sections or leave the view, so long sessions no longer pile up dead charts in memory | src/components/NetBalanceChart.js:createNetBalanceChart() | src/views/FinancialPlanningView.js:renderSection
 - **Visible Chart Failures** - If a chart cannot be constructed, you get a readable fallback message instead of a blank card, so a broken chart is never mistaken for "no data" | src/components/ChartRenderer.js:showChartFallback() | src/components/ChartRenderer.js:ChartRenderer
@@ -300,7 +302,7 @@ BlinkBudget delivers exceptional performance with modern web technologies:
 - **Service Worker** - Intelligent caching and background sync | src/pwa.js:registerSW() | Service Worker caching strategies
 - **App Installation** - Install as standalone app on desktop and mobile | src/pwa.js:PWA installation | manifest.webmanifest:PWA configuration
 - **Push Notifications** - Update notifications and important alerts | src/pwa.js:update notifications | Push notification system
-- **Background Sync** - Automatic data synchronization when connection restored | src/core/sync-service.js:triggerBackgroundSync() | Service Worker sync API
+- **Background Sync** - Automatic data synchronization when connection restored | src/core/sync-service.js:pushToCloudSafe() | Service Worker sync API
 
 #### **Mobile Optimization**
 
@@ -329,7 +331,7 @@ BlinkBudget delivers exceptional performance with modern web technologies:
 - **Recoverable account list** - If the account list fails to render you get an inline alert with a Retry button instead of a blank panel, and Retry only re-reads the list rather than re-saving your data | src/components/AccountSection.js:AccountSection()
 - **Error messages always arrive** - If the modal bundle fails to load, a shared fallback still surfaces the message, so an error is never swallowed by a failed dialog import | src/utils/mobile-alert.js:loadMobileAlert() | src/components/AccountDeletionSection.js:AccountDeletionSection()
 - **Transaction editing** with validation | src/views/EditView.js:EditView() | src/utils/form-utils/validation.js:edit validation
-- **Simplified feedback system** - Direct GitHub issues link for bug reports and suggestions; the "How to report issues" section is now collapsed with a shorter checklist and a single accessible "View existing issues" link | src/views/SettingsView.js:feedback system | GitHub integration
+- **Simplified feedback system** - Direct GitHub issues link for bug reports and suggestions, grouped under Advanced settings; the "How to report issues" section is now collapsed with a shorter checklist and a single accessible "View existing issues" link | src/views/SettingsView.js:feedback system | GitHub integration
 
 ## Tech Stack
 

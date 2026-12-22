@@ -1,68 +1,33 @@
-# BlinkBudget v1.53
+# BlinkBudget v1.54
 
-## Investments
+## Year in Review (Wrapped)
 
-- Purchases of the same symbol now group into one holding that shows total shares and average cost. Lots are listed oldest-first, and editing a lot's date moves it to the correct position.
-- The investment form now asks only for symbol, shares, purchase price, and purchase date, with optional notes. The name and current-price fields were removed.
-- Gain/Loss and Value displays were removed from the holding summary, the lots table, and the portfolio stats bar. Only Total remains.
-- Each holding gained a small "Add" button that opens the form pre-filled with that symbol and focuses the Shares input, plus a "Delete" button that removes every purchase for that symbol after confirmation.
-- Shares are stored and shown at full precision instead of being rounded to four decimals, and the shares input accepts any decimal step.
-- Purchase dates are standardized on UTC calendar dates. Existing records keep their stored day.
+- New Wrapped recap: a slide-through review of your year with top categories, biggest and lightest months, weekly spending rhythm, standout transactions, recurring bills, budget/goal/investment summaries, and a closing look at your logging habits.
+- Open it from a "YYYY Wrapped" banner at the top of Reports, with a year switcher, Previous/Next buttons, keyboard arrows, and swipe navigation. Slides without data are skipped automatically.
+- Metrics reuse the same analytics as Reports and Insights, so the numbers always match: transfers are reported separately, refunds are netted per category, and averages use medians alongside means.
 
-## Amount entry
+## Anomaly detection
 
-- Malformed amounts such as "1.2.3", "1,,25", and "12abc" are now rejected by both form validation and getValue(). parseAmount accepts finite numeric inputs, including very small values like 0.0000001.
+- Unusual-spending sensitivity is now configurable in Settings, so you can raise the threshold and stop getting warned about ordinary purchases like coffee.
 
-## Guest access
+## Reports & forecasts
 
-- Signed-out visitors can now use the dashboard and expense entry without signing in. Other protected routes remain guarded.
+- The TIMELINE card gained an "All year" toggle that overlays one cumulative line per month, so you can compare the whole year at a glance.
+- Forecasts now start from the same balance calculation as net worth, so the projected balance no longer drifts from your tracked total.
+- Forecast range charts read the engine's real confidence intervals, and each forecast card now carries a short note explaining what it does and doesn't include (no scheduled bills or paydays).
 
-## Landing page
+## Logging & editing
 
-- The landing page was reduced to four sections: hero, a tabbed screenshot preview, concrete capabilities, and a CTA/footer. The dead screenshot-wall CSS was removed.
-- The preview image and caption now share a focusable tab panel, with tab/panel ARIA relationships updated on selection.
+- Clicking the already-selected transaction type while editing now saves the transaction when its category is already chosen, instead of doing nothing.
+- Malformed amounts are still rejected, and the category chip grid no longer paginates — it scrolls naturally, and Ctrl+wheel or trackpad pinch keeps its native browser-zoom behavior.
 
-## Category chips
+## Settings & support
 
-- The paged category grid now derives its final page from the actual scroll extent, and Previous/Next enable based on whether scrolling can move.
-- A "Show all (n)" / "Show pages" toggle and a "Page X of Y" indicator were added, with visible scrolling. The layout refreshes via ResizeObserver, and wheel interception is skipped in wrapped mode.
-- Category card insights are no longer clipped on mobile.
+- Feedback & Support moved into the Advanced settings section.
 
-## Accessibility and contrast
+## Errors & stability
 
-- Average metrics in the transaction list now carry aria-describedby references. The clear-action label was kept, and a redundant aria-label was removed from the learn-more link.
-- A new --color-primary-text contrast token was applied to the active mobile nav, the landing hero tagline, the "Forgot Password?" link, and the settings issue link. Danger buttons use dark-error styling, and account settings hide the duplicate account-type line when it matches the account name.
-- Login/reset email and password inputs and the transaction note textarea now have proper label/id associations. Validation errors have stable IDs, descriptions, and synchronized aria-invalid states.
-- Speed-metrics clearing now requires confirmation, has an aria-label, and no-ops when metrics are already zero. NetworkStatus is hidden from assistive/DOM scans when online. Touch-target and semantic mobile label fixes were applied.
-
-## Feedback and support
-
-- The "How to report issues" section is now collapsed, with a shorter checklist and a single accessible "View existing issues" link.
-
-## Budgets and goals
-
-- Budget-suggestion dismissals now persist across navigation and apply changes to the latest stored set. If storage fails, the in-memory change is kept.
-- Goal forms switch the visible and accessible label between "Current balance" and "Amount paid". Goal creation closes and clears the form immediately after saving, and a shared post-save callback refreshes the list, summary, insights, and empty state so new goals show Edit/Delete controls.
-- The goal planner now persists the "inverted" option through edits, so the flag survives updates.
-- Emergency-fund recommendations recognize the generated "Build Emergency Fund" name and remain available when no matching goal exists. Bulk deletion uses one snapshot for both the confirmation count and the deleted IDs.
-
-## Honest metrics
-
-- The emergency-fund metric is tied to tracked net balance but labeled as a proxy. It does not measure liquid savings.
-- Goal progress uses the manually maintained balance only, and the UI discloses that it is not account- or transaction-linked.
-- Recommendations no longer infer savings from transaction categories. Statistical forecasts now say they are not event-based cash projections or guarantees, and the misleading forecast-income goal projection was removed.
-- Familiar labels ("Emergency Fund", "Financial Forecasts", "Forecasted Income") were restored, with limitations explained in plain language.
-
-## Sync and stability
-
-- Category normalization in sync now replaces changed entries with shallow copies, preserving original local objects for merge comparison. A regression test verifies that stale local sort orders are persisted.
-- Editing a transaction now handles dashboard-filter storage errors separately, so a successful update keeps its ghost entry and still navigates.
-- Financial planning cleans up the active section and charts before showing the load-error placeholder. Tab changes update the existing view instead of remounting it, and the router now handles section changes, including browser back/forward.
-- Offline and network failures no longer cause silent no-ops or unhandled promise rejections. Lazy confirmation loading is centralized so failures show an error toast and leave destructive actions unapplied.
-
-## Build and tooling
-
-- The caniuse-lite resolution was unified, so the production build no longer emits the Browserslist warning.
-- Vitest switched to a process-based worker pool, and DOM tests use jsdom's existing globals with cleanup to prevent mocks leaking between files.
-- Unused CSS selectors were removed (runtime badge styles kept), the obsolete Stylelint override was removed, and npm overrides were cleaned.
-- The dev server now uses dev.sourcemap.css and starts without the deprecation warning. Security updates were applied, 67 audit findings were remediated, and the seven-item implementation plan was applied in code.
+- Error messages now say what failed and what to do next, and raw technical error details no longer leak into the UI.
+- Removed dead sync code; offline queueing and reconnect still work through the realtime listeners.
+- Inline styles across the app were migrated to design tokens, keeping visuals identical while making future theme changes safer.
+- The full test suite (850 tests) now runs green in a shared worker setup.

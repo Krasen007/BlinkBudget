@@ -165,18 +165,31 @@ const localRules = {
             return;
           }
           if (current.type !== 'TemplateLiteral') return;
+          // Adjacent statically known fragments (quasis plus literal
+          // expressions) are merged into one piece so declarations and
+          // values split across them are still recognized. Unknown or
+          // partially dynamic expressions flush the buffer as an
+          // open-ended boundary.
+          let buffer = '';
+          const flush = openEnded => {
+            if (buffer !== '') {
+              pieces.push({ text: buffer, openEnded });
+            }
+            buffer = '';
+          };
           current.quasis.forEach((quasi, index) => {
-            pieces.push({
-              text: quasi.value.cooked,
-              openEnded: index < current.expressions.length,
-            });
+            buffer += quasi.value.cooked;
             const expression = current.expressions[index];
             if (!expression) return;
             const inner = staticText(expression);
-            if (inner !== null && inner.text.trim() !== '') {
-              pieces.push({ text: inner.text, openEnded: !inner.complete });
+            if (inner === null) {
+              flush(true);
+              return;
             }
+            buffer += inner.text;
+            if (!inner.complete) flush(true);
           });
+          flush(false);
         };
         collect(node);
         if (pieces.length === 0) return;
@@ -263,7 +276,11 @@ const localRules = {
                     : prop.key.type === 'Literal'
                       ? String(prop.key.value)
                       : null;
-                if (key !== null) checkValue(key, prop.value);
+                if (key === 'cssText') {
+                  checkCssText(prop.value);
+                } else if (key !== null) {
+                  checkValue(key, prop.value);
+                }
               }
             }
             return;

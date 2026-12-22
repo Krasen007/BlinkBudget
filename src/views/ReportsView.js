@@ -782,8 +782,7 @@ export const ReportsView = (params = {}) => {
     } catch (error) {
       console.error('Error loading report data:', error);
 
-      let userMessage =
-        "We couldn't load your reports. Check your connection and try again.";
+      let userMessage = "We couldn't load your reports. Please try again.";
 
       if (error?.userFacingMessage) {
         userMessage = error.userFacingMessage;
