@@ -213,7 +213,7 @@ describe('Form Validation Utilities', () => {
 
       showFieldError(mockElement);
 
-      expect(mockElement.style.border).toBe('1px solid var(--color-error)');
+      expect(mockElement.style.border).toBe('var(--border-width) solid var(--color-error)');
       expect(mockElement.focus).toHaveBeenCalled();
     });
 
@@ -229,7 +229,7 @@ describe('Form Validation Utilities', () => {
       // Fast-forward time (TIMING.ANIMATION_NORMAL * 10 = 3000ms)
       vi.advanceTimersByTime(3000);
 
-      expect(mockElement.style.border).toBe('1px solid var(--color-border)');
+      expect(mockElement.style.border).toBe('var(--border-width) solid var(--color-border)');
       vi.useRealTimers();
     });
   });
@@ -242,7 +242,7 @@ describe('Form Validation Utilities', () => {
 
       showContainerError(mockContainer);
 
-      expect(mockContainer.style.border).toBe('1px solid var(--color-error)');
+      expect(mockContainer.style.border).toBe('var(--border-width) solid var(--color-error)');
     });
 
     test('clears container error styling after timeout', async () => {
@@ -255,7 +255,7 @@ describe('Form Validation Utilities', () => {
 
       vi.advanceTimersByTime(3000);
 
-      expect(mockContainer.style.border).toBe('1px solid var(--color-border)');
+      expect(mockContainer.style.border).toBe('var(--border-width) solid var(--color-border)');
       vi.useRealTimers();
     });
   });

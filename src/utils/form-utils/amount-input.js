@@ -175,7 +175,7 @@ export const createAmountInput = (options = {}) => {
 
       // Scroll input into view above keyboard with delay for keyboard animation
       setTimeout(() => {
-        window.mobileUtils.scrollIntoViewAboveKeyboard(input, 60);
+        window.mobileUtils.scrollIntoViewAboveKeyboard?.(input, 60);
       }, TIMING.KEYBOARD_DELAY);
     }
   });
