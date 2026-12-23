@@ -98,7 +98,9 @@ describe('Type Toggle Group', () => {
       expect(result.buttons.expense.style.background).toBe(
         'var(--color-primary)'
       );
-      expect(result.buttons.expense.style.border).toBe('var(--border-width) solid transparent');
+      expect(result.buttons.expense.style.border).toBe(
+        'var(--border-width) solid transparent'
+      );
       expect(result.buttons.expense.style.color).toBe('white');
     });
 
@@ -129,7 +131,9 @@ describe('Type Toggle Group', () => {
 
       // Income button should be active
       expect(result.buttons.income.style.background).toBe('#10b981');
-      expect(result.buttons.income.style.border).toBe('var(--border-width) solid transparent');
+      expect(result.buttons.income.style.border).toBe(
+        'var(--border-width) solid transparent'
+      );
       expect(result.buttons.income.style.color).toBe('white');
 
       // Expense button should be inactive
@@ -280,7 +284,9 @@ describe('Type Toggle Group', () => {
 
       mouseEnterHandler();
 
-      expect(button.style.border).toBe('var(--border-width) solid var(--color-text-muted)');
+      expect(button.style.border).toBe(
+        'var(--border-width) solid var(--color-text-muted)'
+      );
       expect(button.style.backgroundColor).toBe('var(--color-surface-hover)');
     });
 
@@ -294,7 +300,9 @@ describe('Type Toggle Group', () => {
 
       mouseLeaveHandler();
 
-      expect(button.style.border).toBe('var(--border-width) solid var(--color-border)');
+      expect(button.style.border).toBe(
+        'var(--border-width) solid var(--color-border)'
+      );
       expect(button.style.backgroundColor).toBe('transparent');
     });
 
@@ -348,7 +356,9 @@ describe('Type Toggle Group', () => {
       expect(button.type).toBe('button');
       expect(button.className).toBe('btn type-toggle-btn');
       expect(button.style.flex).toBe('1');
-      expect(button.style.border).toBe('var(--border-width) solid var(--color-border)');
+      expect(button.style.border).toBe(
+        'var(--border-width) solid var(--color-border)'
+      );
       expect(button.style.transition).toBe('all 0.2s ease');
       expect(button.style.borderRadius).toBe('var(--radius-lg)');
     });

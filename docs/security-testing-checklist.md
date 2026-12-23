@@ -226,7 +226,13 @@ npm install -g snyk
 npm install -g audit-ci
 
 # OWASP ZAP is not distributed via npm — use the official Docker image instead:
-# docker run -t owasp/zap2docker-stable zap-baseline.py -t $URL
+# docker run -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t $URL
+#
+# Note: inside the container, localhost/127.0.0.1 refer to the container itself,
+# not your host machine. To scan a local dev server, use an address reachable
+# from the container — e.g. `host.docker.internal` on Docker Desktop
+# (add `--add-host=host.docker.internal:host-gateway` on Linux), or the host's
+# LAN IP. Example: docker run -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://host.docker.internal:3000
 
 # Browser Extensions
 # - OWASP ZAP
