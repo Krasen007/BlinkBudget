@@ -10,6 +10,7 @@
  * - Personal Inflation Trends
  * - Recurring & Subscriptions (detected recurring expenses)
  * - Net Balance Over Time
+ * - Year-in-Review (Wrapped) entry button
  */
 
 import {
@@ -26,6 +27,7 @@ import { TimelineYoYCard } from '../../components/financial-planning/TimelineYoY
 import { createTopMoversSection } from './insights-movers-timeline.js';
 import { createTakeawaysSection } from './insights-takeaways.js';
 import { createRecurringCard } from './insights-recurring.js';
+import { createWrappedBanner } from '../../components/wrapped/wrapped-banner.js';
 
 /**
  * Insights Section Component
@@ -134,7 +136,10 @@ export const InsightsSection = (planningData, chartRenderer, activeCharts) => {
   // 4. Recurring & Subscriptions (static — not month-scoped)
   section.appendChild(createRecurringCard(planningData));
 
-  // 5. Net Balance Over Time chart (async — appended when ready, never after teardown)
+  // 5. Year-in-Review entry — appended last, after the async Net Balance chart
+  const wrappedBanner = createWrappedBanner(transactions);
+
+  // 6. Net Balance Over Time chart (async — appended when ready, never after teardown)
   createNetBalanceChart(transactions, chartRenderer)
     .then(entry => {
       if (!isSectionActive) {
@@ -149,6 +154,11 @@ export const InsightsSection = (planningData, chartRenderer, activeCharts) => {
         '[InsightsSection] Net Balance chart failed to load:',
         error
       );
+    })
+    .finally(() => {
+      if (wrappedBanner) {
+        section.appendChild(wrappedBanner);
+      }
     });
 
   // Set up synchronized navigation for month-based sections

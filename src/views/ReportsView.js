@@ -71,7 +71,6 @@ import { AccountService } from '../core/Account/account-service.js';
 import { InsightsSection } from '../components/BudgetInsightsSection.js';
 import { BudgetSummaryCard } from '../components/BudgetSummaryCard.js';
 import { BudgetPlanner } from '../core/budget-planner.js';
-import { getAvailableWrappedYears } from '../utils/wrapped-metrics.js';
 
 /**
  * Build a stable cache key for a given time period.
@@ -258,7 +257,6 @@ export const ReportsView = (params = {}) => {
 
   // Persistent section containers for incremental rendering
   const sectionContainers = {
-    wrappedBanner: null,
     budgetSummary: null,
     categoryBreakdown: null,
     categorySelector: null,
@@ -1002,8 +1000,6 @@ export const ReportsView = (params = {}) => {
   async function updateSectionsIncrementally(chartContainer) {
     const chartRenderResults = [];
 
-    updateWrappedBanner(chartContainer);
-
     // Update each section independently and concurrently
     await Promise.all([
       updateBudgetSummary(chartContainer, chartRenderResults),
@@ -1017,52 +1013,6 @@ export const ReportsView = (params = {}) => {
     if (failedCharts.length > 0) {
       showChartRenderingWarning(container, failedCharts);
     }
-  }
-
-  /**
-   * Render a compact entry banner linking to the year-end Wrapped recap.
-   */
-  function updateWrappedBanner(chartContainer) {
-    let section = sectionContainers.wrappedBanner;
-    if (!section) {
-      section = document.createElement('div');
-      section.className = 'wrapped-banner-slot';
-      chartContainer.insertBefore(section, chartContainer.firstChild);
-      sectionContainers.wrappedBanner = section;
-    }
-    section.replaceChildren();
-
-    const years = getAvailableWrappedYears(currentData?.transactions);
-    if (years.length === 0) return;
-
-    const targetYear =
-      currentTimePeriod?.type === 'yearly' && currentTimePeriod.startDate
-        ? new Date(currentTimePeriod.startDate).getFullYear()
-        : years[0];
-
-    const banner = document.createElement('button');
-    banner.type = 'button';
-    banner.className = 'wrapped-banner';
-
-    const copy = document.createElement('span');
-    copy.className = 'wrapped-banner-copy';
-    const title = document.createElement('span');
-    title.className = 'wrapped-banner-title';
-    title.textContent = `${targetYear} Wrapped`;
-    const sub = document.createElement('span');
-    sub.className = 'wrapped-banner-sub';
-    sub.textContent = 'See your tracked year in a story recap';
-    copy.append(title, sub);
-
-    const cta = document.createElement('span');
-    cta.className = 'wrapped-banner-cta';
-    cta.textContent = 'Open →';
-
-    banner.append(copy, cta);
-    banner.addEventListener('click', () =>
-      Router.navigate('wrapped', { year: String(targetYear) })
-    );
-    section.appendChild(banner);
   }
 
   /**
@@ -1310,6 +1260,7 @@ export const ReportsView = (params = {}) => {
           section.appendChild(alertsSection);
         }
       }
+
       // Hide skeleton loader when content is loaded
       hideSkeletonLoader('financialInsights');
       chartRenderResults.push({ name: 'Financial Insights', success: true });

@@ -7,7 +7,6 @@
   gap: var(--spacing-md);
   width: 100%;
   padding: var(--spacing-md) var(--spacing-lg);
-  margin-bottom: var(--spacing-sm);
   border: 1px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
   border-radius: var(--radius-lg);
   background: linear-gradient(
@@ -145,8 +144,10 @@
 .wrapped-stage {
   position: relative;
   flex: 1;
+  min-height: 0;
   display: flex;
-  align-items: stretch;
+  flex-direction: column;
+  overflow-y: auto;
   touch-action: pan-y;
 }
 
