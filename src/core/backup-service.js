@@ -40,20 +40,31 @@ const EXPORT_SECTIONS = [
 export const BackupService = {
   _backupTimer: null,
   _visibilityHandler: null,
+  // Serializes init/teardown. Both are reached through separately-resolved
+  // dynamic imports (session-reset teardown vs. the auth callback's init),
+  // so without a queue a teardown issued for the outgoing session could
+  // interleave with — or run after — the incoming session's init and
+  // strip resources the new session just armed.
+  _lifecycleQueue: Promise.resolve(),
 
   init() {
-    // init() runs on every auth callback — never stack timers/listeners.
-    if (this._backupTimer !== null || this._visibilityHandler !== null) {
-      return;
-    }
+    this._lifecycleQueue = this._lifecycleQueue
+      .then(() => {
+        // init() runs on every auth callback — never stack timers/listeners.
+        if (this._backupTimer !== null || this._visibilityHandler !== null) {
+          return;
+        }
 
-    this._backupTimer = setTimeout(() => {
-      this._backupTimer = null;
-      this.checkAndCreateBackup();
-    }, 30000);
+        this._backupTimer = setTimeout(() => {
+          this._backupTimer = null;
+          this.checkAndCreateBackup();
+        }, 30000);
 
-    this._visibilityHandler = () => this.handleVisibilityChange();
-    document.addEventListener('visibilitychange', this._visibilityHandler);
+        this._visibilityHandler = () => this.handleVisibilityChange();
+        document.addEventListener('visibilitychange', this._visibilityHandler);
+      })
+      .catch(error => console.warn('[Backup] init failed:', error));
+    return this._lifecycleQueue;
   },
 
   /**
@@ -62,14 +73,22 @@ export const BackupService = {
    * identity cannot fire a cloud write after logout/account switch.
    */
   teardown() {
-    if (this._backupTimer !== null) {
-      clearTimeout(this._backupTimer);
-      this._backupTimer = null;
-    }
-    if (this._visibilityHandler !== null) {
-      document.removeEventListener('visibilitychange', this._visibilityHandler);
-      this._visibilityHandler = null;
-    }
+    this._lifecycleQueue = this._lifecycleQueue
+      .then(() => {
+        if (this._backupTimer !== null) {
+          clearTimeout(this._backupTimer);
+          this._backupTimer = null;
+        }
+        if (this._visibilityHandler !== null) {
+          document.removeEventListener(
+            'visibilitychange',
+            this._visibilityHandler
+          );
+          this._visibilityHandler = null;
+        }
+      })
+      .catch(error => console.warn('[Backup] teardown failed:', error));
+    return this._lifecycleQueue;
   },
 
   handleVisibilityChange() {

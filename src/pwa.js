@@ -175,8 +175,51 @@ function checkFirstLaunchAfterUpdate() {
 // A stale service worker or deploy can leave dynamic imports pointing at
 // chunks that no longer exist. Vite emits 'vite:preloadError' for those;
 // reloading once picks up the fresh asset manifest instead of crashing.
+// The retry budget lives in sessionStorage and only counts reloads inside
+// a short window, so it survives the reloads it triggers (a permanently
+// missing chunk would otherwise reload forever) while an isolated stale
+// chunk days later still gets a fresh budget.
+const PRELOAD_RETRY_KEY = 'blinkbudget_preload_error_retries';
+const MAX_PRELOAD_RETRIES = 2;
+const PRELOAD_RETRY_WINDOW_MS = 60_000;
+
 window.addEventListener('vite:preloadError', event => {
   event.preventDefault();
+
+  const now = Date.now();
+  let state = { count: 0, ts: 0 };
+  try {
+    state = JSON.parse(sessionStorage.getItem(PRELOAD_RETRY_KEY)) || state;
+  } catch {
+    /* storage unavailable or corrupt — treat as first attempt */
+  }
+  const count =
+    now - (state.ts || 0) < PRELOAD_RETRY_WINDOW_MS ? state.count || 0 : 0;
+
+  if (count >= MAX_PRELOAD_RETRIES) {
+    console.error(
+      '[PWA] Chunk failed to load after %d reload attempts; giving up.',
+      count
+    );
+    window.dispatchEvent(
+      new CustomEvent('toast', {
+        detail: {
+          message:
+            'Unable to load the latest version — please refresh the page.',
+        },
+      })
+    );
+    return;
+  }
+
+  try {
+    sessionStorage.setItem(
+      PRELOAD_RETRY_KEY,
+      JSON.stringify({ count: count + 1, ts: now })
+    );
+  } catch {
+    /* storage unavailable */
+  }
   window.location.reload();
 });
 

@@ -26,11 +26,14 @@ export class AnalyticsCache {
     this.PERSISTENT_CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours
     this._cleanupInProgress = false;
     this._lockPromise = null;
-    // Bumped on every clear/invalidate. setToPersistentStorage captures it
+    // Bumped on every full clear. setToPersistentStorage captures it
     // before awaiting the mutex and aborts if it changed — otherwise a write
     // fired before a session reset could resurrect cleared entries after
-    // clearCache() already ran.
+    // clearCache() already ran. Partial invalidations do NOT bump this;
+    // they record per-key entries in _invalidations instead.
     this._generation = 0;
+    this._invalidationSeq = 0;
+    this._invalidations = [];
   }
 
   /**
@@ -66,6 +69,36 @@ export class AnalyticsCache {
       this._lockResolve = null;
       this._lockPromise = null;
     }
+  }
+
+  /**
+   * Record a partial invalidation so in-flight persistent writes for the
+   * affected keys abort once they acquire the mutex. Full clears keep using
+   * the global _generation bump; only key-scoped invalidations land here.
+   */
+  _recordInvalidation(entry) {
+    entry.seq = ++this._invalidationSeq;
+    this._invalidations.push(entry);
+    // Bound the log — pending writes are short-lived, so old entries only
+    // need to outlive the longest plausible mutex wait.
+    if (this._invalidations.length > 200) {
+      this._invalidations.splice(0, this._invalidations.length - 200);
+    }
+  }
+
+  /**
+   * True when `key` was invalidated after sequence `seq` (the value of
+   * _invalidationSeq captured when the write started).
+   */
+  _writeInvalidated(key, seq) {
+    for (let i = this._invalidations.length - 1; i >= 0; i--) {
+      const inv = this._invalidations[i];
+      if (inv.seq <= seq) return false;
+      if (inv.keys ? inv.keys.has(key) : key.includes(inv.pattern)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /**
@@ -279,12 +312,16 @@ export class AnalyticsCache {
     ttl = this.PERSISTENT_CACHE_DURATION
   ) {
     const generation = this._generation;
+    const invalidationSeq = this._invalidationSeq;
     await this._acquireLock();
 
     try {
       // A clear/invalidate happened while we waited on the mutex — drop this
       // write entirely rather than resurrecting data that was just removed.
       if (generation !== this._generation) return;
+      // A partial invalidation only cancels writes whose own key was
+      // invalidated; unrelated pending writes still persist.
+      if (this._writeInvalidated(key, invalidationSeq)) return;
       // Read *inside* the lock. Reading before acquiring made this a
       // read-modify-write race: two concurrent writers both read the same
       // snapshot and the second clobbered the first, silently dropping a key.
@@ -366,6 +403,7 @@ export class AnalyticsCache {
    * Clear all cached results
    */
   async clear() {
+    this._generation++;
     await this._acquireLock();
     try {
       this.cache.clear();
@@ -410,13 +448,16 @@ export class AnalyticsCache {
    * @param {string[]} [capturedKeys] - Keys captured before sync invalidation
    */
   async invalidate(pattern, capturedKeys = null) {
-    this._generation++;
     await this._acquireLock();
 
     try {
       const keysToDelete =
         capturedKeys ||
         [...this.cache.keys()].filter(key => key.includes(pattern));
+
+      // Cancel only pending writes for the invalidated keys — a global
+      // generation bump here would also drop unrelated in-flight writes.
+      this._recordInvalidation({ keys: new Set(keysToDelete) });
 
       // Remove from in-memory cache
       keysToDelete.forEach(key => {
@@ -484,7 +525,7 @@ export class AnalyticsCache {
    * @returns {number} Number of entries invalidated
    */
   invalidateSync(pattern) {
-    this._generation++;
+    this._recordInvalidation({ pattern });
     let count = 0;
     for (const key of this.cache.keys()) {
       if (key.includes(pattern)) {
@@ -507,13 +548,26 @@ export class AnalyticsCache {
   }
 
   /**
-   * Clear all cached results
+   * Clear all cached results, including the persisted blob. Used by session
+   * reset: the `analytics_cache` entry is shared across identities, so
+   * leaving it behind would serve the previous user's analytics to the
+   * next sign-in.
    */
   clearCache() {
     this._generation++;
     this.cache.clear();
     this.cacheTimestamps.clear();
+    this._expiresAt.clear();
     this.cacheStats.invalidations++;
+
+    try {
+      this._removeFromStorage('analytics_cache');
+    } catch (error) {
+      console.warn(
+        '[AnalyticsCache] Failed to clear persistent storage:',
+        error
+      );
+    }
   }
 
   /**

@@ -380,7 +380,9 @@ describe('SessionResetCoordinator', () => {
       .spyOn(BackupService, 'checkAndCreateBackup')
       .mockResolvedValue(undefined);
 
-    BackupService.init();
+    // init() is lifecycle-queued (serialized against teardown), so await it
+    // before asserting the timer was armed.
+    await BackupService.init();
     expect(BackupService._backupTimer).not.toBeNull();
 
     await SessionResetCoordinator.reset('logout');

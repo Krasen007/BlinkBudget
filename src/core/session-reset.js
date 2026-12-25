@@ -56,13 +56,14 @@ let inFlightReset = null;
 
 export const SessionResetCoordinator = {
   /**
-   * Tear down all per-session state. Idempotent and deduplicated: concurrent
-   * callers (logout() + onAuthStateChanged + guest switch) share one run.
+   * Tear down all per-session state. Idempotent: the synchronous teardown
+   * runs on every call (concurrent callers share one Firestore-cache reset
+   * via inFlightReset, but each still performs the sync pass — a second
+   * transition must not be skipped just because a reset is in flight).
    * @param {string} reason - 'logout' | 'account-switch' | 'guest' | 'signed-out'
    * @returns {Promise<void>}
    */
   reset(reason = 'unknown') {
-    if (inFlightReset) return inFlightReset;
     console.debug('[SessionReset] Tearing down session state:', reason);
 
     // --- Synchronous teardown (runs before the first await) ---
@@ -119,24 +120,29 @@ export const SessionResetCoordinator = {
       clearAllToasts();
       const hash = window.location.hash;
       if (hash.includes('?')) {
+        // location.hash already includes the leading '#'.
         window.history.replaceState(
           null,
           '',
-          `${window.location.pathname}${window.location.search}#${hash.split('?')[0]}`
+          `${window.location.pathname}${window.location.search}${hash.split('?')[0]}`
         );
       }
     } catch (error) {
       console.error('[SessionReset] Synchronous teardown failed:', error);
     }
 
-    // 6. Firestore persistent cache — async, best-effort, last.
-    inFlightReset = resetFirestoreCache()
-      .catch(error =>
-        console.warn('[SessionReset] Firestore cache reset failed:', error)
-      )
-      .finally(() => {
-        inFlightReset = null;
-      });
+    // 6. Firestore persistent cache — async, best-effort, last. Deduplicated:
+    //    concurrent resets share one run, but every caller still performed
+    //    the synchronous teardown above.
+    if (!inFlightReset) {
+      inFlightReset = resetFirestoreCache()
+        .catch(error =>
+          console.warn('[SessionReset] Firestore cache reset failed:', error)
+        )
+        .finally(() => {
+          inFlightReset = null;
+        });
+    }
     return inFlightReset;
   },
 };

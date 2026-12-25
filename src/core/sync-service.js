@@ -18,6 +18,19 @@ const stripForeignOwned = (data, uid) => {
   return data.filter(item => !item?.userId || item.userId === uid);
 };
 
+// Data types synced under users/{uid}/{dataType}/data. Single source for
+// pull, realtime listeners, deferred warm-up replay, and reset-time
+// `${dataType}_lastLocalUpdate` marker cleanup.
+const SYNCED_DATA_TYPES = [
+  STORAGE_KEYS.TRANSACTIONS,
+  STORAGE_KEYS.ACCOUNTS,
+  STORAGE_KEYS.CUSTOM_CATEGORIES,
+  STORAGE_KEYS.SETTINGS,
+  STORAGE_KEYS.INVESTMENTS,
+  STORAGE_KEYS.GOALS,
+  STORAGE_KEYS.BUDGETS,
+];
+
 // Sanitize helper: convert Dates to ISO, recursively sanitize objects/arrays,
 // and protect against circular references using a WeakSet.
 const sanitize = (value, seen = new WeakSet()) => {
@@ -70,6 +83,17 @@ export const SyncService = {
     this.lastPushTimes.clear();
     this._pushChains.clear();
     this._pendingPullPromise = null;
+    // Drop per-dataType merge markers: a 'pending' marker (or a fresh
+    // timestamp) written by the outgoing identity would otherwise block
+    // the next identity's cloud merges even though its write was
+    // discarded with pendingWrites above.
+    SYNCED_DATA_TYPES.forEach(key => {
+      try {
+        localStorage.removeItem(`${key}_lastLocalUpdate`);
+      } catch {
+        /* storage unavailable */
+      }
+    });
   },
 
   async pushToCloud(dataType, data) {
@@ -351,15 +375,7 @@ export const SyncService = {
 
     console.log('[Sync] Pulling data from cloud for user:', userId);
     const userDocRef = doc(getDb(), 'users', userId);
-    const keys = [
-      STORAGE_KEYS.TRANSACTIONS,
-      STORAGE_KEYS.ACCOUNTS,
-      STORAGE_KEYS.CUSTOM_CATEGORIES,
-      STORAGE_KEYS.SETTINGS,
-      STORAGE_KEYS.INVESTMENTS,
-      STORAGE_KEYS.GOALS,
-      STORAGE_KEYS.BUDGETS,
-    ];
+    const keys = SYNCED_DATA_TYPES;
 
     // Create and store the pull promise
     this._pendingPullPromise = (async () => {
@@ -399,22 +415,26 @@ export const SyncService = {
     if (AuthService.getConfirmedUid() !== userId) return;
     const epoch = AuthService.sessionEpoch;
     deferred.forEach(([dataType, data]) => {
-      this.pushToCloud(dataType, stripForeignOwned(data, userId));
+      const stripped = stripForeignOwned(data, userId);
+      // A deferred array made up entirely of another identity's records
+      // filters down to [] — replaying it would overwrite this user's
+      // cloud `items` field with an empty list.
+      if (
+        Array.isArray(data) &&
+        data.length > 0 &&
+        Array.isArray(stripped) &&
+        stripped.length === 0
+      ) {
+        return;
+      }
+      this.pushToCloud(dataType, stripped);
     });
     console.log(
       '[Sync] Starting offline-first realtime sync for user:',
       userId
     );
 
-    const keys = [
-      STORAGE_KEYS.TRANSACTIONS,
-      STORAGE_KEYS.ACCOUNTS,
-      STORAGE_KEYS.CUSTOM_CATEGORIES,
-      STORAGE_KEYS.SETTINGS,
-      STORAGE_KEYS.INVESTMENTS,
-      STORAGE_KEYS.GOALS,
-      STORAGE_KEYS.BUDGETS,
-    ];
+    const keys = SYNCED_DATA_TYPES;
 
     keys.forEach(key => {
       const unsub = onSnapshot(

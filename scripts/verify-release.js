@@ -149,8 +149,14 @@ function checkDist() {
     }
 
     if (path.basename(file) === 'sw.js') {
+      // Workbox serializes RegExp urlPatterns/denylists with escaped dots
+      // (e.g. `firestore\.googleapis\.com`), which the plain-hostname
+      // patterns below would not match. Normalize `\.` -> `.` first so a
+      // banned endpoint written as a regex matcher is still rejected,
+      // while literal hostnames (e.g. fonts.googleapis.com) keep passing.
+      const normalized = text.replace(/\\\./g, '.');
       for (const pattern of SW_BANNED_PATTERNS) {
-        if (pattern.test(text)) {
+        if (pattern.test(normalized)) {
           fail(`Service worker caches/precaches banned target (${pattern})`);
         }
       }

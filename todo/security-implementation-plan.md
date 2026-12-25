@@ -1,7 +1,7 @@
 # BlinkBudget Security Hardening — Implementation Plan
 
 > [!NOTE]
-> **Planning only — no code has been modified.** All review decisions are finalized:
+> **Status: partially shipped — review each phase's status note before assuming work is pending.** Landed so far: Phase 0 release hygiene, the minimal Phase 1 identity gating, the Phase 3 `SessionResetCoordinator`, Phase 6 telemetry removal (companion plan entry G7), `scripts/verify-release.js` + CI checksum artifact, and the loud Snyk-skip warning. Still planned: Phase 2 namespace partitioning, Phase 4 rules tightening & cloud deletion, Phase 5 XSS hardening, and the remaining Phase 6 release checks (deploy-preview smoke). All review decisions are finalized:
 >
 > - **Keep `localStorage`** (no IndexedDB migration or encryption layer in this plan).
 > - **Do not modify existing Firestore transaction/document schemas**, legacy top-level collection rules, or `settings/{userId}` rules.
@@ -58,6 +58,15 @@ flowchart TD
 ## Phase 0 — Immediate Triage & Release Hygiene
 
 **Goal:** Fix low-effort, high-risk config issues immediately with zero impact on auth flows, `localStorage`, or Firestore.
+
+> [!NOTE]
+> **Shipped.** All five tasks landed: the wildcard `https://:splat` proxy is
+> gone from `netlify.toml`, Node/Yarn versions align across `package.json`,
+> `.nvmrc`, `ci.yml`, and `netlify.toml` (26 / 4.19.0), `index.html` uses the
+> `data-async-main`/`data-async-fonts` promotion pattern with zero inline
+> handlers, and the PWA update dialog uses DOM creation + `textContent`.
+> The `android.keystore`/`assetlinks.json` check is operational and verified
+> out-of-band.
 
 ### Tasks
 
@@ -293,7 +302,7 @@ flowchart TD
 2. **Add explicit cloud document deletion to [account-deletion-service.js](../src/core/Account/account-deletion-service.js):**
    - Confirm identity with `AuthService.getConfirmedUid()`.
    - Stop/cancel `SyncService` (`stopAndReset()`) and `BackupService.teardown()` _before_ any deletions so local deletes cannot fire debounced `setDoc` writes.
-   - Delete every known Firestore document belonging to that user (`users/{uid}/{dataType}/data` for all 7 synced keys, `users/{uid}/backups/daily_backup`, and `users/{uid}` profile doc) using `deleteDoc()` — treating `not-found` as already deleted and recording any failures in `result.errors`.
+   - Delete every Firestore document belonging to that user **before** the Auth user: enumerate the `users/{uid}` subcollections — including arbitrary ones outside the fixed synced-key list — and delete all of their documents, plus the known paths (`users/{uid}/{dataType}/data` for all 7 synced keys and `users/{uid}/backups/daily_backup`) and the `users/{uid}` profile doc, using `deleteDoc()` — treating `not-found` as already deleted and recording any failures in `result.errors`.
    - Handle `auth/requires-recent-login` cleanly (surface re-auth prompt before wiping local data when possible, or clearly report incomplete deletion without leaving silent orphan cloud docs).
    - Call `deleteUser(currentUser)` only after cloud deletion succeeds, then purge User A's local namespace and run `SessionResetCoordinator` (leaving guest namespace intact).
    - Verify no other code modifies or migrates existing Firestore documents/transactions.
@@ -375,6 +384,9 @@ flowchart TD
 ## Phase 6 — Service Worker, CSP, Remove Telemetry Analytics & Release Controls
 
 **Goal:** Harden VitePWA caching, HTTP security headers, and CI release checks, and completely remove Google/Firebase telemetry analytics (including `VITE_FIREBASE_MEASUREMENT_ID`).
+
+> [!NOTE]
+> **Telemetry removal shipped (companion plan G7); release checks partially shipped.** `firebase/analytics`, `initializeAnalytics()`, both `window.gtag(...)` calls, the GA/GTM CSP origins, and `VITE_FIREBASE_MEASUREMENT_ID` are gone from `src/`, `config/`, `netlify.toml`, and `.env.example`. `registerType: 'prompt'`, `skipWaiting: false`, the `recovery.*` `globIgnores`, and the `navigateFallbackDenylist` are in place; `scripts/verify-release.js` runs in CI and emits `dist-manifest-sha256.txt`; the Snyk skip is now a loud `::warning`. `X-XSS-Protection` is `0`, `img-src` is narrowed, and `Cross-Origin-Resource-Policy: same-origin` is set. **Still outstanding:** deploy-preview smoke verification (Google Sign-In popup, offline reload, controlled SW update prompt, zero CSP console errors) and reconciliation of any remaining header items below.
 
 ### Current Defects Verified
 

@@ -176,12 +176,21 @@ const initApp = () => {
       console.log('[Main] Local mode — navigating to dashboard directly.');
     } else {
       console.log('[Main] No user, stopping sync.');
-      activeSessionUid = null;
-
-      localStorage.removeItem('auth_hint');
+      // Captured before the dynamic import below: if a newer auth emission
+      // (e.g. sign-in as another user) lands while the import is pending,
+      // this stale signed-out callback must not tear down the session that
+      // replaced it. activeSessionUid stays untouched until the check so a
+      // concurrent sign-in still detects the identity transition.
+      const signedOutEpoch = AuthService.sessionEpoch;
       try {
         const { SessionResetCoordinator } =
           await import('./core/session-reset.js');
+        if (AuthService.sessionEpoch !== signedOutEpoch || AuthService.user) {
+          return;
+        }
+        activeSessionUid = null;
+
+        localStorage.removeItem('auth_hint');
         await SessionResetCoordinator.reset(
           AuthService.isGuestSession() ? 'guest' : 'signed-out'
         );
