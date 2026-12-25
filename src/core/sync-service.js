@@ -37,15 +37,25 @@ export const SyncService = {
   lastPushTimes: new Map(), // Track last push time per dataType for rate limiting
   _debounceTimeouts: new Map(), // Track active debounces per dataType
   _pendingPullPromise: null, // Track pending pull to prevent duplicates
+  _deferredPushes: new Map(), // dataType -> data while auth unresolved
 
   stopSync() {
     this.unsubscribes.forEach(unsub => unsub());
     this.unsubscribes = [];
+    this._deferredPushes.clear();
   },
 
   async pushToCloud(dataType, data) {
-    const userId = AuthService.getUserId();
-    if (!userId) return;
+    const userId = AuthService.getConfirmedUid();
+    if (!userId) {
+      // Auth still resolving: defer instead of dropping so writes made during
+      // the warm-up window still reach the cloud once identity is confirmed.
+      if (AuthService.authState === 'unknown') {
+        this._deferredPushes.set(dataType, data);
+      }
+      return;
+    }
+    const epoch = AuthService.sessionEpoch;
 
     // Clear any existing debounce for this dataType
     if (this._debounceTimeouts.has(dataType)) {
@@ -55,7 +65,7 @@ export const SyncService = {
     // Schedule a new push (300ms debounce ensures rapid changes are batched)
     const timeout = setTimeout(async () => {
       this._debounceTimeouts.delete(dataType);
-      await this._executePush(dataType, data, userId);
+      await this._executePush(dataType, data, userId, epoch);
     }, 300);
 
     this._debounceTimeouts.set(dataType, timeout);
@@ -100,7 +110,6 @@ export const SyncService = {
                 JSON.stringify({
                   dataType,
                   code: err.code || null,
-                  message: err.message || String(err),
                   timestamp: new Date().toISOString(),
                 })
               );
@@ -163,7 +172,16 @@ export const SyncService = {
    *   swallowed after console.error + `last_sync_error`, so `sync-error` is
    *   NOT emitted from here.
    */
-  async _executePush(dataType, data, userId) {
+  async _executePush(dataType, data, userId, epoch) {
+    // Discard stale work: identity must still be confirmed and unchanged
+    // since this push was scheduled.
+    if (
+      AuthService.sessionEpoch !== epoch ||
+      AuthService.getConfirmedUid() !== userId
+    ) {
+      return;
+    }
+
     // Rate limiting: Ensure at least 1 second between actual network calls
     const now = Date.now();
     const lastPush = this.lastPushTimes.get(dataType) || 0;
@@ -239,7 +257,6 @@ export const SyncService = {
           JSON.stringify({
             dataType,
             code: error.code || null,
-            message: error.message || String(error),
             timestamp: new Date().toISOString(),
           })
         );
@@ -294,6 +311,11 @@ export const SyncService = {
   },
 
   async pullFromCloud(userId) {
+    // Only run for the live confirmed identity — never a caller-supplied uid.
+    const confirmedUid = AuthService.getConfirmedUid();
+    if (!confirmedUid || confirmedUid !== userId) return;
+    const epoch = AuthService.sessionEpoch;
+
     // Return existing promise if pull is already in progress
     if (this._pendingPullPromise) {
       console.log('[Sync] Pull already in progress, reusing existing promise');
@@ -320,6 +342,8 @@ export const SyncService = {
             const snap = await getDocs(collection(userDocRef, key));
             const dataDoc = snap.docs.find(d => d.id === 'data');
             if (dataDoc) {
+              // Discard results if identity changed mid-pull.
+              if (AuthService.sessionEpoch !== epoch) return;
               const rawData = dataDoc.data();
               const processedData = rawData.items || rawData;
               console.log(`[Sync] Found ${key} in cloud.`);
@@ -339,7 +363,17 @@ export const SyncService = {
   },
 
   startRealtimeSync(userId) {
+    // Snapshot warm-up pushes deferred while auth was unresolved — stopSync
+    // clears the map, and confirmed identity below decides whether they run.
+    const deferred = [...this._deferredPushes.entries()];
+    this._deferredPushes.clear();
     this.stopSync();
+    // Only attach listeners for the live confirmed identity.
+    if (AuthService.getConfirmedUid() !== userId) return;
+    const epoch = AuthService.sessionEpoch;
+    deferred.forEach(([dataType, data]) => {
+      this.pushToCloud(dataType, data);
+    });
     console.log(
       '[Sync] Starting offline-first realtime sync for user:',
       userId
@@ -363,6 +397,8 @@ export const SyncService = {
           includeMetadataChanges: true,
         },
         doc => {
+          // Discard callbacks from a previous identity/session.
+          if (AuthService.sessionEpoch !== epoch) return;
           if (doc.exists()) {
             const rawData = doc.data();
             const processedData = rawData.items || rawData;

@@ -88,7 +88,6 @@ export const BackupService = {
             JSON.stringify({
               operation: 'backup',
               code: error.code || null,
-              message: error.message || String(error),
               timestamp: new Date().toISOString(),
             })
           );
@@ -126,7 +125,7 @@ export const BackupService = {
   },
 
   async createBackup() {
-    const userId = AuthService.getUserId();
+    const userId = AuthService.getConfirmedUid();
     if (!userId) return;
 
     const backupData = {
@@ -144,7 +143,7 @@ export const BackupService = {
   },
 
   async fetchBackup() {
-    const userId = AuthService.getUserId();
+    const userId = AuthService.getConfirmedUid();
     if (!userId) return null;
 
     try {
@@ -252,7 +251,6 @@ export const BackupService = {
           JSON.stringify({
             operation: 'restore',
             code: error.code || null,
-            message: error.message || String(error),
             timestamp: new Date().toISOString(),
           })
         );

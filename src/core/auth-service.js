@@ -14,6 +14,7 @@ import {
   sendPasswordResetEmail,
 } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { config } from '../../config/app.config.js';
 
 // Helper function to check if Firebase is available
 const checkFirebaseAvailability = () => {
@@ -71,12 +72,53 @@ const GUEST_SESSION_KEY = 'guest_session';
 export const AuthService = {
   user: null,
   initialized: false,
+  // 'unknown' until the first onAuthStateChanged emission resolves.
+  // 'authenticated' | 'guest' | 'signed-out' | 'local-only' afterwards.
+  authState: 'unknown',
+  // Incremented on every identity transition (login, logout, uid change,
+  // guest switch). Async cloud work captures it and discards stale results.
+  sessionEpoch: 0,
+  // Live Firebase User (prototype intact). `user` stays a frozen snapshot
+  // for UI consumers; never expose this reference for mutation.
+  _firebaseUser: null,
+
+  _signedOutState() {
+    if (this.isGuestSession()) return 'guest';
+    return config.localMode ? 'local-only' : 'signed-out';
+  },
+
+  _applyAuthUser(user) {
+    const prevUid = this._firebaseUser?.uid ?? null;
+    const nextUid = user?.uid ?? null;
+    this._firebaseUser = user;
+    // Make user object read-only to prevent manipulation
+    this.user = user ? Object.freeze({ ...user }) : null;
+    if (prevUid !== nextUid) this.sessionEpoch++;
+    this.authState = user ? 'authenticated' : this._signedOutState();
+  },
+
+  /**
+   * Live UID, only when Firebase has confirmed the current identity.
+   * Returns null while authState is 'unknown' and for guest/local/signed-out
+   * sessions — safe to gate every cloud call on this.
+   */
+  getConfirmedUid() {
+    if (this.authState !== 'authenticated' || !this.user) return null;
+    if (!firebaseStatus.isInitialized) return null;
+    try {
+      const current = getAuthInstance()?.currentUser;
+      return current && current.uid === this.user.uid ? current.uid : null;
+    } catch {
+      return null;
+    }
+  },
 
   async init(onAuthStateChange) {
     // Check Firebase availability first
     const firebaseCheck = checkFirebaseAvailability();
     if (!firebaseCheck.available) {
       console.warn('AuthService initialized in local-only mode');
+      this._applyAuthUser(null);
       this.initialized = true;
       if (onAuthStateChange) await onAuthStateChange(null);
       return null;
@@ -84,8 +126,7 @@ export const AuthService = {
 
     return new Promise(resolve => {
       onAuthStateChanged(getAuthInstance(), async user => {
-        // Make user object read-only to prevent manipulation
-        this.user = user ? Object.freeze({ ...user }) : null;
+        this._applyAuthUser(user);
 
         // Persist the uid so local reads keep working while auth is
         // resolving on the next cold start (notably when offline).
@@ -165,8 +206,7 @@ export const AuthService = {
         email,
         password
       );
-      // Make user object read-only to prevent manipulation
-      this.user = Object.freeze({ ...userCredential.user });
+      this._applyAuthUser(userCredential.user);
       localStorage.setItem('auth_hint', 'true');
 
       // Clear rate limit on successful login
@@ -183,7 +223,6 @@ export const AuthService = {
         'last_auth_error',
         JSON.stringify({
           code: error.code,
-          message: error.message,
           timestamp: new Date().toISOString(),
         })
       );
@@ -231,8 +270,7 @@ export const AuthService = {
         email,
         password
       );
-      // Make user object read-only to prevent manipulation
-      this.user = Object.freeze({ ...userCredential.user });
+      this._applyAuthUser(userCredential.user);
       localStorage.setItem('auth_hint', 'true');
 
       this._updateUserProfile(this.user).catch(error =>
@@ -246,7 +284,6 @@ export const AuthService = {
         'last_auth_error',
         JSON.stringify({
           code: error.code,
-          message: error.message,
           timestamp: new Date().toISOString(),
         })
       );
@@ -297,7 +334,6 @@ export const AuthService = {
         'last_auth_error',
         JSON.stringify({
           code: 'auth/not-initialized',
-          message: error,
           timestamp: new Date().toISOString(),
         })
       );
@@ -307,8 +343,7 @@ export const AuthService = {
     try {
       const provider = new GoogleAuthProvider();
       const userCredential = await signInWithPopup(getAuthInstance(), provider);
-      // Make user object read-only to prevent manipulation
-      this.user = Object.freeze({ ...userCredential.user });
+      this._applyAuthUser(userCredential.user);
       localStorage.setItem('auth_hint', 'true');
 
       this._updateUserProfile(this.user).catch(error =>
@@ -329,7 +364,6 @@ export const AuthService = {
         'last_auth_error',
         JSON.stringify({
           code: error.code,
-          message: error.message,
           timestamp: new Date().toISOString(),
         })
       );
@@ -353,7 +387,7 @@ export const AuthService = {
     const firebaseCheck = checkFirebaseAvailability();
     if (!firebaseCheck.available) {
       console.warn('Logout called in local-only mode');
-      this.user = null;
+      this._applyAuthUser(null);
       localStorage.removeItem('auth_hint');
       localStorage.removeItem(LAST_UID_KEY);
       return;
@@ -361,7 +395,7 @@ export const AuthService = {
 
     try {
       await signOut(getAuthInstance());
-      this.user = null;
+      this._applyAuthUser(null);
       localStorage.removeItem('auth_hint');
       localStorage.removeItem(LAST_UID_KEY);
     } catch (error) {
@@ -377,6 +411,10 @@ export const AuthService = {
     localStorage.setItem(GUEST_SESSION_KEY, 'true');
     localStorage.removeItem('auth_hint');
     localStorage.removeItem(LAST_UID_KEY);
+    if (!this._firebaseUser) {
+      this.authState = 'guest';
+      this.sessionEpoch++;
+    }
   },
 
   isGuestSession() {
@@ -430,7 +468,6 @@ export const AuthService = {
         'last_auth_error',
         JSON.stringify({
           code: error.code,
-          message: error.message,
           timestamp: new Date().toISOString(),
         })
       );

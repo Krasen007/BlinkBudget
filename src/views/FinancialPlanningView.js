@@ -500,7 +500,7 @@ export const FinancialPlanningView = (params = {}) => {
    */
   async function backgroundSyncFromCloud() {
     try {
-      const userId = AuthService.getUserId();
+      const userId = AuthService.getConfirmedUid();
       if (!userId) return;
 
       // Only sync from cloud if data is actually stale

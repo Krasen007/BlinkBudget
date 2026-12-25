@@ -84,6 +84,19 @@ flowchart TD
 
 ## Phase 1 — Lazy Firebase Init, Confirmed Identity & Non-Authoritative UID
 
+> [!NOTE]
+> **Minimal implementation landed (partial).** Implemented: `authState` machine,
+> `getConfirmedUid()`, `sessionEpoch`, live-user ref in `auth-service.js`;
+> confirmed-uid gating + epoch guards + defer-don't-drop warm-up pushes in
+> `sync-service.js`; `getConfirmedUid()` in `backup-service.js`,
+> `view-preloader.js`, `FinancialPlanningView.js`; redacted `last_*_error`
+> payloads; `tests/security/auth-identity.test.js`.
+> **Deferred:** lazy `AuthService.init()` / Firebase-skip (kept unconditional —
+> lazy init orphans the post-login callback wiring in `main.js`), `last_known_uid`
+> removal (kept as local warm-up read fallback; Phase 2 namespace partitioning
+> replaces it), `guard.js` changes (existing semantics already correct),
+> `account-deletion-service.js` (its `getUserId()` uses are local-only).
+
 **Goal:** Skip loading Firebase entirely when not logged in, show no splash screen for returning users, require confirmed live Firebase identity before any cloud call, and remove persisted `last_known_uid` from authorization decisions.
 
 ### Current Defects Verified

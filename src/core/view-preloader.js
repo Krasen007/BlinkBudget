@@ -178,7 +178,7 @@ export const ViewPreloader = {
 
     const promise = (async () => {
       try {
-        const userId = AuthService.getUserId();
+        const userId = AuthService.getConfirmedUid();
         if (!userId) {
           console.log('[ViewPreloader] No user, skipping cloud data preload');
           return;
