@@ -67,7 +67,11 @@ export const BackupService = {
       }
 
       try {
-        await this.createBackup();
+        const backupResult = await this.createBackup();
+        if (backupResult?.skipped) {
+          console.log('[Backup] Backup skipped - no confirmed user identity');
+          return;
+        }
         SettingsService.saveSetting('lastBackupDate', today);
         SettingsService.saveSetting(
           'lastBackupDataAsOf',
@@ -126,7 +130,7 @@ export const BackupService = {
 
   async createBackup() {
     const userId = AuthService.getConfirmedUid();
-    if (!userId) return;
+    if (!userId) return { skipped: true };
 
     const backupData = {
       backupDate: this.getTodayISO(),
@@ -140,6 +144,7 @@ export const BackupService = {
 
     const backupRef = doc(getDb(), 'users', userId, 'backups', 'daily_backup');
     await setDoc(backupRef, backupData);
+    return { skipped: false };
   },
 
   async fetchBackup() {

@@ -174,16 +174,21 @@ export const ViewPreloader = {
       return this.cloudPreloadPromise;
     }
 
+    // Check identity before creating the promise: a skipped attempt must not
+    // leave a resolved cloudPreloadPromise behind, or retries after auth
+    // resolves would return it forever.
+    const userId = AuthService.getConfirmedUid();
+    if (!userId) {
+      console.log(
+        '[ViewPreloader] No confirmed user, skipping cloud data preload'
+      );
+      return;
+    }
+
     console.log('[ViewPreloader] Starting cloud data preload...');
 
     const promise = (async () => {
       try {
-        const userId = AuthService.getConfirmedUid();
-        if (!userId) {
-          console.log('[ViewPreloader] No user, skipping cloud data preload');
-          return;
-        }
-
         // Pull all data from cloud
         await SyncService.pullFromCloud(userId);
         console.log('[ViewPreloader] Cloud data pulled successfully');

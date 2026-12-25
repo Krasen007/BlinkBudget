@@ -10,6 +10,14 @@ import {
 import { STORAGE_KEYS } from '../utils/constants.js';
 import { safeJsonParse } from '../utils/security-utils.js';
 
+// Drop records stamped with a different account's userId so warm-up writes
+// deferred before identity resolution can't be uploaded under another account.
+// Records with no userId are shared/unowned and pass through.
+const stripForeignOwned = (data, uid) => {
+  if (!Array.isArray(data)) return data;
+  return data.filter(item => !item?.userId || item.userId === uid);
+};
+
 // Sanitize helper: convert Dates to ISO, recursively sanitize objects/arrays,
 // and protect against circular references using a WeakSet.
 const sanitize = (value, seen = new WeakSet()) => {
@@ -372,7 +380,7 @@ export const SyncService = {
     if (AuthService.getConfirmedUid() !== userId) return;
     const epoch = AuthService.sessionEpoch;
     deferred.forEach(([dataType, data]) => {
-      this.pushToCloud(dataType, data);
+      this.pushToCloud(dataType, stripForeignOwned(data, userId));
     });
     console.log(
       '[Sync] Starting offline-first realtime sync for user:',
