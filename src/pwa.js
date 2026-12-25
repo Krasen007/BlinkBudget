@@ -26,34 +26,54 @@ function showUpdateConfirmation(onConfirm) {
 
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
-  // safe-anything:ignore
-  dialog.innerHTML = `
-    <div class="pwa-emoji">🎉</div>
-    <h2 class="pwa-dialog-title">Update Available</h2>
 
+  const emojiTop = document.createElement('div');
+  emojiTop.className = 'pwa-emoji';
+  emojiTop.textContent = '🎉';
 
-    <p class="pwa-dialog-text">A new version of BlinkBudget is ready to install.</p>
+  const title = document.createElement('h2');
+  title.className = 'pwa-dialog-title';
+  title.textContent = 'Update Available';
 
+  const text = document.createElement('p');
+  text.className = 'pwa-dialog-text';
+  text.textContent = 'A new version of BlinkBudget is ready to install.';
 
-    <a href="${GITHUB_RELEASES_URL}" 
-       target="_blank" 
-       rel="noopener noreferrer"
-       class="update-releases-link pwa-releases-link">
-      📋 View Release Notes on GitHub
-    </a>
-    <div class="pwa-emoji">🎉</div>
-      <button class="update-later-btn pwa-btn-later">>Later</button>
-      <button class="update-now-btn pwa-btn-now">>Update Now</button>
-    </div>
-  `;
+  const releasesLink = document.createElement('a');
+  releasesLink.href = GITHUB_RELEASES_URL;
+  releasesLink.target = '_blank';
+  releasesLink.rel = 'noopener noreferrer';
+  releasesLink.className = 'update-releases-link pwa-releases-link';
+  releasesLink.textContent = '📋 View Release Notes on GitHub';
+
+  const emojiBottom = document.createElement('div');
+  emojiBottom.className = 'pwa-emoji';
+  emojiBottom.textContent = '🎉';
+
+  const laterBtn = document.createElement('button');
+  laterBtn.type = 'button';
+  laterBtn.className = 'update-later-btn pwa-btn-later';
+  laterBtn.textContent = 'Later';
+
+  const updateNowBtn = document.createElement('button');
+  updateNowBtn.type = 'button';
+  updateNowBtn.className = 'update-now-btn pwa-btn-now';
+  updateNowBtn.textContent = 'Update Now';
+
+  dialog.append(
+    emojiTop,
+    title,
+    text,
+    releasesLink,
+    emojiBottom,
+    laterBtn,
+    updateNowBtn
+  );
 
   overlay.appendChild(dialog);
   document.body.appendChild(overlay);
 
   // Focus management and keyboard accessibility
-  const updateNowBtn = dialog.querySelector('.update-now-btn');
-  const laterBtn = dialog.querySelector('.update-later-btn');
-  const releasesLink = dialog.querySelector('.update-releases-link');
   const previouslyFocused = document.activeElement;
 
   // Set initial focus to primary action

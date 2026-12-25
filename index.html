@@ -58,14 +58,13 @@
       data-async-fonts
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700&display=swap"
     />
+    <!-- main.css preloads non-blocking; main.js flips rel to stylesheet once
+         loaded so strict script-src CSP is not violated. -->
     <link
       rel="preload"
-      href="/src/styles/main.css"
       as="style"
-      onload="
-        this.onload = null;
-        this.rel = 'stylesheet';
-      "
+      href="/src/styles/main.css"
+      data-async-main
       fetchpriority="high"
     />
     <noscript><link rel="stylesheet" href="/src/styles/main.css" /></noscript>

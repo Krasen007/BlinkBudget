@@ -3,8 +3,8 @@
   command = "yarn build"
 
 [build.environment]
-  NODE_VERSION = "22"
-  YARN_VERSION = "4.17.0"
+  NODE_VERSION = "26"
+  YARN_VERSION = "4.19.0"
 
 # Production environment
 [context.production]
@@ -97,15 +97,6 @@
   for = "/sitemap.xml"
   [headers.values]
     Cache-Control = "public, max-age=86400"
-
-# Firebase endpoints
-[[redirects]]
-  from = "/api/firebase/*"
-  to = "https://:splat"
-  status = 200
-  force = true
-  [redirects.query]
-    s = ":splat"
 
 # PWA manifest and icons
 [[headers]]

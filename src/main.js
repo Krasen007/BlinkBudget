@@ -30,6 +30,14 @@ if (asyncFontsStylesheet) {
   }
 }
 
+// main.css arrives as rel="preload" (see index.html); flip it to a real
+// stylesheet here instead of an inline onload handler, which strict CSP
+// script-src would block. The preload cache makes the swap fetch-free.
+const mainStylesheet = document.querySelector('[data-async-main]');
+if (mainStylesheet) {
+  mainStylesheet.rel = 'stylesheet';
+}
+
 // Publishes window.mobileUtils. Must run before the first read below
 // (initMobileNav / the onResponsiveChange hook / the auth_hint early nav).
 try {
