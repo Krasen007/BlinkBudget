@@ -7,60 +7,61 @@ service cloud.firestore {
     }
     
     // Transactions - enforce userId ownership and prevent userId modification.
-    // Delete has no request.resource (it is null), so it checks ownership on
-    // the existing document only.
+    // Read and delete have no request.resource (it is null), so they check
+    // ownership on the existing document only. Applies to the 5 owned
+    // collections below.
     match /transactions/{transactionId} {
       allow create: if request.auth != null &&
         request.resource.data.userId == request.auth.uid;
-      allow read, update: if request.auth != null &&
+      allow read, delete: if request.auth != null &&
+        resource.data.userId == request.auth.uid;
+      allow update: if request.auth != null &&
         resource.data.userId == request.auth.uid &&
         request.resource.data.userId == resource.data.userId;
-      allow delete: if request.auth != null &&
-        resource.data.userId == request.auth.uid;
     }
 
     // Accounts - enforce userId ownership and prevent userId modification
     match /accounts/{accountId} {
       allow create: if request.auth != null &&
         request.resource.data.userId == request.auth.uid;
-      allow read, update: if request.auth != null &&
+      allow read, delete: if request.auth != null &&
+        resource.data.userId == request.auth.uid;
+      allow update: if request.auth != null &&
         resource.data.userId == request.auth.uid &&
         request.resource.data.userId == resource.data.userId;
-      allow delete: if request.auth != null &&
-        resource.data.userId == request.auth.uid;
     }
 
     // Investments - enforce userId ownership and prevent userId modification
     match /investments/{investmentId} {
       allow create: if request.auth != null &&
         request.resource.data.userId == request.auth.uid;
-      allow read, update: if request.auth != null &&
+      allow read, delete: if request.auth != null &&
+        resource.data.userId == request.auth.uid;
+      allow update: if request.auth != null &&
         resource.data.userId == request.auth.uid &&
         request.resource.data.userId == resource.data.userId;
-      allow delete: if request.auth != null &&
-        resource.data.userId == request.auth.uid;
     }
 
     // Goals - enforce userId ownership and prevent userId modification
     match /goals/{goalId} {
       allow create: if request.auth != null &&
         request.resource.data.userId == request.auth.uid;
-      allow read, update: if request.auth != null &&
+      allow read, delete: if request.auth != null &&
+        resource.data.userId == request.auth.uid;
+      allow update: if request.auth != null &&
         resource.data.userId == request.auth.uid &&
         request.resource.data.userId == resource.data.userId;
-      allow delete: if request.auth != null &&
-        resource.data.userId == request.auth.uid;
     }
 
     // Budgets - enforce userId ownership and prevent userId modification
     match /budgets/{budgetId} {
       allow create: if request.auth != null &&
         request.resource.data.userId == request.auth.uid;
-      allow read, update: if request.auth != null &&
+      allow read, delete: if request.auth != null &&
+        resource.data.userId == request.auth.uid;
+      allow update: if request.auth != null &&
         resource.data.userId == request.auth.uid &&
         request.resource.data.userId == resource.data.userId;
-      allow delete: if request.auth != null &&
-        resource.data.userId == request.auth.uid;
     }
     
     // Settings - enforce userId ownership
