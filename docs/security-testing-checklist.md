@@ -32,7 +32,7 @@
 - [ ] **Password Storage**: Verify passwords are hashed (Firebase Auth handles this)
 - [ ] **Data in Transit**: Ensure HTTPS everywhere (Firebase enforces)
 - [ ] **Sensitive Data Exposure**: Check for API keys, secrets in client-side code
-- [ ] **Local Storage Security**: Verify sensitive data encryption in localStorage
+- [ ] **Local Storage Security**: localStorage is plaintext by design (local-first); verify data is namespaced per user/guest and that no secrets are stored
 - [ ] **Firebase Config Security**: Ensure no sensitive config exposed
 
 #### Test Cases
@@ -307,7 +307,8 @@ The project has a GitHub Actions CI pipeline in `.github/workflows/ci.yml` that 
 - **Quality Checks**: `yarn run check` (ESLint, Stylelint, Prettier, docs validation)
 - **Unit Tests**: Full Vitest suite (`yarn test`)
 - **Production Build**: `yarn run build` with output verification
-- **Snyk Scan**: `snyk test --severity-threshold=high` (requires `SNYK_TOKEN` secret)
+- **Release Gate**: `node scripts/verify-release.js` — rejects sourcemaps in `dist/`, unsafe service-worker caching (Firebase endpoints, CDN scripts, precached recovery pages), telemetry analytics references (GA/GTM/`gtag`/`VITE_FIREBASE_MEASUREMENT_ID`), wildcard proxy targets, Node/Yarn version drift, and inline handlers/scripts in `index.html`; emits `dist-manifest-sha256.txt` as an uploaded checksum artifact
+- **Snyk Scan**: `snyk test --severity-threshold=high` (requires `SNYK_TOKEN` secret; the skip is announced via a `::warning` annotation when the token is absent)
 - **Snyk Monitor**: Continuous dependency monitoring on main pushes
 
 Dependabot (`.github/dependabot.yml`) provides weekly dependency update PRs; Dependabot alerts require GitHub repository or organization security settings.
@@ -327,6 +328,7 @@ Dependabot (`.github/dependabot.yml`) provides weekly dependency update PRs; Dep
 ## Current Testing Tools
 
 - **yarn npm audit**: Built-in dependency vulnerability scanner (via Yarn; used by CI)
+- **Release gate**: `scripts/verify-release.js` — post-build security assertions and dist checksum (run in CI)
 - **Snyk**: Automated vulnerability monitoring (configured)
 - **Environment Validation**: `config/validate-env.cjs`
 - **Security Headers**: Configured in netlify.toml
@@ -364,5 +366,5 @@ Each security task has assigned ownership:
 - **Incident Response**: Participate in security incident response procedures
 - **Documentation**: Maintain security documentation and runbooks
 
-**Last Updated**: December 22, 2026  
-**Version**: 1.2
+**Last Updated**: December 26, 2026  
+**Version**: 1.3

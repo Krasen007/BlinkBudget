@@ -154,9 +154,9 @@ Data in localStorage is unencrypted by design (local-first, zero-dependency). Th
 - [ ] Document the accepted risk in the README / privacy policy
 - [ ] Note that a compromised XSS or a shared device exposes the data; input sanitization and CSP are the mitigations
 
-### G7. Security and Analytics Claims Need Reconciliation
+### G7. Security and Analytics Claims Need Reconciliation — ✅ Reconciled
 
-- [ ] Reconcile `SecuritySection.js` claims of end-to-end encryption and no third-party tracking with the documented plaintext localStorage behavior and the conditional `window.gtag` analytics call in `ReportsView.js`; treat both claims as unresolved until verified.
+- [x] `SecuritySection.js` now states the app collects no third-party analytics or telemetry; `ReportsView.js` `window.gtag` calls and all Firebase Analytics (`firebase/analytics`, `initializeAnalytics`, `VITE_FIREBASE_MEASUREMENT_ID`) have been removed. localStorage remains plaintext by design and is documented as such in the privacy policy.
 
 ### G5. Client-Side Rate Limiting Is Not Server-Enforced
 

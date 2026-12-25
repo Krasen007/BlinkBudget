@@ -15,12 +15,6 @@ export const PrivacyService = {
       auditLogs: 90, // days
       analytics: 30, // days
     },
-    consent: {
-      analytics: false,
-      marketing: false,
-      crashReporting: true,
-      featureUsage: false,
-    },
     dataMinimization: {
       excludeOptionalMetadata: true,
       anonymizeAnalytics: true,
@@ -87,23 +81,6 @@ export const PrivacyService = {
     } catch (error) {
       console.warn('Failed to ensure privacy settings:', error);
     }
-  },
-
-  /**
-   * Get consent for a specific purpose
-   */
-  getConsent(purpose) {
-    const settings = this.getPrivacySettings();
-    return settings.consent[purpose] || false;
-  },
-
-  /**
-   * Update consent for a specific purpose
-   */
-  updateConsent(purpose, granted) {
-    const settings = this.getPrivacySettings();
-    settings.consent[purpose] = granted;
-    return this.updatePrivacySettings(settings);
   },
 
   /**
@@ -248,7 +225,6 @@ export const PrivacyService = {
       settings,
       dataSummary: this.getDataSummary(),
       retentionStatus: this.getRetentionStatus(),
-      consentStatus: settings.consent,
       lastCleanup: localStorage.getItem('blinkbudget_last_cleanup'),
     };
   },

@@ -46,7 +46,7 @@ export const SecuritySection = () => {
     'Local-first storage - data stays on your device by default',
     'Cloud-synced data is encrypted in transit (HTTPS) and protected by Firebase security',
     'Optional cloud sync, always under your control',
-    'Only anonymous error diagnostics are collected - no cross-site advertising tracking',
+    'No third-party analytics or advertising tracking - the app collects no telemetry',
     'You can export all your data anytime',
     'Secure authentication with optional sign-in',
   ];

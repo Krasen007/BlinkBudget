@@ -38,17 +38,23 @@ export default defineConfig({
   root: '.',
   plugins: [
     VitePWA({
-      registerType: 'autoUpdate',
+      // 'prompt' keeps the existing onNeedRefresh() confirmation dialog
+      // authoritative: a new service worker waits until the user chooses
+      // "Update Now", so updates never swap chunks mid-auth or mid-sync.
+      registerType: 'prompt',
       strategies: 'generateSW',
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-        // Do NOT precache the legal policy pages for offline use. They are
-        // reference documents that require no offline availability and change
-        // rarely; excluding them keeps the precache lean and avoids serving a
-        // stale policy from cache. They still load normally when online.
+        // Do NOT precache the legal policy pages or the recovery page for
+        // offline use. They are reference/emergency documents served with
+        // Cache-Control: no-store and must always load fresh — precaching
+        // them would contradict that header and could serve a stale copy.
         globIgnores: [
           '**/privacy-policy.html',
           '**/terms-of-service.html',
+          '**/recovery.html',
+          '**/recovery.js',
+          '**/recovery.css',
           // Do NOT precache screenshots — they are large image assets only
           // needed for store listings, not for offline app functionality.
           // Excluding them keeps the precache lean and removes bandwidth
@@ -57,46 +63,27 @@ export default defineConfig({
           'screenshot-*.png',
         ],
         cleanupOutdatedCaches: true,
-        clientsClaim: true,
-        skipWaiting: true,
+        // With registerType 'prompt' the new worker must wait for the user's
+        // confirmation, so skipWaiting/clientsClaim stay off.
+        clientsClaim: false,
+        skipWaiting: false,
         navigateFallback: 'offline.html',
         navigateFallbackAllowlist: [/^(?!\/__).*/],
         navigateFallbackDenylist: [
           /^\/recovery\.html(?:\?.*)?$/,
           /^\/privacy-policy\.html(?:\?.*)?$/,
           /^\/terms-of-service\.html(?:\?.*)?$/,
+          /^\/api\//,
         ],
         runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/.*\.firebaseio\.com\/.*/,
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'firebase-api',
-              networkTimeoutSeconds: 3,
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
-          },
-          {
-            urlPattern: /^https:\/\/cdn\.jsdelivr\.net\/npm\/chart\.js/,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'chart-js',
-              cacheableResponse: {
-                statuses: [200],
-              },
-              expiration: {
-                maxEntries: 5,
-                maxAgeSeconds: 60 * 60 * 24 * 7,
-              },
-            },
-          },
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
             handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'google-fonts-stylesheets',
+              cacheableResponse: {
+                statuses: [200],
+              },
             },
           },
           {
@@ -105,7 +92,7 @@ export default defineConfig({
             options: {
               cacheName: 'google-fonts-webfonts',
               cacheableResponse: {
-                statuses: [0, 200],
+                statuses: [200],
               },
               expiration: {
                 maxAgeSeconds: 60 * 60 * 24 * 365,

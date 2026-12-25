@@ -16,7 +16,6 @@ VITE_FIREBASE_PROJECT_ID=your-project-id
 VITE_FIREBASE_STORAGE_BUCKET=your-project.firebasestorage.app
 VITE_FIREBASE_MESSAGING_SENDER_ID=your-sender-id
 VITE_FIREBASE_APP_ID=your-app-id
-VITE_FIREBASE_MEASUREMENT_ID=your-measurement-id
 ```
 
 ### Environment Variable Validation
@@ -41,12 +40,14 @@ The application implements security headers in `netlify.toml`:
 ### Current Security Headers
 
 - `X-Frame-Options: DENY` - Prevents clickjacking
-- `X-XSS-Protection: 1; mode=block` - Enables XSS protection
+- `X-XSS-Protection: 0` - Deprecated header explicitly disabled (modern browsers rely on CSP)
 - `X-Content-Type-Options: nosniff` - Prevents MIME type sniffing
 - `Referrer-Policy: strict-origin-when-cross-origin` - Controls referrer information
 - `Permissions-Policy: geolocation=(), microphone=(), camera=()` - Restricts sensitive APIs
-- `Content-Security-Policy` - Comprehensive CSP for Firebase and application resources
+- `Content-Security-Policy` - Comprehensive CSP for Firebase and application resources; no third-party analytics origins (Google Analytics/GTM removed)
 - `Strict-Transport-Security` - Enforces HTTPS
+- `Cross-Origin-Opener-Policy: same-origin-allow-popups` - Allows the Google Sign-In popup while isolating the app browsing context
+- `Cross-Origin-Resource-Policy: same-origin` - Prevents other sites from embedding app resources
 
 ### CORS Configuration
 
@@ -114,7 +115,8 @@ service firebase.storage {
 - Quality checks (`yarn run check`) — lint, stylelint, prettier, docs validation
 - Unit test suite (`yarn test`)
 - Production build verification
-- Snyk dependency scan (requires `SNYK_TOKEN` secret)
+- Release gate (`node scripts/verify-release.js`) — fails on sourcemaps in `dist/`, unsafe service-worker caching rules, telemetry analytics references (GA/GTM/`gtag`/`VITE_FIREBASE_MEASUREMENT_ID`), wildcard proxy targets, Node/Yarn version drift, and inline handlers/scripts in `index.html`; emits `dist-manifest-sha256.txt` as a checksum artifact
+- Snyk dependency scan (requires `SNYK_TOKEN` secret; emits an explicit `::warning` annotation when the token is absent so the skip is visible on PRs)
 
 2. **Snyk Integration**:
    - `.snyk` policy file configured
@@ -141,6 +143,9 @@ yarn npm audit --all
 
 # Run Snyk scan (requires Snyk CLI and SNYK_TOKEN)
 yarn snyk
+
+# Verify a production build (run `yarn run build` first)
+node scripts/verify-release.js
 ```
 
 ### Yarn resolutions

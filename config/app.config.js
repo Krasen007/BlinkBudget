@@ -1,18 +1,25 @@
 /**
  * Environment variable validation utility
  */
-function validateEnvironmentVariables() {
-  const required = [
-    'VITE_FIREBASE_API_KEY',
-    'VITE_FIREBASE_AUTH_DOMAIN',
-    'VITE_FIREBASE_PROJECT_ID',
-    'VITE_FIREBASE_STORAGE_BUCKET',
-    'VITE_FIREBASE_MESSAGING_SENDER_ID',
-    'VITE_FIREBASE_APP_ID',
-    'VITE_FIREBASE_MEASUREMENT_ID',
-  ];
+// NOTE: never read `import.meta.env[key]` dynamically here. A dynamic lookup
+// forces Vite to inline the ENTIRE env object (every VITE_* variable,
+// including secrets that must not ship) into the bundle. Always reference
+// each variable explicitly so only the used keys are inlined.
+function firebaseEnv() {
+  return {
+    VITE_FIREBASE_API_KEY: import.meta.env.VITE_FIREBASE_API_KEY,
+    VITE_FIREBASE_AUTH_DOMAIN: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+    VITE_FIREBASE_PROJECT_ID: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+    VITE_FIREBASE_STORAGE_BUCKET: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+    VITE_FIREBASE_MESSAGING_SENDER_ID: import.meta.env
+      .VITE_FIREBASE_MESSAGING_SENDER_ID,
+    VITE_FIREBASE_APP_ID: import.meta.env.VITE_FIREBASE_APP_ID,
+  };
+}
 
-  const missing = required.filter(key => !import.meta.env[key]);
+function validateEnvironmentVariables() {
+  const env = firebaseEnv();
+  const missing = Object.keys(env).filter(key => !env[key]);
 
   if (missing.length > 0) {
     throw new Error(
@@ -22,13 +29,13 @@ function validateEnvironmentVariables() {
   }
 
   // Validate Firebase API key format
-  const apiKey = import.meta.env.VITE_FIREBASE_API_KEY;
+  const apiKey = env.VITE_FIREBASE_API_KEY;
   if (!apiKey || apiKey.length < 20) {
     throw new Error('Invalid Firebase API key format');
   }
 
   // Validate project ID format
-  const projectId = import.meta.env.VITE_FIREBASE_PROJECT_ID;
+  const projectId = env.VITE_FIREBASE_PROJECT_ID;
   if (!projectId || !/^[a-zA-Z0-9-]+$/.test(projectId)) {
     throw new Error('Invalid Firebase project ID format');
   }
@@ -41,15 +48,8 @@ let validationPassed = false;
 let localMode = false;
 try {
   // Check if any Firebase env vars exist at all
-  const hasAnyFirebaseVars = [
-    'VITE_FIREBASE_API_KEY',
-    'VITE_FIREBASE_AUTH_DOMAIN',
-    'VITE_FIREBASE_PROJECT_ID',
-    'VITE_FIREBASE_STORAGE_BUCKET',
-    'VITE_FIREBASE_MESSAGING_SENDER_ID',
-    'VITE_FIREBASE_APP_ID',
-    'VITE_FIREBASE_MEASUREMENT_ID',
-  ].some(key => import.meta.env[key]);
+  const env = firebaseEnv();
+  const hasAnyFirebaseVars = Object.values(env).some(Boolean);
   // Ensure test mode is handled before falling back to local-only when no
   // Firebase variables are present. Otherwise test runs without Firebase
   // env vars may be forced into localMode which changes downstream behavior.
@@ -189,7 +189,6 @@ export const config = {
           storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
           messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
           appId: import.meta.env.VITE_FIREBASE_APP_ID,
-          measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
         }
       : import.meta.env.MODE === 'test'
         ? {
@@ -200,7 +199,6 @@ export const config = {
             storageBucket: 'test.firebasestorage.app',
             messagingSenderId: '123456789',
             appId: 'test-app-id',
-            measurementId: 'test-measurement-id',
           }
         : null,
 };

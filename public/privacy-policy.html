@@ -180,8 +180,9 @@
             settings and display preferences
           </li>
           <li>
-            <strong>Internal Usage Data:</strong> Anonymous app usage metrics
-            collected for feature improvement when enabled
+            <strong>Internal Usage Data:</strong> Anonymous usage metrics
+            computed locally on your device to power in-app insights; never
+            transmitted to third parties
           </li>
           <li>
             <strong>Error Logs:</strong> Technical data for debugging and
@@ -221,8 +222,8 @@
             protect your information
           </li>
           <li>
-            <strong>Service Improvement:</strong> Analyze anonymous usage and
-            error data to improve the app
+            <strong>Service Improvement:</strong> Analyze locally computed usage
+            metrics and error data to improve the app
           </li>
         </ul>
         <h2>3. Data Storage and Architecture</h2>
@@ -303,9 +304,9 @@
             purposes
           </li>
           <li>
-            Financial transaction data is not transmitted to unrelated analytics
-            companies when running in local-only mode; optional telemetry and
-            error reporting may be transmitted if you enable those features
+            The app does not include third-party analytics, advertising, or
+            telemetry tracking; usage metrics are computed locally on your
+            device only
           </li>
         </ul>
 
@@ -396,11 +397,9 @@
         <ul>
           <li>You can use BlinkBudget offline without creating an account</li>
           <li>
-            No financial transaction data is transmitted to external servers
-            when running locally; optional telemetry and error logs may still be
-            transmitted if you enable those features. When cloud features are
-            used, providers such as Firebase and Netlify act as cloud
-            processors.
+            No financial transaction data or usage telemetry is transmitted to
+            external servers when running locally. When cloud features are used,
+            providers such as Firebase and Netlify act as cloud processors.
           </li>
           <li>
             All features are available except cloud sync and account-based
@@ -411,8 +410,8 @@
         <h3>6.3 Opt-Out Choices</h3>
         <ul>
           <li>
-            <strong>Analytics:</strong> You can disable optional usage data
-            collection in privacy settings
+            <strong>Analytics:</strong> No third-party analytics exist to
+            disable; in-app usage metrics stay on your device
           </li>
           <li>
             <strong>Cloud Sync:</strong> You can disable cloud synchronization

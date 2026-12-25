@@ -165,13 +165,6 @@ export const ReportsView = (params = {}) => {
       'Reports hit an error while loading. Your data is safe. Try again.',
       () => loadReportData()
     );
-
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', 'exception', {
-        description: `ReportsView: ${context} - ${error.message}`,
-        fatal: false,
-      });
-    }
   };
 
   // Set up global error handlers
@@ -802,13 +795,6 @@ export const ReportsView = (params = {}) => {
       if (!container.contains(errorState)) container.appendChild(errorState);
       errorState.style.display = 'flex';
       isLoading = false;
-
-      if (typeof window.gtag === 'function') {
-        window.gtag('event', 'exception', {
-          description: `ReportsView loadReportData: ${error.message}`,
-          fatal: false,
-        });
-      }
     }
   }
 

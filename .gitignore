@@ -11,6 +11,7 @@ yarn-error.log*
 
 # No bundled stuff in git
 dist
+dist-manifest-sha256.txt
 lib
 
 # No rollup stuff

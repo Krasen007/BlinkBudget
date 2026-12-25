@@ -172,6 +172,14 @@ function checkFirstLaunchAfterUpdate() {
   }
 }
 
+// A stale service worker or deploy can leave dynamic imports pointing at
+// chunks that no longer exist. Vite emits 'vite:preloadError' for those;
+// reloading once picks up the fresh asset manifest instead of crashing.
+window.addEventListener('vite:preloadError', event => {
+  event.preventDefault();
+  window.location.reload();
+});
+
 const updateSW = registerSW({
   onNeedRefresh() {
     pendingUpdate = true;

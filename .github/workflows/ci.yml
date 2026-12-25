@@ -112,6 +112,16 @@ jobs:
       - name: Validate Build Output
         run: test -f dist/index.html && echo "✅ Build output verified"
 
+      - name: Verify Release (security gate + checksum)
+        run: node scripts/verify-release.js
+
+      - name: Upload Release Checksum
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist-manifest-sha256
+          path: dist-manifest-sha256.txt
+          retention-days: 90
+
   # ─── Snyk Security Scan (requires SNYK_TOKEN secret) ──────────────────────
   snyk:
     name: Snyk Security Scan
@@ -128,7 +138,9 @@ jobs:
 
       - name: Skip if No Token
         if: steps.snyk-token-check.outputs.configured != 'true'
-        run: echo "⏭️  SNYK_TOKEN not configured - skipping Snyk scan"
+        run: |
+          echo "::warning title=Snyk scan skipped::SNYK_TOKEN is not configured — dependency scanning is limited to 'yarn npm audit' in this run. Add the SNYK_TOKEN repository secret to enable the Snyk scan and monitor."
+          echo "⏭️  SNYK_TOKEN not configured - skipping Snyk scan"
 
       - name: Checkout
         if: steps.snyk-token-check.outputs.configured == 'true'
