@@ -38,14 +38,38 @@ const EXPORT_SECTIONS = [
 ];
 
 export const BackupService = {
+  _backupTimer: null,
+  _visibilityHandler: null,
+
   init() {
-    setTimeout(() => {
+    // init() runs on every auth callback — never stack timers/listeners.
+    if (this._backupTimer !== null || this._visibilityHandler !== null) {
+      return;
+    }
+
+    this._backupTimer = setTimeout(() => {
+      this._backupTimer = null;
       this.checkAndCreateBackup();
     }, 30000);
 
-    document.addEventListener('visibilitychange', () => {
-      this.handleVisibilityChange();
-    });
+    this._visibilityHandler = () => this.handleVisibilityChange();
+    document.addEventListener('visibilitychange', this._visibilityHandler);
+  },
+
+  /**
+   * Cancel the scheduled backup and detach the visibility listener.
+   * Called on session teardown so a timer armed under the previous
+   * identity cannot fire a cloud write after logout/account switch.
+   */
+  teardown() {
+    if (this._backupTimer !== null) {
+      clearTimeout(this._backupTimer);
+      this._backupTimer = null;
+    }
+    if (this._visibilityHandler !== null) {
+      document.removeEventListener('visibilitychange', this._visibilityHandler);
+      this._visibilityHandler = null;
+    }
   },
 
   handleVisibilityChange() {

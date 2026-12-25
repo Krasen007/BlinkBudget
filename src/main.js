@@ -131,12 +131,34 @@ const initApp = () => {
     document.body.appendChild(earlyNav);
   }
 
+  // Tracks which uid currently owns the live session so an A -> B account
+  // switch (onAuthStateChanged emits B directly, no null in between) still
+  // runs a full session teardown before B's sync/caches come up.
+  let activeSessionUid = null;
+
   // Auth Initialization
   AuthService.init(async user => {
     const currentRoute = Router.getCurrentRoute();
 
     if (user) {
       console.log('[Main] User authenticated, starting sync...');
+      // Reset only on a real identity transition: A -> B (onAuthStateChanged
+      // can emit B directly, no null in between) or guest -> account. A
+      // cold-start login for the same/first user must NOT wipe the Firestore
+      // persistent cache on every page load.
+      const isIdentityTransition =
+        activeSessionUid !== user.uid &&
+        (activeSessionUid !== null || AuthService.isGuestSession());
+      if (isIdentityTransition) {
+        try {
+          const { SessionResetCoordinator } =
+            await import('./core/session-reset.js');
+          await SessionResetCoordinator.reset('account-switch');
+        } catch (error) {
+          console.warn('[Main] Session reset failed:', error);
+        }
+      }
+      activeSessionUid = user.uid;
       AuthService.clearGuestSession();
       localStorage.setItem('auth_hint', 'true');
 
@@ -154,17 +176,18 @@ const initApp = () => {
       console.log('[Main] Local mode — navigating to dashboard directly.');
     } else {
       console.log('[Main] No user, stopping sync.');
-
-      // Remove mobile navigation when user logs out
-      const existingNav = document.querySelector('.mobile-nav');
-      if (existingNav) {
-        existingNav.remove();
-      }
+      activeSessionUid = null;
 
       localStorage.removeItem('auth_hint');
-      SyncService.stopSync();
-      if (!AuthService.isGuestSession()) {
-        NavigationState.clearState();
+      try {
+        const { SessionResetCoordinator } =
+          await import('./core/session-reset.js');
+        await SessionResetCoordinator.reset(
+          AuthService.isGuestSession() ? 'guest' : 'signed-out'
+        );
+      } catch (error) {
+        console.warn('[Main] Session reset failed:', error);
+        SyncService.stopSync();
       }
       if (
         !AuthService.isGuestSession() &&

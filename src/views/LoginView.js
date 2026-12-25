@@ -548,8 +548,15 @@ export const LoginView = () => {
   const guestBtn = ButtonComponent({
     text: 'Continue without signing in',
     variant: 'ghost',
-    onClick: () => {
+    onClick: async () => {
       AuthService.startGuestSession();
+      try {
+        const { SessionResetCoordinator } =
+          await import('../core/session-reset.js');
+        await SessionResetCoordinator.reset('guest');
+      } catch (error) {
+        console.warn('[LoginView] Session reset failed:', error);
+      }
       Router.navigate('dashboard');
     },
   });

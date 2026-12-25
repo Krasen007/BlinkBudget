@@ -463,6 +463,15 @@ export class InvestmentTracker {
   }
 
   /**
+   * Drop the in-memory copy and re-read from storage WITHOUT writing.
+   * Used on session teardown — unlike clearAllInvestments() this never
+   * persists, so the owner's data survives logout/account switch.
+   */
+  resetMemory() {
+    this.investments = this._loadInvestments();
+  }
+
+  /**
    * Set multiple investments at once (for restore operations)
    * @param {Array} investments - Array of investment objects
    */

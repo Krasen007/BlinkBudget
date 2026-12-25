@@ -26,6 +26,11 @@ export class AnalyticsCache {
     this.PERSISTENT_CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours
     this._cleanupInProgress = false;
     this._lockPromise = null;
+    // Bumped on every clear/invalidate. setToPersistentStorage captures it
+    // before awaiting the mutex and aborts if it changed — otherwise a write
+    // fired before a session reset could resurrect cleared entries after
+    // clearCache() already ran.
+    this._generation = 0;
   }
 
   /**
@@ -273,9 +278,13 @@ export class AnalyticsCache {
     result,
     ttl = this.PERSISTENT_CACHE_DURATION
   ) {
+    const generation = this._generation;
     await this._acquireLock();
 
     try {
+      // A clear/invalidate happened while we waited on the mutex — drop this
+      // write entirely rather than resurrecting data that was just removed.
+      if (generation !== this._generation) return;
       // Read *inside* the lock. Reading before acquiring made this a
       // read-modify-write race: two concurrent writers both read the same
       // snapshot and the second clobbered the first, silently dropping a key.
@@ -401,6 +410,7 @@ export class AnalyticsCache {
    * @param {string[]} [capturedKeys] - Keys captured before sync invalidation
    */
   async invalidate(pattern, capturedKeys = null) {
+    this._generation++;
     await this._acquireLock();
 
     try {
@@ -474,6 +484,7 @@ export class AnalyticsCache {
    * @returns {number} Number of entries invalidated
    */
   invalidateSync(pattern) {
+    this._generation++;
     let count = 0;
     for (const key of this.cache.keys()) {
       if (key.includes(pattern)) {
@@ -499,6 +510,7 @@ export class AnalyticsCache {
    * Clear all cached results
    */
   clearCache() {
+    this._generation++;
     this.cache.clear();
     this.cacheTimestamps.clear();
     this.cacheStats.invalidations++;
@@ -508,6 +520,7 @@ export class AnalyticsCache {
    * Clear all cache including persistent storage (for testing)
    */
   clearAll() {
+    this._generation++;
     this.cache.clear();
     this.cacheTimestamps.clear();
     this._expiresAt.clear();

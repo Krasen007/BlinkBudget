@@ -254,6 +254,15 @@ export const AccountService = {
   },
 
   /**
+   * Drop the in-memory read cache only — persisted accounts are untouched.
+   * Used on session teardown; do NOT confuse with clear(), which deletes data.
+   */
+  clearCache() {
+    accountsCache = null;
+    accountsCacheTimestamp = 0;
+  },
+
+  /**
    * Clear all accounts (for restore operations)
    */
   clear() {

@@ -5,6 +5,8 @@ import {
   initializeFirestore,
   persistentLocalCache,
   persistentMultipleTabManager,
+  terminate,
+  clearIndexedDbPersistence,
 } from 'firebase/firestore';
 import { config } from '../../config/app.config.js';
 import { PrivacyService } from './privacy-service.js';
@@ -104,6 +106,36 @@ export const getDb = () => {
     );
   }
   return dbInstance;
+};
+
+/**
+ * Terminate Firestore and clear its persistent IndexedDB cache so documents
+ * cached under a previous sign-in cannot be read after logout/account switch.
+ * Safe to call when Firestore was never initialized. Multi-tab caveat:
+ * clearIndexedDbPersistence rejects while another tab holds the DB open —
+ * the cache then persists until those tabs close, but every document path is
+ * scoped under users/{uid} so other identities cannot read it via the app.
+ */
+export const resetFirestoreCache = async () => {
+  const db = dbInstance;
+  dbInstance = null;
+  if (!db) return;
+  try {
+    await terminate(db);
+  } catch (error) {
+    console.warn(
+      '[Firebase] Firestore terminate failed:',
+      error?.code || error
+    );
+  }
+  try {
+    await clearIndexedDbPersistence(db);
+  } catch (error) {
+    console.warn(
+      '[Firebase] Firestore cache clear skipped (multi-tab or unsupported):',
+      error?.code || error
+    );
+  }
 };
 
 // Initialize Analytics only when the user has explicitly opted in.

@@ -619,6 +619,15 @@ export class GoalPlanner {
   }
 
   /**
+   * Drop the in-memory copy and re-read from storage WITHOUT writing.
+   * Used on session teardown — unlike clearAllGoals() this never persists,
+   * so the owner's data survives logout/account switch.
+   */
+  resetMemory() {
+    this.goals = this._loadGoals();
+  }
+
+  /**
    * Set multiple goals at once (for restore operations)
    * @param {Array} goals - Array of goal objects
    */

@@ -187,6 +187,24 @@ flowchart TD
 
 ## Phase 3 — Session Teardown Coordinator & Logout/Account-Switch Tests
 
+> [!NOTE]
+> **Minimal implementation landed (partial).** Implemented:
+> `SessionResetCoordinator` (`src/core/session-reset.js`) wired into
+> `AuthService.logout()`, `AuthService.startGuestSession()` (now also signs
+> out a live Firebase user), the `main.js` auth callback (signed-out branch
+> plus UID A→B detection via `activeSessionUid`), and the LoginView guest
+> button; `SyncService.stopAndReset()`; `BackupService.teardown()` (init is
+> now idempotent); memory-only `resetMemory()` on `GoalPlanner` /
+> `InvestmentTracker` (+ `StorageService`'s private instances) and
+> `AccountService.clearCache()`; `resetFirestoreCache()` in
+> `firebase-config.js`; `AnalyticsCache` generation guard so in-flight
+> persistent writes can't resurrect cleared entries; toast-container DOM
+> removal (fade-out alone left text in the DOM). Tests:
+> `tests/security/session-isolation.test.js` (9 tests).
+> **Deferred:** full view-mount matrix (Dashboard/Reports/Planning/Settings
+> rendered per identity), `#app` reset beyond caller navigation, and
+> multi-tab `clearIndexedDbPersistence` fallback coverage.
+
 **Goal:** Guarantee and test that after logout, A → B switch, or A → guest switch, zero previous signed-in user data remains visible in DOM, services, memory caches, `sessionStorage`, or Firestore local cache — while **keeping the guest namespace (`g:<guestId>`) intact**.
 
 ### Current Defects Verified

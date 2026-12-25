@@ -382,6 +382,15 @@ export const AuthService = {
     }
   },
 
+  async _resetSession(reason) {
+    try {
+      const { SessionResetCoordinator } = await import('./session-reset.js');
+      await SessionResetCoordinator.reset(reason);
+    } catch (error) {
+      console.warn('[AuthService] Session reset failed:', error);
+    }
+  },
+
   async logout() {
     // Check Firebase availability first
     const firebaseCheck = checkFirebaseAvailability();
@@ -390,6 +399,7 @@ export const AuthService = {
       this._applyAuthUser(null);
       localStorage.removeItem('auth_hint');
       localStorage.removeItem(LAST_UID_KEY);
+      await this._resetSession('logout');
       return;
     }
 
@@ -398,6 +408,7 @@ export const AuthService = {
       this._applyAuthUser(null);
       localStorage.removeItem('auth_hint');
       localStorage.removeItem(LAST_UID_KEY);
+      await this._resetSession('logout');
     } catch (error) {
       console.error('Logout failed', error);
     }
@@ -411,10 +422,20 @@ export const AuthService = {
     localStorage.setItem(GUEST_SESSION_KEY, 'true');
     localStorage.removeItem('auth_hint');
     localStorage.removeItem(LAST_UID_KEY);
-    if (!this._firebaseUser) {
+    if (this._firebaseUser) {
+      // Switching to guest while signed in must drop the Firebase session —
+      // otherwise cloud calls would keep running under the previous uid.
+      signOut(getAuthInstance()).catch(error =>
+        console.warn('[AuthService] Guest-switch sign-out failed:', error)
+      );
+      this._applyAuthUser(null);
+    } else {
       this.authState = 'guest';
       this.sessionEpoch++;
     }
+    // Fire-and-forget; callers that navigate immediately should also await
+    // SessionResetCoordinator.reset('guest') first (deduplicated internally).
+    void this._resetSession('guest');
   },
 
   isGuestSession() {

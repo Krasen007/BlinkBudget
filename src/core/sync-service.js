@@ -53,6 +53,25 @@ export const SyncService = {
     this._deferredPushes.clear();
   },
 
+  /**
+   * Full teardown for a session boundary (logout / account switch). Drops
+   * every pending debounce, write lock, rate-limit marker, push chain and
+   * pull tracker so nothing scheduled under the previous identity can fire
+   * afterwards. In-flight promises cannot be cancelled — callers rely on the
+   * sessionEpoch guards inside _executePush / pullFromCloud / onSnapshot.
+   */
+  stopAndReset() {
+    this.stopSync();
+    for (const timeout of this._debounceTimeouts.values()) {
+      clearTimeout(timeout);
+    }
+    this._debounceTimeouts.clear();
+    this.pendingWrites.clear();
+    this.lastPushTimes.clear();
+    this._pushChains.clear();
+    this._pendingPullPromise = null;
+  },
+
   async pushToCloud(dataType, data) {
     const userId = AuthService.getConfirmedUid();
     if (!userId) {
