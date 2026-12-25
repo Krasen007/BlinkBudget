@@ -106,13 +106,17 @@ export const AccountService = {
       throw new Error('[AccountService] Account ID is required for saving.');
     }
 
-    if (!account.timestamp) {
-      account.timestamp = new Date().toISOString();
-    }
-
+    // Copy so the caller's object is never mutated, and strip caller-supplied
+    // ownership — userId is stamped from the session, never from input.
+    account = { ...account };
+    delete account.userId;
     const userId = AuthService.getUserId();
     if (userId) {
       account.userId = userId;
+    }
+
+    if (!account.timestamp) {
+      account.timestamp = new Date().toISOString();
     }
 
     console.log('[AccountService] Saving account:', account.name, account.id);
@@ -124,6 +128,10 @@ export const AccountService = {
       accounts[index] = {
         ...accounts[index],
         ...account,
+        // Existing identity/ownership fields always win over the input copy
+        id: accounts[index].id,
+        userId: accounts[index].userId ?? account.userId,
+        createdAt: accounts[index].createdAt,
         updatedAt: new Date().toISOString(),
       };
       account = accounts[index]; // Update the reference to return

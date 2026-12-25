@@ -109,12 +109,16 @@ export const TransactionService = {
     }
 
     const newTransaction = {
-      id: generateId(),
-      timestamp: transaction.timestamp || new Date().toISOString(),
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      userId: AuthService.getUserId(),
       ...transaction,
+      // `id` stays pass-through: backup restore/import rely on preserving
+      // original ids so cloud merge (which is id-based) stays stable.
+      id: transaction.id || generateId(),
+      timestamp: transaction.timestamp || new Date().toISOString(),
+      createdAt: transaction.createdAt || new Date().toISOString(),
+      updatedAt: transaction.updatedAt || new Date().toISOString(),
+      // Ownership is always service-assigned — a caller-supplied userId
+      // (e.g. from an imported backup) must never survive the spread.
+      userId: AuthService.getUserId(),
     };
 
     // Apply data minimization
@@ -175,9 +179,28 @@ export const TransactionService = {
     const index = transactions.findIndex(t => t.id === id);
     if (index === -1) return null;
 
+    // IDOR Protection: same ownership rule as get()/remove()
+    const currentUserId = AuthService.getUserId();
+    if (
+      transactions[index].userId &&
+      currentUserId &&
+      transactions[index].userId !== currentUserId
+    ) {
+      console.warn(
+        `[TransactionService] Ownership mismatch for transaction ${id}`
+      );
+      return null;
+    }
+
+    // Protected fields can never be changed through update()
+    const safeUpdates = { ...updates };
+    delete safeUpdates.id;
+    delete safeUpdates.userId;
+    delete safeUpdates.createdAt;
+
     const merged = {
       ...transactions[index],
-      ...updates,
+      ...safeUpdates,
       timestamp:
         updates.timestamp !== undefined
           ? updates.timestamp

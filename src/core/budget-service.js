@@ -17,14 +17,24 @@ export const BudgetService = {
    * @returns {Array} List of budgets
    */
   getAll() {
+    return this._loadRaw().filter(b => this._isVisibleToCurrentUser(b));
+  },
+
+  /**
+   * Raw stored budgets, unfiltered — used for persistence so writes never
+   * drop records owned by other accounts.
+   * @returns {Array} All stored budgets
+   */
+  _loadRaw() {
     const data = localStorage.getItem(BUDGETS_KEY);
     const budgets = data ? safeJsonParse(data) : [];
+    return Array.isArray(budgets) ? budgets : [];
+  },
 
-    // IDOR Protection: Filter by current userId
+  _isVisibleToCurrentUser(budget) {
     const currentUserId = AuthService.getUserId();
-    if (!currentUserId) return [];
-
-    return budgets.filter(b => !b.userId || b.userId === currentUserId);
+    if (!currentUserId) return false;
+    return !budget.userId || budget.userId === currentUserId;
   },
 
   /**
@@ -33,34 +43,53 @@ export const BudgetService = {
    * @returns {Object} Added/updated budget
    */
   save(budgetData) {
-    const budgets = this.getAll();
+    // Single parse: `budgets` entries are references into `all`, so the
+    // update branch below can locate the stored record by identity.
+    const all = this._loadRaw();
+    const budgets = all.filter(b => this._isVisibleToCurrentUser(b));
     const index = budgets.findIndex(
       b => b.categoryName === budgetData.categoryName
     );
 
+    // Protected fields can never be supplied by the caller
+    const safeData = { ...budgetData };
+    delete safeData.id;
+    delete safeData.userId;
+    delete safeData.createdAt;
     let budget;
     if (index !== -1) {
-      // Update existing
+      // Update existing — keep the stored record's identity/ownership
+      const existing = budgets[index];
       budget = {
-        ...budgets[index],
-        ...budgetData,
+        ...existing,
+        ...safeData,
+        id: existing.id,
+        userId: existing.userId ?? AuthService.getUserId(),
+        createdAt: existing.createdAt,
         updatedAt: new Date().toISOString(),
       };
-      budgets[index] = budget;
+      // `existing` is a reference into `all` (same parsed objects), so
+      // identity lookup is exact even for legacy records without an id.
+      const storedIndex = all.indexOf(existing);
+      if (storedIndex !== -1) {
+        all[storedIndex] = budget;
+      } else {
+        all.push(budget);
+      }
     } else {
-      // Add new
+      // Add new — service stamps identity/ownership/audit fields
       budget = {
+        ...safeData,
+        period: safeData.period || 'monthly',
         id: generateId(),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         userId: AuthService.getUserId(),
-        period: 'monthly',
-        ...budgetData,
       };
-      budgets.push(budget);
+      all.push(budget);
     }
 
-    this._persist(budgets);
+    this._persist(all);
     return budget;
   },
 
@@ -69,9 +98,10 @@ export const BudgetService = {
    * @param {string} id - Budget ID
    */
   delete(id) {
-    let budgets = this.getAll();
-    budgets = budgets.filter(b => b.id !== id);
-    this._persist(budgets);
+    const all = this._loadRaw();
+    const target = all.find(b => b.id === id);
+    if (!target || !this._isVisibleToCurrentUser(target)) return;
+    this._persist(all.filter(b => b.id !== id));
   },
 
   /**
