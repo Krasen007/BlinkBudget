@@ -130,6 +130,17 @@ export const safeJsonParse = jsonString => {
 };
 
 /**
+ * True only for the JSON `null` literal with optional surrounding JSON
+ * whitespace (space, tab, CR, LF). JS trim() also strips NBSP and other
+ * Unicode whitespace that JSON.parse rejects, so it cannot be used here.
+ * @param {string} value - The raw string to check.
+ * @returns {boolean}
+ */
+export const isJsonNullLiteral = value =>
+  typeof value === 'string' &&
+  value.replace(/^[\t\n\r ]+|[\t\n\r ]+$/g, '') === 'null';
+
+/**
  * Escapes HTML special characters to prevent XSS attacks.
  * Escapes both text-node and quoted-attribute contexts (& < > " ').
  * @param {string} text - The text to escape.

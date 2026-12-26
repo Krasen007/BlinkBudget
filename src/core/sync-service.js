@@ -644,15 +644,17 @@ export const SyncService = {
       if (!item || typeof item !== 'object' || !item.id || seenId.has(item.id))
         return false;
 
-      // Special handling for accounts: prevent same name + type combo
-      if (
-        key === STORAGE_KEYS.ACCOUNTS &&
-        typeof item.name === 'string' &&
-        item.name
-      ) {
-        const combo = `${item.name.toLowerCase()}|${item.type}`;
-        if (seenNameType.has(combo)) return false;
-        seenNameType.add(combo);
+      // Special handling for accounts: cloud payloads are untrusted, so a
+      // record without a string name is dropped here rather than merged
+      // over the local account list. Valid records in the same payload
+      // still pass.
+      if (key === STORAGE_KEYS.ACCOUNTS) {
+        if (typeof item.name !== 'string') return false;
+        if (item.name) {
+          const combo = `${item.name.toLowerCase()}|${item.type}`;
+          if (seenNameType.has(combo)) return false;
+          seenNameType.add(combo);
+        }
       }
 
       seenId.add(item.id);

@@ -330,17 +330,22 @@ describe('safeCsvCell', () => {
 
 describe('safeJsonParse', () => {
   it('strips prototype-pollution keys at every depth', () => {
+    // Computed keys: literal __proto__ sets the prototype instead of an own
+    // property, so JSON.stringify would drop it and the payload would never
+    // reach safeJsonParse.
     const payload = JSON.stringify({
       safe: 'value',
-      __proto__: { isAdmin: true },
+      ['__proto__']: { isAdmin: true },
       nested: {
         constructor: { prototype: { polluted: true } },
-        arr: [{ __proto__: { deep: true } }, 'ok'],
+        arr: [{ ['__proto__']: { deep: true } }, 'ok'],
       },
     });
     const result = safeJsonParse(payload);
 
     expect(result.safe).toBe('value');
+    expect(result.isAdmin).toBeUndefined();
+    expect(result.nested.arr[0].deep).toBeUndefined();
     expect(Object.prototype.isAdmin).toBeUndefined();
     expect(Object.prototype.polluted).toBeUndefined();
     expect(Object.hasOwn(result, '__proto__')).toBe(false);

@@ -351,7 +351,8 @@ describe('AccountDeletionService cloud wipe', () => {
       const result = emptyResult();
 
       const promise = service.stepDeleteCloudData(result, {});
-      await vi.advanceTimersByTimeAsync(31000);
+      // 30s sweep budget + 5s settle window for already-issued writes.
+      await vi.advanceTimersByTimeAsync(36000);
       await promise;
 
       expect(result.cloudDeletionIncomplete).toBe(true);

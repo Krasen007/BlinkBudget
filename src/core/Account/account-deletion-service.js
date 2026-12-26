@@ -17,6 +17,11 @@ import { doc, deleteDoc, getDoc } from 'firebase/firestore';
 // Whole-sweep budget for the cloud wipe — Firestore queues writes while
 // offline, so individual deleteDoc calls can stay pending until ack.
 const CLOUD_DELETE_TIMEOUT_MS = 30000;
+// After a sweep timeout, already-issued writes get this long to settle
+// before the operation reports back — the sweep is cancelled first so it
+// cannot queue further deletes that would race restored user changes once
+// SyncService pushes resume.
+const CLOUD_DELETE_SETTLE_MS = 5000;
 
 // Explicit allowlist of auth-scoped localStorage keys cleared on account
 // deletion. Substring matching ('auth'/'token'/'session') is deliberately
@@ -391,14 +396,25 @@ export class AccountDeletionService {
         // hang the operation. A timeout does NOT cancel queued deletes —
         // they still execute on reconnect (idempotent, own-scope only), so
         // reporting incomplete and letting the user retry is safe.
+        const sweepControl = { cancelled: false };
+        const sweepPromise = this._sweepCloudDocuments(userId, sweepControl);
         const outcome = await Promise.race([
-          this._sweepCloudDocuments(userId),
+          sweepPromise,
           new Promise(resolve =>
             setTimeout(() => resolve('timeout'), CLOUD_DELETE_TIMEOUT_MS)
           ),
         ]);
 
         if (outcome === 'timeout') {
+          // Stop the detached sweep from issuing further deletes, then give
+          // writes it already queued a bounded window to settle. Pushes
+          // stay suspended until the outer finally, so no restored user
+          // change can be deleted by a still-active sweep.
+          sweepControl.cancelled = true;
+          await Promise.race([
+            sweepPromise,
+            new Promise(resolve => setTimeout(resolve, CLOUD_DELETE_SETTLE_MS)),
+          ]);
           result.cloudDeletionIncomplete = true;
           result.errors.push(
             'Cloud data deletion timed out — queued deletions may still complete in the background. Retry account deletion when online.'
@@ -436,49 +452,57 @@ export class AccountDeletionService {
    * Deletes every known cloud doc for the user, then re-checks each path
    * once to catch docs resurrected by in-flight pushes that landed after
    * the sweep. Never throws — per-doc failures are collected so the caller
-   * can report a recoverable incomplete result. May keep running detached
-   * after a caller-side timeout; Firestore queues the writes and they
-   * execute on reconnect (idempotent, own-scope only).
+   * can report a recoverable incomplete result. `control.cancelled` stops
+   * it from issuing further deletes; writes already in flight still settle
+   * (Firestore queues them and they execute on reconnect — idempotent,
+   * own-scope only).
    */
-  async _sweepCloudDocuments(userId) {
-    const userDocRef = doc(getDb(), 'users', userId);
-    const knownRefs = [
-      ...SYNCED_DATA_TYPES.map(dataType => doc(userDocRef, dataType, 'data')),
-      doc(userDocRef, 'backups', 'daily_backup'),
-      userDocRef,
-    ];
-
+  async _sweepCloudDocuments(userId, control = {}) {
+    const isCancelled = () => control.cancelled === true;
     let deleted = 0;
     const failures = [];
-    for (const ref of knownRefs) {
-      try {
-        await deleteDoc(ref);
-        deleted++;
-      } catch (error) {
-        // Deleting a missing doc is an idempotent success.
-        if (error?.code === 'not-found') {
-          deleted++;
-        } else {
-          failures.push(`${ref.path}: ${error.code || error.message}`);
-        }
-      }
-    }
+    try {
+      const userDocRef = doc(getDb(), 'users', userId);
+      const knownRefs = [
+        ...SYNCED_DATA_TYPES.map(dataType => doc(userDocRef, dataType, 'data')),
+        doc(userDocRef, 'backups', 'daily_backup'),
+        userDocRef,
+      ];
 
-    // In-flight race guard: a setDoc that passed its epoch check just
-    // before push suspension can still land after the sweep. Re-check
-    // every known path once and retry any doc that reappeared.
-    for (const ref of knownRefs) {
-      try {
-        const snap = await getDoc(ref);
-        if (snap.exists()) {
+      for (const ref of knownRefs) {
+        if (isCancelled()) return { deleted, failures, cancelled: true };
+        try {
           await deleteDoc(ref);
+          deleted++;
+        } catch (error) {
+          // Deleting a missing doc is an idempotent success.
+          if (error?.code === 'not-found') {
+            deleted++;
+          } else {
+            failures.push(`${ref.path}: ${error.code || error.message}`);
+          }
         }
-      } catch (error) {
-        failures.push(`verify ${ref.path}: ${error.code || error.message}`);
       }
+
+      // In-flight race guard: a setDoc that passed its epoch check just
+      // before push suspension can still land after the sweep. Re-check
+      // every known path once and retry any doc that reappeared.
+      for (const ref of knownRefs) {
+        if (isCancelled()) return { deleted, failures, cancelled: true };
+        try {
+          const snap = await getDoc(ref);
+          if (snap.exists()) {
+            await deleteDoc(ref);
+          }
+        } catch (error) {
+          failures.push(`verify ${ref.path}: ${error.code || error.message}`);
+        }
+      }
+    } catch (error) {
+      failures.push(`sweep: ${error?.code || error?.message || error}`);
     }
 
-    return { deleted, failures };
+    return { deleted, failures, cancelled: isCancelled() };
   }
 
   /**

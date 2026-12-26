@@ -141,7 +141,7 @@ function tokenizeCondition(condition) {
       continue;
     }
     const two = condition.slice(i, i + 2);
-    if (two === '&&' || two === '||' || two === '==' || two === '!=') {
+    if (['&&', '||', '==', '!=', '<=', '>='].includes(two)) {
       tokens.push({ type: two, value: two });
       i += 2;
       continue;
@@ -165,9 +165,15 @@ function tokenizeCondition(condition) {
       i = j + 1;
       continue;
     }
-    if ('()[],.'.includes(ch)) {
+    if ('()[],.!<>'.includes(ch)) {
       tokens.push({ type: ch, value: ch });
       i += 1;
+      continue;
+    }
+    const number = condition.slice(i).match(/^\d+(?:\.\d+)?/);
+    if (number) {
+      tokens.push({ type: 'number', value: Number(number[0]) });
+      i += number[0].length;
       continue;
     }
     const ident = condition.slice(i).match(/^[A-Za-z_][A-Za-z0-9_]*/);
@@ -183,26 +189,107 @@ function tokenizeCondition(condition) {
   return tokens;
 }
 
-function resolvePath(parts, context) {
-  const [root, ...rest] = parts;
-  if (!(root in context)) {
-    throw new RuleEvalError(`Missing root identifier: ${root}`);
+// Firestore `is` type checks. Timestamps are represented in fixtures as
+// Date instances — the only rules use is `lastLogin is timestamp`.
+function ruleValueType(value) {
+  if (value instanceof Date) return 'timestamp';
+  if (Array.isArray(value)) return 'list';
+  if (value === null || value === undefined) return 'null';
+  switch (typeof value) {
+    case 'string':
+      return 'string';
+    case 'boolean':
+      return 'bool';
+    case 'number':
+      return 'number';
+    case 'object':
+      return 'map';
+    default:
+      return typeof value;
   }
-  let current = context[root];
-  for (const part of rest) {
+}
+
+// Rule "methods" reachable from the helpers in firestore.rules:
+// map.keys(), string/list.size(), string.matches(), and the hasAll/hasOnly
+// set checks invoked on a keys() result.
+function callRuleMethod(receiver, name, args) {
+  switch (name) {
+    case 'size':
+      if (typeof receiver === 'string' || Array.isArray(receiver)) {
+        return receiver.length;
+      }
+      break;
+    case 'matches':
+      if (typeof receiver === 'string' && typeof args[0] === 'string') {
+        return new RegExp(args[0]).test(receiver);
+      }
+      break;
+    case 'keys':
+      if (
+        receiver &&
+        typeof receiver === 'object' &&
+        !Array.isArray(receiver)
+      ) {
+        return { __ruleKeysTarget: receiver };
+      }
+      break;
+    case 'hasAll':
+    case 'hasOnly': {
+      const map = receiver?.__ruleKeysTarget ?? receiver;
+      const fields = args[0];
+      if (map && typeof map === 'object' && Array.isArray(fields)) {
+        return name === 'hasAll'
+          ? fields.every(field => field in map)
+          : Object.keys(map).every(key => fields.includes(key));
+      }
+      break;
+    }
+  }
+  throw new RuleEvalError(`Unsupported rule method: ${name}`);
+}
+
+// Resolve a dotted/indexed/method path like request.resource.data,
+// data.keys().hasAll(fields), or data[field]. Each segment is
+// { name, args? } for property/method access or { index } for data[key].
+function evaluatePath(segments, context) {
+  const [root, ...rest] = segments;
+  if (!(root.name in context)) {
+    throw new RuleEvalError(`Missing root identifier: ${root.name}`);
+  }
+  let current = context[root.name];
+  for (const segment of rest) {
+    if (segment.index) {
+      if (current === null || typeof current !== 'object') {
+        throw new RuleEvalError(`Cannot index ${String(current)}`);
+      }
+      const key = segment.index();
+      if (!(key in current)) {
+        throw new RuleEvalError(`Missing index '${key}'`);
+      }
+      current = current[key];
+      continue;
+    }
+    if (segment.args) {
+      current = callRuleMethod(
+        current,
+        segment.name,
+        segment.args.map(arg => arg())
+      );
+      continue;
+    }
     if (
       current === null ||
       current === undefined ||
-      typeof current !== 'object'
+      (typeof current !== 'object' && typeof current !== 'function')
     ) {
       throw new RuleEvalError(
-        `Cannot read property '${part}' on ${String(current)}`
+        `Cannot read property '${segment.name}' on ${String(current)}`
       );
     }
-    if (!(part in current)) {
-      throw new RuleEvalError(`Missing property '${part}'`);
+    if (!(segment.name in current)) {
+      throw new RuleEvalError(`Missing property '${segment.name}'`);
     }
-    current = current[part];
+    current = current[segment.name];
   }
   return current;
 }
@@ -250,6 +337,7 @@ function evaluateCondition(condition, context, functions = {}) {
       return () => elements.map(element => element());
     }
     if (token.type === 'string') return () => token.value;
+    if (token.type === 'number') return () => token.value;
     if (token.type !== 'ident') {
       throw new Error(
         `Unexpected token '${token.value}' in condition: ${condition}`
@@ -291,28 +379,93 @@ function evaluateCondition(condition, context, functions = {}) {
       };
     }
 
-    const parts = [token.value];
-    while (peek()?.type === '.') {
-      consume();
-      const next = consume();
-      if (!next || next.type !== 'ident') {
-        throw new Error(`Expected property name in condition: ${condition}`);
+    // Dotted path with optional method calls and index access:
+    // request.resource.data, data.keys().hasAll(fields), data[field].
+    const segments = [{ name: token.value }];
+    while (true) {
+      if (peek()?.type === '.') {
+        consume();
+        const next = consume();
+        if (!next || next.type !== 'ident') {
+          throw new Error(`Expected property name in condition: ${condition}`);
+        }
+        const segment = { name: next.value };
+        if (peek()?.type === '(') {
+          consume();
+          const args = [];
+          if (peek()?.type !== ')') {
+            while (true) {
+              args.push(parsePrimary());
+              if (peek()?.type === ',') {
+                consume();
+                continue;
+              }
+              break;
+            }
+          }
+          const close = consume();
+          if (!close || close.type !== ')') {
+            throw new Error(`Expected ')' after call args: ${condition}`);
+          }
+          segment.args = args;
+        }
+        segments.push(segment);
+        continue;
       }
-      parts.push(next.value);
+      if (peek()?.type === '[') {
+        consume();
+        const index = parseOr();
+        const close = consume();
+        if (!close || close.type !== ']') {
+          throw new Error(`Expected ']' in condition: ${condition}`);
+        }
+        segments.push({ index });
+        continue;
+      }
+      break;
     }
-    return () => resolvePath(parts, context);
+    return () => evaluatePath(segments, context);
+  }
+
+  function parseUnary() {
+    if (peek()?.type === '!') {
+      consume();
+      const operand = parseUnary();
+      return () => !operand();
+    }
+    return parsePrimary();
   }
 
   function parseEquality() {
-    const left = parsePrimary();
+    const left = parseUnary();
     const op = peek();
-    if (op && (op.type === '==' || op.type === '!=')) {
+    if (op && ['==', '!=', '<', '<=', '>', '>='].includes(op.type)) {
       consume();
-      const right = parsePrimary();
+      const right = parseUnary();
       return () => {
         const l = left();
         const r = right();
-        return op.type === '==' ? l === r : l !== r;
+        const equal =
+          l === r ||
+          (l instanceof Date &&
+            r instanceof Date &&
+            l.getTime() === r.getTime());
+        switch (op.type) {
+          case '==':
+            return equal;
+          case '!=':
+            return !equal;
+          case '<':
+            return l < r;
+          case '<=':
+            return l <= r;
+          case '>':
+            return l > r;
+          case '>=':
+            return l >= r;
+          default:
+            return false;
+        }
       };
     }
     return left;
@@ -338,11 +491,30 @@ function evaluateCondition(condition, context, functions = {}) {
     return left;
   }
 
-  function parseAnd() {
+  // Type checks: `expr is string|bool|number|list|map|timestamp` — binds
+  // like a comparison, tighter than &&/||.
+  function parseTypeCheck() {
     let left = parseIn();
+    while (peek()?.type === 'ident' && peek().value === 'is') {
+      consume();
+      const typeToken = consume();
+      if (!typeToken || typeToken.type !== 'ident') {
+        throw new Error(
+          `Expected type name after 'is' in condition: ${condition}`
+        );
+      }
+      const prev = left;
+      const expected = typeToken.value;
+      left = () => ruleValueType(prev()) === expected;
+    }
+    return left;
+  }
+
+  function parseAnd() {
+    let left = parseTypeCheck();
     while (peek()?.type === '&&') {
       consume();
-      const right = parseIn();
+      const right = parseTypeCheck();
       const prev = left;
       left = () => Boolean(prev()) && Boolean(right());
     }
@@ -397,165 +569,112 @@ function isAllowed(rulesForPath, verb, context, functions = {}) {
 const ownerAuth = { uid: 'owner-user' };
 const otherAuth = { uid: 'other-user' };
 const ownedDoc = { data: { userId: 'owner-user', amount: 10 } };
-const missingUserIdDoc = { data: { amount: 10 } };
 
 describe('Firestore security rules (firestore.rules)', () => {
   const rulesByPath = parseRulesByPath(rulesSource);
   const functions = parseFunctions(rulesSource);
 
+  // Legacy top-level collections were removed from firestore.rules — the
+  // app only writes under users/{userId}/... now, so docs in these paths
+  // must fall through to the default-deny catch-all.
   for (const collection of ownedCollections) {
     const matchPath = `${DATABASE_ROOT}/${collection}/{${collection.slice(0, -1)}Id}`;
 
-    describe(collection, () => {
-      const rules = rulesByPath[matchPath];
-
-      it('declares explicit rules for create, read, update, and delete', () => {
-        expect(rules).toBeDefined();
-        expect(getVerbConditions(rules, 'create').length).toBeGreaterThan(0);
-        expect(getVerbConditions(rules, 'read').length).toBeGreaterThan(0);
-        expect(getVerbConditions(rules, 'update').length).toBeGreaterThan(0);
-        expect(getVerbConditions(rules, 'delete').length).toBeGreaterThan(0);
-      });
-
-      for (const verb of ['read', 'delete']) {
-        it(`${verb} allows the owner when request.resource is null`, () => {
+    describe(`${collection} (legacy top-level)`, () => {
+      it('has no explicit rules and is denied by the catch-all', () => {
+        expect(rulesByPath[matchPath]).toBeUndefined();
+        const catchAll = rulesByPath[`${DATABASE_ROOT}/{document=**}`];
+        for (const verb of [
+          'read',
+          'get',
+          'list',
+          'create',
+          'update',
+          'delete',
+          'write',
+        ]) {
           expect(
-            isAllowed(rules, verb, {
+            isAllowed(catchAll, verb, {
               resource: ownedDoc,
-              request: { auth: ownerAuth, resource: null },
-            })
-          ).toBe(true);
-        });
-
-        it(`${verb} denies another user, unauthenticated, missing doc, or missing userId`, () => {
-          expect(
-            isAllowed(rules, verb, {
-              resource: ownedDoc,
-              request: { auth: otherAuth, resource: null },
+              request: { auth: ownerAuth, resource: ownedDoc },
             })
           ).toBe(false);
-          expect(
-            isAllowed(rules, verb, {
-              resource: ownedDoc,
-              request: { auth: null, resource: null },
-            })
-          ).toBe(false);
-          expect(
-            isAllowed(rules, verb, {
-              resource: null,
-              request: { auth: ownerAuth, resource: null },
-            })
-          ).toBe(false);
-          expect(
-            isAllowed(rules, verb, {
-              resource: missingUserIdDoc,
-              request: { auth: ownerAuth, resource: null },
-            })
-          ).toBe(false);
-        });
-      }
-
-      it('create requires auth and matching request.resource.data.userId', () => {
-        expect(
-          isAllowed(rules, 'create', {
-            resource: null,
-            request: {
-              auth: ownerAuth,
-              resource: { data: { userId: 'owner-user' } },
-            },
-          })
-        ).toBe(true);
-        expect(
-          isAllowed(rules, 'create', {
-            resource: null,
-            request: {
-              auth: ownerAuth,
-              resource: { data: { userId: 'other-user' } },
-            },
-          })
-        ).toBe(false);
-        expect(
-          isAllowed(rules, 'create', {
-            resource: null,
-            request: { auth: ownerAuth, resource: { data: {} } },
-          })
-        ).toBe(false);
-        expect(
-          isAllowed(rules, 'create', {
-            resource: null,
-            request: {
-              auth: null,
-              resource: { data: { userId: 'owner-user' } },
-            },
-          })
-        ).toBe(false);
-      });
-
-      it('update keeps ownership and forbids changing or removing userId', () => {
-        expect(
-          isAllowed(rules, 'update', {
-            resource: ownedDoc,
-            request: {
-              auth: ownerAuth,
-              resource: { data: { userId: 'owner-user' } },
-            },
-          })
-        ).toBe(true);
-        expect(
-          isAllowed(rules, 'update', {
-            resource: ownedDoc,
-            request: {
-              auth: otherAuth,
-              resource: { data: { userId: 'owner-user' } },
-            },
-          })
-        ).toBe(false);
-        expect(
-          isAllowed(rules, 'update', {
-            resource: ownedDoc,
-            request: {
-              auth: ownerAuth,
-              resource: { data: { userId: 'other-user' } },
-            },
-          })
-        ).toBe(false);
-        expect(
-          isAllowed(rules, 'update', {
-            resource: ownedDoc,
-            request: { auth: ownerAuth, resource: { data: {} } },
-          })
-        ).toBe(false);
-        expect(
-          isAllowed(rules, 'update', {
-            resource: ownedDoc,
-            request: {
-              auth: null,
-              resource: { data: { userId: 'owner-user' } },
-            },
-          })
-        ).toBe(false);
+        }
       });
     });
   }
 
   describe('user-scoped and default-deny rules', () => {
-    const expectUserScoped = (rules, verbs) => {
+    // Profile writes must satisfy isValidUserProfile: lastLogin is a
+    // timestamp equal to request.time. Fixtures reuse one Date instance so
+    // `==` holds; update cases also carry the existing resource doc.
+    const requestTime = new Date('2026-01-02T03:04:05.000Z');
+    const validProfile = { lastLogin: requestTime };
+
+    const expectUserScoped = (rules, verbs, ctxFor) => {
       expect(rules).toBeDefined();
       for (const verb of verbs) {
-        const ctx = auth => ({
-          userId: 'owner-user',
-          resource: null,
-          request: { auth, resource: null },
-        });
-        expect(isAllowed(rules, verb, ctx(ownerAuth), functions)).toBe(true);
-        expect(isAllowed(rules, verb, ctx(otherAuth), functions)).toBe(false);
-        expect(isAllowed(rules, verb, ctx(null), functions)).toBe(false);
+        expect(isAllowed(rules, verb, ctxFor(ownerAuth, verb), functions)).toBe(
+          true
+        );
+        expect(isAllowed(rules, verb, ctxFor(otherAuth, verb), functions)).toBe(
+          false
+        );
+        expect(isAllowed(rules, verb, ctxFor(null, verb), functions)).toBe(
+          false
+        );
       }
     };
 
+    const profileCtx = (auth, verb) => ({
+      userId: 'owner-user',
+      resource: verb === 'update' ? { data: { ...validProfile } } : null,
+      request: {
+        auth,
+        time: requestTime,
+        resource:
+          verb === 'create' || verb === 'update'
+            ? { data: { ...validProfile } }
+            : null,
+      },
+    });
+
     it('users/{userId} profile doc allows only the matching user', () => {
       const rules = rulesByPath[`${DATABASE_ROOT}/users/{userId}`];
-      expectUserScoped(rules, ['read', 'create', 'update', 'delete']);
+      expectUserScoped(
+        rules,
+        ['read', 'create', 'update', 'delete'],
+        profileCtx
+      );
+    });
+
+    it('users/{userId} profile doc rejects malformed payloads', () => {
+      const rules = rulesByPath[`${DATABASE_ROOT}/users/{userId}`];
+      const writeCtx = data => ({
+        userId: 'owner-user',
+        resource: null,
+        request: { auth: ownerAuth, time: requestTime, resource: { data } },
+      });
+      // Missing required lastLogin.
+      expect(isAllowed(rules, 'create', writeCtx({}), functions)).toBe(false);
+      // lastLogin not equal to request.time.
+      expect(
+        isAllowed(
+          rules,
+          'create',
+          writeCtx({ lastLogin: new Date('2020-01-01T00:00:00.000Z') }),
+          functions
+        )
+      ).toBe(false);
+      // Field outside the allowed schema.
+      expect(
+        isAllowed(
+          rules,
+          'create',
+          writeCtx({ lastLogin: requestTime, isAdmin: true }),
+          functions
+        )
+      ).toBe(false);
     });
 
     it('users/{userId}/{collectionId}/{docId} scopes access to allowlisted collections', () => {
@@ -563,13 +682,34 @@ describe('Firestore security rules (firestore.rules)', () => {
         rulesByPath[`${DATABASE_ROOT}/users/{userId}/{collectionId}/{docId}`];
       expect(rules).toBeDefined();
 
-      const subCtx = (auth, collectionId) => ({
-        userId: 'owner-user',
-        collectionId,
-        docId: 'data',
-        resource: null,
-        request: { auth, resource: null },
-      });
+      // Schema-valid payloads per doc shape so create/update reach the
+      // validators instead of failing on missing request.resource.data.
+      const docPayload = (collectionId, docId) => {
+        if (collectionId === 'backups' && docId === 'daily_backup') {
+          return {
+            backupDate: '2026-01-01',
+            dataAsOf: '2026-01-01',
+            transactions: [],
+            accounts: [],
+            settings: {},
+            goals: [],
+            investments: [],
+          };
+        }
+        if (collectionId === 'blink_settings') return {};
+        return { items: [] };
+      };
+
+      const subCtx = (auth, collectionId, docId = 'data') => {
+        const data = docPayload(collectionId, docId);
+        return {
+          userId: 'owner-user',
+          collectionId,
+          docId,
+          resource: { data },
+          request: { auth, resource: { data } },
+        };
+      };
 
       // Allowlisted collection: full CRUD for the owner only.
       for (const verb of ['read', 'create', 'update', 'delete']) {
@@ -599,12 +739,29 @@ describe('Firestore security rules (firestore.rules)', () => {
         ).toBe(false);
       }
 
-      // backups/daily_backup is allowlisted too.
+      // backups/daily_backup is allowlisted too — note the docId is part
+      // of the allowlist, so subCtx must pass it explicitly.
       for (const verb of ['read', 'create', 'update', 'delete']) {
         expect(
-          isAllowed(rules, verb, subCtx(ownerAuth, 'backups'), functions)
+          isAllowed(
+            rules,
+            verb,
+            subCtx(ownerAuth, 'backups', 'daily_backup'),
+            functions
+          )
         ).toBe(true);
       }
+
+      // backups/data is not the allowlisted doc — read stays denied even
+      // for the owner.
+      expect(
+        isAllowed(
+          rules,
+          'read',
+          subCtx(ownerAuth, 'backups', 'data'),
+          functions
+        )
+      ).toBe(false);
 
       // Non-allowlisted subcollection: read/create/update denied even for
       // the owner; delete stays owner-wide so account deletion can wipe
@@ -625,11 +782,29 @@ describe('Firestore security rules (firestore.rules)', () => {
       ).toBe(false);
     });
 
-    it('settings/{userId} is not overwritten by the default-deny rule', () => {
-      expectUserScoped(rulesByPath[`${DATABASE_ROOT}/settings/{userId}`], [
-        'read',
-        'write',
-      ]);
+    it('blink_settings/data is not overwritten by the default-deny rule', () => {
+      // Settings live at users/{userId}/blink_settings/data under the
+      // {collectionId}/{docId} match — there is no top-level settings path.
+      const rules =
+        rulesByPath[`${DATABASE_ROOT}/users/{userId}/{collectionId}/{docId}`];
+      const settingsCtx = auth => ({
+        userId: 'owner-user',
+        collectionId: 'blink_settings',
+        docId: 'data',
+        resource: { data: {} },
+        request: { auth, resource: { data: {} } },
+      });
+      for (const verb of ['read', 'create', 'update', 'delete']) {
+        expect(isAllowed(rules, verb, settingsCtx(ownerAuth), functions)).toBe(
+          true
+        );
+        expect(isAllowed(rules, verb, settingsCtx(otherAuth), functions)).toBe(
+          false
+        );
+        expect(isAllowed(rules, verb, settingsCtx(null), functions)).toBe(
+          false
+        );
+      }
     });
 
     it('default catch-all denies read and write even when authenticated', () => {

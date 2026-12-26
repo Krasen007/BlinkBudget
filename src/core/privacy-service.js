@@ -4,7 +4,7 @@
  * Implements GDPR data minimization principles and privacy controls
  */
 
-import { safeJsonParse } from '../utils/security-utils.js';
+import { safeJsonParse, isJsonNullLiteral } from '../utils/security-utils.js';
 
 export const PrivacyService = {
   // Privacy settings key
@@ -324,7 +324,7 @@ export const PrivacyService = {
           // safeJsonParse also returns null for the literal 'null' — that
           // IS valid JSON and must stay null, not become the string "null".
           exportData.data[key] =
-            parsed === null && data.trim() !== 'null' ? data : parsed;
+            parsed === null && !isJsonNullLiteral(data) ? data : parsed;
         }
       }
 

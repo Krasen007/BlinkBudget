@@ -4,7 +4,7 @@
  */
 
 import { StorageService } from './storage.js';
-import { safeJsonParse } from '../utils/security-utils.js';
+import { safeJsonParse, isJsonNullLiteral } from '../utils/security-utils.js';
 
 const SETTINGS_EXCLUDED_KEYS = [
   'custom_categories',
@@ -823,7 +823,7 @@ export class DataIntegrityService {
           const value = localStorage.getItem(key);
           // safeJsonParse returns null for malformed JSON and for the
           // literal 'null' — only the latter is valid JSON.
-          if (safeJsonParse(value) === null && value.trim() !== 'null') {
+          if (safeJsonParse(value) === null && !isJsonNullLiteral(value)) {
             malformedKeys.push(key);
           }
         } catch {
@@ -884,7 +884,7 @@ export class DataIntegrityService {
           // Mirror the old try/catch fallback: non-JSON values are kept as
           // raw strings ('null' literal stays null, matching JSON.parse).
           settings[settingKey] =
-            parsed === null && value.trim() !== 'null' ? value : parsed;
+            parsed === null && !isJsonNullLiteral(value) ? value : parsed;
         } catch {
           settings[settingKey] = localStorage.getItem(key);
         }

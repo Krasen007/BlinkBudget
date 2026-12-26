@@ -1,7 +1,7 @@
 # BlinkBudget Security Hardening — Plan v2 (Lean)
 
 > [!NOTE]
-> **Scope:** Follow-up to [security-implementation-plan.md](security-implementation-plan.md) containing only the high-value items still open as of `2026-12-26`. Assumes the current product model: plaintext `localStorage` by design, zero new runtime dependencies, and one primary account per browser profile. Multi-account / shared-browser work is explicitly deferred below with clear revisit triggers.
+> **Scope:** Follow-up to the v1 `security-implementation-plan.md` (removed in `dfd0876`; see git history) containing only the high-value items still open as of `2026-12-26`. Assumes the current product model: plaintext `localStorage` by design, zero new runtime dependencies, and one primary account per browser profile. Multi-account / shared-browser work is explicitly deferred below with clear revisit triggers.
 
 ---
 
@@ -44,7 +44,7 @@ Verified against the repository (key commits: `bb07943`, `701388d`, `5c8d03e`, `
 
 ### Track 3 — Doc Cleanup
 
-- [ ] **Reconcile or archive v1 security plans** — [Security Implementation Plan for BlinkBudget.md](Security%20Implementation%20Plan%20for%20BlinkBudget.md) still cites `X-XSS-Protection: 1; mode=block`, omits `Cross-Origin-Resource-Policy: same-origin`, and references deleted filenames (`emergency-export-service.js`, `data-cleanup-service.js`); [security-implementation-plan.md](security-implementation-plan.md) has stale Phase 2/5/6 status notes. Point them to this v2 plan or archive/remove them once Track 1–2 are done.
+- [ ] **Reconcile or archive the v1 security plan** — [Security Implementation Plan for BlinkBudget.md](Security%20Implementation%20Plan%20for%20BlinkBudget.md) still cites `X-XSS-Protection: 1; mode=block`, omits `Cross-Origin-Resource-Policy: same-origin`, and references deleted filenames (`emergency-export-service.js`, `data-cleanup-service.js`). Point it to this v2 plan or archive/remove it once Track 1–2 are done. (`security-implementation-plan.md` was already deleted in `dfd0876`.)
 
 ---
 
