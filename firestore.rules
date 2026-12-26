@@ -1,9 +1,40 @@
 rules_version = '2';
 service cloud.firestore {
+  function isOwner(userId) {
+    return request.auth != null && request.auth.uid == userId;
+  }
+
+  // Subcollections the app actually writes under users/{userId}. Anything
+  // else is denied for read/create/update (least privilege); delete stays
+  // owner-wide below so account deletion can wipe stray legacy docs.
+  function isAllowedUserCollection(collectionId) {
+    return collectionId in [
+      'blinkbudget_transactions',
+      'blinkbudget_accounts',
+      'custom_categories',
+      'blink_settings',
+      'blinkbudget_investments',
+      'blinkbudget_goals',
+      'blinkbudget_budgets',
+      'backups'
+    ];
+  }
+
   match /databases/{database}/documents {
-    // User profile and settings
-    match /users/{userId}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+    // User profile document + allowlisted data subcollections
+    // (users/{userId}/{collectionId}/{docId}).
+    match /users/{userId} {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId);
+
+      match /{collectionId}/{docId} {
+        allow read, create, update: if isOwner(userId) &&
+          isAllowedUserCollection(collectionId);
+        // Owner may delete any own subcollection doc — required so the
+        // client-side account wipe can remove docs written under older,
+        // broader rules. Cross-user access is still denied by isOwner.
+        allow delete: if isOwner(userId);
+      }
     }
     
     // Transactions - enforce userId ownership and prevent userId modification.

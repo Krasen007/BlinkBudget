@@ -1,7 +1,7 @@
 # BlinkBudget Security Hardening — Implementation Plan
 
 > [!NOTE]
-> **Status: partially shipped — review each phase's status note before assuming work is pending.** Landed so far: Phase 0 release hygiene, the minimal Phase 1 identity gating, the Phase 3 `SessionResetCoordinator`, Phase 6 telemetry removal (companion plan entry G7), `scripts/verify-release.js` + CI checksum artifact, and the loud Snyk-skip warning. Still planned: Phase 2 namespace partitioning, Phase 4 rules tightening & cloud deletion, Phase 5 XSS hardening, and the remaining Phase 6 release checks (deploy-preview smoke). All review decisions are finalized:
+> **Status: partially shipped — review each phase's status note before assuming work is pending.** Landed so far: Phase 0 release hygiene, the minimal Phase 1 identity gating, the Phase 3 `SessionResetCoordinator`, Phase 4 rules tightening & cloud deletion, the Phase 6 telemetry removal (companion plan entry G7), `scripts/verify-release.js` + CI checksum artifact, and the loud Snyk-skip warning. Still planned: Phase 2 namespace partitioning, Phase 5 XSS hardening, and the remaining Phase 6 release checks (deploy-preview smoke). All review decisions are finalized:
 >
 > - **Keep `localStorage`** (no IndexedDB migration or encryption layer in this plan).
 > - **Do not modify existing Firestore transaction/document schemas**, legacy top-level collection rules, or `settings/{userId}` rules.
@@ -259,6 +259,9 @@ flowchart TD
 ## Phase 4 — Firestore Rules (`users/{userId}`), Cloud Account Deletion & Static Tests
 
 **Goal:** Fix `users/{userId}` and explicit `delete` rules (leaving legacy top-level collections and `settings/{userId}` unchanged), delete the user's Firestore documents during user-initiated account deletion, and expand [firestore-delete-rules.test.js](../tests/security/firestore-delete-rules.test.js) with zero new dependencies.
+
+> [!NOTE]
+> **Shipped (with trims).** `firestore.rules` now has `isOwner()`/`isAllowedUserCollection()` helpers, an explicit `users/{userId}` profile block, and a nested `/{collectionId}/{docId}` block restricting read/create/update to the 8 allowlisted collections. **Deviation:** `delete` is owner-wide on all subcollections (not allowlist-gated) so the client wipe can remove stray docs written under the old broad rule — cross-user access is still denied by `isOwner`. **Deploy note:** rules changes are inert until deployed to the Firebase console. `account-deletion-service.js` gained `stepDeleteCloudData()` (deletes the 9 known paths: profile + 7 `*/data` docs + `backups/daily_backup`, with a verify pass that re-deletes docs reappearing from in-flight pushes), `SyncService.suspendPushes()` (required — `stopAndReset()` alone cannot block pushes scheduled by the local deletes themselves), and `deleteUser` is skipped when `cloudDeletionIncomplete` so the wipe stays retryable. **Trimmed:** subcollection enumeration — `listCollections()` does not exist in the Firebase Web SDK (server-side only), so stray subcollections are undiscoverable client-side; they become unreadable under the new rules and need console/Admin cleanup. Tests: parser extended for `function`/`in [...]`/calls/strings; new `users/{userId}` + allowlist cases; new `tests/security/account-deletion-cloud.test.js` (8 tests).
 
 ### Current Defects Verified
 

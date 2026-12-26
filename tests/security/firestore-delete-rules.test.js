@@ -94,6 +94,43 @@ function parseRulesByPath(source) {
   return rulesByPath;
 }
 
+// Extract `function name(param, ...) { return <condition>; }` declarations.
+// Bodies are brace-matched; only the leading `return`/trailing `;` are
+// stripped — the body is evaluated by the same condition evaluator, so
+// nested calls/`in` lists work inside helpers too.
+function parseFunctions(source) {
+  const clean = stripComments(source);
+  const functions = {};
+  const fnHeader = /function\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)\s*\{/g;
+  let match;
+  while ((match = fnHeader.exec(clean)) !== null) {
+    const name = match[1];
+    const params = match[2]
+      .split(',')
+      .map(param => param.trim())
+      .filter(Boolean);
+    let depth = 1;
+    let i = fnHeader.lastIndex;
+    const bodyStart = i;
+    while (i < clean.length && depth > 0) {
+      if (clean[i] === '{') depth += 1;
+      else if (clean[i] === '}') depth -= 1;
+      i += 1;
+    }
+    if (depth !== 0) {
+      throw new Error(`Unbalanced braces in function ${name}`);
+    }
+    const body = clean
+      .slice(bodyStart, i - 1)
+      .trim()
+      .replace(/^return\s+/, '')
+      .replace(/;\s*$/, '');
+    functions[name] = { params, body };
+    fnHeader.lastIndex = i;
+  }
+  return functions;
+}
+
 function tokenizeCondition(condition) {
   const tokens = [];
   let i = 0;
@@ -109,7 +146,26 @@ function tokenizeCondition(condition) {
       i += 2;
       continue;
     }
-    if (ch === '(' || ch === ')' || ch === '.') {
+    if (ch === "'" || ch === '"') {
+      const quote = ch;
+      let j = i + 1;
+      let value = '';
+      while (j < condition.length && condition[j] !== quote) {
+        if (condition[j] === '\\') {
+          j += 1;
+          if (j >= condition.length) break;
+        }
+        value += condition[j];
+        j += 1;
+      }
+      if (j >= condition.length) {
+        throw new Error(`Unterminated string in condition: ${condition}`);
+      }
+      tokens.push({ type: 'string', value });
+      i = j + 1;
+      continue;
+    }
+    if ('()[],.'.includes(ch)) {
       tokens.push({ type: ch, value: ch });
       i += 1;
       continue;
@@ -154,7 +210,9 @@ function resolvePath(parts, context) {
 // Evaluate a Firestore boolean condition without `new Function`. Syntax errors
 // throw loudly so test bugs cannot masquerade as denials; runtime null or
 // missing-field lookups return `false`, matching Firestore fail-closed rules.
-function evaluateCondition(condition, context) {
+// `functions` maps helper names to { params, body } parsed from the rules
+// file; calls evaluate the body recursively with params bound in context.
+function evaluateCondition(condition, context, functions = {}) {
   const tokens = tokenizeCondition(condition);
   let pos = 0;
   const peek = () => tokens[pos];
@@ -173,6 +231,25 @@ function evaluateCondition(condition, context) {
       }
       return value;
     }
+    if (token.type === '[') {
+      const elements = [];
+      if (peek()?.type !== ']') {
+        while (true) {
+          elements.push(parsePrimary());
+          if (peek()?.type === ',') {
+            consume();
+            continue;
+          }
+          break;
+        }
+      }
+      const close = consume();
+      if (!close || close.type !== ']') {
+        throw new Error(`Expected ']' in condition: ${condition}`);
+      }
+      return () => elements.map(element => element());
+    }
+    if (token.type === 'string') return () => token.value;
     if (token.type !== 'ident') {
       throw new Error(
         `Unexpected token '${token.value}' in condition: ${condition}`
@@ -181,6 +258,38 @@ function evaluateCondition(condition, context) {
     if (token.value === 'true') return () => true;
     if (token.value === 'false') return () => false;
     if (token.value === 'null') return () => null;
+
+    // Function call: name(arg, ...) — args are primaries (paths/literals).
+    if (peek()?.type === '(') {
+      consume();
+      const args = [];
+      if (peek()?.type !== ')') {
+        while (true) {
+          args.push(parsePrimary());
+          if (peek()?.type === ',') {
+            consume();
+            continue;
+          }
+          break;
+        }
+      }
+      const close = consume();
+      if (!close || close.type !== ')') {
+        throw new Error(`Expected ')' after call args: ${condition}`);
+      }
+      return () => {
+        const fn = functions[token.value];
+        if (!fn) {
+          throw new RuleEvalError(`Unknown rule function: ${token.value}`);
+        }
+        const argValues = args.map(arg => arg());
+        const childContext = { ...context };
+        fn.params.forEach((param, index) => {
+          childContext[param] = argValues[index];
+        });
+        return evaluateCondition(fn.body, childContext, functions);
+      };
+    }
 
     const parts = [token.value];
     while (peek()?.type === '.') {
@@ -209,11 +318,31 @@ function evaluateCondition(condition, context) {
     return left;
   }
 
-  function parseAnd() {
+  // Membership: `x in [a, b]` or `key in map` — binds looser than ==/!=,
+  // tighter than &&/||, matching Firestore rules precedence closely enough
+  // for the helpers used here.
+  function parseIn() {
     let left = parseEquality();
+    while (peek()?.type === 'ident' && peek().value === 'in') {
+      consume();
+      const right = parsePrimary();
+      const prev = left;
+      left = () => {
+        const l = prev();
+        const r = right();
+        if (Array.isArray(r)) return r.includes(l);
+        if (r && typeof r === 'object') return l in r;
+        throw new RuleEvalError(`'in' right operand must be list or map`);
+      };
+    }
+    return left;
+  }
+
+  function parseAnd() {
+    let left = parseIn();
     while (peek()?.type === '&&') {
       consume();
-      const right = parseEquality();
+      const right = parseIn();
       const prev = left;
       left = () => Boolean(prev()) && Boolean(right());
     }
@@ -258,10 +387,10 @@ function getVerbConditions(rulesForPath, verb) {
   return aliases.flatMap(name => rulesForPath[name] || []);
 }
 
-function isAllowed(rulesForPath, verb, context) {
+function isAllowed(rulesForPath, verb, context, functions = {}) {
   const verbConditions = getVerbConditions(rulesForPath, verb);
   return verbConditions.some(condition =>
-    evaluateCondition(condition, context)
+    evaluateCondition(condition, context, functions)
   );
 }
 
@@ -272,6 +401,7 @@ const missingUserIdDoc = { data: { amount: 10 } };
 
 describe('Firestore security rules (firestore.rules)', () => {
   const rulesByPath = parseRulesByPath(rulesSource);
+  const functions = parseFunctions(rulesSource);
 
   for (const collection of ownedCollections) {
     const matchPath = `${DATABASE_ROOT}/${collection}/{${collection.slice(0, -1)}Id}`;
@@ -417,17 +547,82 @@ describe('Firestore security rules (firestore.rules)', () => {
           resource: null,
           request: { auth, resource: null },
         });
-        expect(isAllowed(rules, verb, ctx(ownerAuth))).toBe(true);
-        expect(isAllowed(rules, verb, ctx(otherAuth))).toBe(false);
-        expect(isAllowed(rules, verb, ctx(null))).toBe(false);
+        expect(isAllowed(rules, verb, ctx(ownerAuth), functions)).toBe(true);
+        expect(isAllowed(rules, verb, ctx(otherAuth), functions)).toBe(false);
+        expect(isAllowed(rules, verb, ctx(null), functions)).toBe(false);
       }
     };
 
-    it('users/{userId}/{document=**} allows only the matching user', () => {
-      expectUserScoped(
-        rulesByPath[`${DATABASE_ROOT}/users/{userId}/{document=**}`],
-        ['read', 'write', 'delete']
-      );
+    it('users/{userId} profile doc allows only the matching user', () => {
+      const rules = rulesByPath[`${DATABASE_ROOT}/users/{userId}`];
+      expectUserScoped(rules, ['read', 'create', 'update', 'delete']);
+    });
+
+    it('users/{userId}/{collectionId}/{docId} scopes access to allowlisted collections', () => {
+      const rules =
+        rulesByPath[`${DATABASE_ROOT}/users/{userId}/{collectionId}/{docId}`];
+      expect(rules).toBeDefined();
+
+      const subCtx = (auth, collectionId) => ({
+        userId: 'owner-user',
+        collectionId,
+        docId: 'data',
+        resource: null,
+        request: { auth, resource: null },
+      });
+
+      // Allowlisted collection: full CRUD for the owner only.
+      for (const verb of ['read', 'create', 'update', 'delete']) {
+        expect(
+          isAllowed(
+            rules,
+            verb,
+            subCtx(ownerAuth, 'blinkbudget_transactions'),
+            functions
+          )
+        ).toBe(true);
+        expect(
+          isAllowed(
+            rules,
+            verb,
+            subCtx(otherAuth, 'blinkbudget_transactions'),
+            functions
+          )
+        ).toBe(false);
+        expect(
+          isAllowed(
+            rules,
+            verb,
+            subCtx(null, 'blinkbudget_transactions'),
+            functions
+          )
+        ).toBe(false);
+      }
+
+      // backups/daily_backup is allowlisted too.
+      for (const verb of ['read', 'create', 'update', 'delete']) {
+        expect(
+          isAllowed(rules, verb, subCtx(ownerAuth, 'backups'), functions)
+        ).toBe(true);
+      }
+
+      // Non-allowlisted subcollection: read/create/update denied even for
+      // the owner; delete stays owner-wide so account deletion can wipe
+      // stray docs written under older rules.
+      for (const verb of ['read', 'create', 'update']) {
+        expect(
+          isAllowed(rules, verb, subCtx(ownerAuth, 'unknown'), functions)
+        ).toBe(false);
+      }
+      expect(
+        isAllowed(rules, 'delete', subCtx(ownerAuth, 'unknown'), functions)
+      ).toBe(true);
+      expect(
+        isAllowed(rules, 'delete', subCtx(otherAuth, 'unknown'), functions)
+      ).toBe(false);
+      expect(
+        isAllowed(rules, 'delete', subCtx(null, 'unknown'), functions)
+      ).toBe(false);
     });
 
     it('settings/{userId} is not overwritten by the default-deny rule', () => {

@@ -5,8 +5,14 @@
 
 import { AuthService } from '../auth-service.js';
 import { TransactionService } from '../transaction-service.js';
-import { getAuthInstance, initializeFirebase } from '../firebase-config.js';
+import { SyncService, SYNCED_DATA_TYPES } from '../sync-service.js';
+import {
+  getAuthInstance,
+  getDb,
+  initializeFirebase,
+} from '../firebase-config.js';
 import { deleteUser } from 'firebase/auth';
+import { doc, deleteDoc, getDoc } from 'firebase/firestore';
 
 export class AccountDeletionService {
   constructor() {
@@ -51,11 +57,26 @@ export class AccountDeletionService {
           investments: 0,
           budgets: 0,
           auditLogs: 0,
+          cloudDocuments: 0,
         },
         errors: [],
         warnings: [],
         success: false,
       };
+
+      // Stop cloud writes before touching any data: the local deletes below
+      // trigger per-record pushes that would recreate cloud docs after the
+      // deleteDoc sweep. Suspension (not just stopAndReset) is required —
+      // local deletes schedule NEW debounced pushes, and stopAndReset only
+      // clears ones already pending.
+      SyncService.stopAndReset();
+      SyncService.suspendPushes();
+      try {
+        const { BackupService } = await import('../backup-service.js');
+        await BackupService.teardown();
+      } catch (backupError) {
+        result.warnings.push(`Backup teardown failed: ${backupError.message}`);
+      }
 
       // Step 1: Create final data export (GDPR requirement)
       await this.stepCreateFinalExport(result, options);
@@ -63,13 +84,18 @@ export class AccountDeletionService {
       // Step 2: Delete user data from all services
       await this.stepDeleteUserData(result, options);
 
-      // Step 3: Clean up authentication data
+      // Step 3: Delete cloud documents before the Auth user — afterwards
+      // they would be permanently orphaned. Failure skips deleteUser so the
+      // wipe can be retried.
+      await this.stepDeleteCloudData(result, options);
+
+      // Step 4: Clean up authentication data
       await this.stepDeleteAuthData(result, options);
 
-      // Step 4: Verify deletion completion
+      // Step 5: Verify deletion completion
       await this.stepVerifyDeletion(result, options);
 
-      // Step 5: Final cleanup and logging
+      // Step 6: Final cleanup and logging
       await this.stepFinalizeDeletion(result, options);
 
       result.duration = Date.now() - startTime;
@@ -89,6 +115,9 @@ export class AccountDeletionService {
       this.deletionSteps.push(errorResult);
       throw error;
     } finally {
+      // Always restore push capability — on failure the user keeps their
+      // account and syncing must resume; on success the session ends anyway.
+      SyncService.resumePushes();
       this.deletionInProgress = false;
     }
   }
@@ -252,7 +281,109 @@ export class AccountDeletionService {
   }
 
   /**
-   * Step 3: Delete authentication data
+   * Step 3: Delete the user's Firestore documents before the Auth user —
+   * after deleteUser they would be permanently orphaned. Covers the profile
+   * doc, every synced users/{uid}/{dataType}/data doc, and
+   * users/{uid}/backups/daily_backup.
+   *
+   * Known limitation: the Web SDK cannot enumerate a document's
+   * subcollections (listCollections is Admin-SDK only), so stray
+   * subcollections written under older, broader rules cannot be discovered
+   * or deleted client-side. They become unreadable under the tightened
+   * rules and need Firebase console/Admin cleanup for full erasure.
+   */
+  async stepDeleteCloudData(result, _options) {
+    const step = {
+      name: 'Cloud Data Deletion',
+      status: 'running',
+      startTime: Date.now(),
+    };
+
+    try {
+      const userId = AuthService.getConfirmedUid();
+
+      if (!userId) {
+        const { firebaseStatus } = await import('../firebase-config.js');
+        if (firebaseStatus.isInitialized && firebaseStatus.canUseAuth) {
+          // Auth is live but identity cannot be confirmed — deleting blind
+          // risks hitting the wrong scope; fail so deleteUser is skipped.
+          throw new Error(
+            'Confirmed user identity unavailable; cannot delete cloud data'
+          );
+        }
+        // Firebase never initialized (local-only mode): no cloud data exists.
+        step.status = 'completed';
+        step.skipped = 'firebase-unavailable';
+        result.warnings.push(
+          'Cloud data deletion skipped: Firebase not initialized'
+        );
+      } else {
+        const userDocRef = doc(getDb(), 'users', userId);
+        const knownRefs = [
+          ...SYNCED_DATA_TYPES.map(dataType =>
+            doc(userDocRef, dataType, 'data')
+          ),
+          doc(userDocRef, 'backups', 'daily_backup'),
+          userDocRef,
+        ];
+
+        let deleted = 0;
+        const failures = [];
+        for (const ref of knownRefs) {
+          try {
+            await deleteDoc(ref);
+            deleted++;
+          } catch (error) {
+            // Deleting a missing doc is an idempotent success.
+            if (error?.code === 'not-found') {
+              deleted++;
+            } else {
+              failures.push(`${ref.path}: ${error.code || error.message}`);
+            }
+          }
+        }
+
+        // In-flight race guard: a setDoc that passed its epoch check just
+        // before push suspension can still land after the sweep. Re-check
+        // every known path once and retry any doc that reappeared.
+        for (const ref of knownRefs) {
+          try {
+            const snap = await getDoc(ref);
+            if (snap.exists()) {
+              await deleteDoc(ref);
+            }
+          } catch (error) {
+            failures.push(`verify ${ref.path}: ${error.code || error.message}`);
+          }
+        }
+
+        result.dataDeleted.cloudDocuments = deleted;
+        step.documentsDeleted = deleted;
+
+        if (failures.length > 0) {
+          result.cloudDeletionIncomplete = true;
+          result.errors.push(
+            `Cloud data deletion incomplete: ${failures.join('; ')}`
+          );
+          step.status = 'failed';
+          step.failures = failures;
+        } else {
+          step.status = 'completed';
+        }
+      }
+    } catch (error) {
+      result.cloudDeletionIncomplete = true;
+      step.status = 'failed';
+      step.error = error.message;
+      result.errors.push(`Cloud data deletion failed: ${error.message}`);
+    }
+
+    step.endTime = Date.now();
+    result.steps.push(step);
+  }
+
+  /**
+   * Step 4: Delete authentication data
    */
   async stepDeleteAuthData(result, _options) {
     const step = {
@@ -264,7 +395,17 @@ export class AccountDeletionService {
     try {
       const user = AuthService.user;
 
-      if (user && getAuthInstance()) {
+      if (result.cloudDeletionIncomplete) {
+        // Keep the Auth user so the surviving cloud documents remain
+        // reachable — deleting it now would orphan them permanently and
+        // make the wipe unrepeatable. Session stays intact for retry.
+        step.status = 'failed';
+        step.error = 'Skipped: cloud data deletion incomplete';
+        result.authDeleted = false;
+        result.errors.push(
+          'Auth deletion skipped: cloud documents could not all be removed. Retry account deletion when online.'
+        );
+      } else if (user && getAuthInstance()) {
         console.log(
           '[AccountDeletion] Attempting to delete Firebase user:',
           user.uid
@@ -315,26 +456,28 @@ export class AccountDeletionService {
         result.warnings.push('No authenticated user found for deletion');
       }
 
-      // Clear auth-related localStorage
-      const authKeys = Object.keys(localStorage).filter(
-        key =>
-          key.includes('auth') ||
-          key.includes('token') ||
-          key.includes('session')
-      );
+      if (!result.cloudDeletionIncomplete) {
+        // Clear auth-related localStorage
+        const authKeys = Object.keys(localStorage).filter(
+          key =>
+            key.includes('auth') ||
+            key.includes('token') ||
+            key.includes('session')
+        );
 
-      for (const key of authKeys) {
-        localStorage.removeItem(key);
+        for (const key of authKeys) {
+          localStorage.removeItem(key);
+        }
+
+        // Clear session storage
+        if (typeof sessionStorage !== 'undefined') {
+          sessionStorage.clear();
+        }
+
+        step.status = 'completed';
+        step.authKeysCleared = authKeys.length;
+        step.firebaseAccountDeleted = result.authDeleted;
       }
-
-      // Clear session storage
-      if (typeof sessionStorage !== 'undefined') {
-        sessionStorage.clear();
-      }
-
-      step.status = 'completed';
-      step.authKeysCleared = authKeys.length;
-      step.firebaseAccountDeleted = result.authDeleted;
     } catch (error) {
       console.error('[AccountDeletion] Auth deletion failed:', error);
 

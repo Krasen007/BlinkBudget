@@ -19,9 +19,10 @@ const stripForeignOwned = (data, uid) => {
 };
 
 // Data types synced under users/{uid}/{dataType}/data. Single source for
-// pull, realtime listeners, deferred warm-up replay, and reset-time
-// `${dataType}_lastLocalUpdate` marker cleanup.
-const SYNCED_DATA_TYPES = [
+// pull, realtime listeners, deferred warm-up replay, reset-time
+// `${dataType}_lastLocalUpdate` marker cleanup, and the account-deletion
+// cloud wipe (which deletes users/{uid}/{dataType}/data for each key).
+export const SYNCED_DATA_TYPES = [
   STORAGE_KEYS.TRANSACTIONS,
   STORAGE_KEYS.ACCOUNTS,
   STORAGE_KEYS.CUSTOM_CATEGORIES,
@@ -59,6 +60,19 @@ export const SyncService = {
   _debounceTimeouts: new Map(), // Track active debounces per dataType
   _pendingPullPromise: null, // Track pending pull to prevent duplicates
   _deferredPushes: new Map(), // dataType -> data while auth unresolved
+  // Set during account deletion: local wipes trigger per-record pushes that
+  // would otherwise recreate cloud docs after the explicit deleteDoc sweep.
+  // stopAndReset() only clears pending work — it cannot block pushes
+  // scheduled afterwards, so deletion suspends them explicitly.
+  pushesSuspended: false,
+
+  suspendPushes() {
+    this.pushesSuspended = true;
+  },
+
+  resumePushes() {
+    this.pushesSuspended = false;
+  },
 
   stopSync() {
     this.unsubscribes.forEach(unsub => unsub());
@@ -97,6 +111,7 @@ export const SyncService = {
   },
 
   async pushToCloud(dataType, data) {
+    if (this.pushesSuspended) return;
     const userId = AuthService.getConfirmedUid();
     if (!userId) {
       // Auth still resolving: defer instead of dropping so writes made during

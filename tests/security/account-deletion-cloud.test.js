@@ -1,0 +1,319 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { deleteDoc, getDoc } from 'firebase/firestore';
+import { deleteUser } from 'firebase/auth';
+import { AuthService } from '../../src/core/auth-service.js';
+import { SyncService } from '../../src/core/sync-service.js';
+import { BackupService } from '../../src/core/backup-service.js';
+import { firebaseStatus } from '../../src/core/firebase-config.js';
+
+// --- Module mocks (hoisted by Vitest) ---
+
+// doc() builds path-bearing refs so assertions can check exact Firestore
+// paths; parent refs contribute their .path prefix.
+vi.mock('firebase/firestore', () => {
+  const makeRef = (...args) => {
+    const parent = args[0];
+    const segs =
+      parent && typeof parent === 'object' && parent.path
+        ? parent.path.split('/').filter(Boolean)
+        : [];
+    const strs = args.slice(1).filter(a => typeof a === 'string');
+    return { path: [...segs, ...strs].join('/') };
+  };
+  return {
+    doc: vi.fn((...args) => makeRef(...args)),
+    deleteDoc: vi.fn(async () => {}),
+    getDoc: vi.fn(async () => ({ exists: () => false })),
+  };
+});
+
+vi.mock('firebase/auth', () => ({
+  deleteUser: vi.fn(async () => {}),
+}));
+
+vi.mock('../../src/core/firebase-config.js', () => ({
+  getAuthInstance: () => ({ currentUser: { uid: 'user-1' } }),
+  initializeFirebase: vi.fn(),
+  getDb: () => ({}),
+  firebaseStatus: { isInitialized: true, canUseAuth: true },
+  resetFirestoreCache: vi.fn(async () => {}),
+}));
+
+vi.mock('../../src/core/auth-service.js', () => ({
+  AuthService: {
+    isAuthenticated: () => true,
+    getUserId: () => 'user-1',
+    getUserEmail: () => 'user@example.com',
+    getConfirmedUid: vi.fn(() => 'user-1'),
+    user: { uid: 'user-1', email: 'user@example.com' },
+    logout: vi.fn(async () => {}),
+  },
+}));
+
+vi.mock('../../src/core/sync-service.js', () => ({
+  SyncService: {
+    stopAndReset: vi.fn(),
+    suspendPushes: vi.fn(),
+    resumePushes: vi.fn(),
+    stopSync: vi.fn(),
+    pushToCloud: vi.fn(),
+    pushToCloudSafe: vi.fn(),
+    pullFromCloud: vi.fn(),
+  },
+  SYNCED_DATA_TYPES: [
+    'blinkbudget_transactions',
+    'blinkbudget_accounts',
+    'custom_categories',
+    'blink_settings',
+    'blinkbudget_investments',
+    'blinkbudget_goals',
+    'blinkbudget_budgets',
+  ],
+}));
+
+vi.mock('../../src/core/transaction-service.js', () => ({
+  TransactionService: {
+    getAll: vi.fn(() => []),
+    remove: vi.fn(),
+    clear: vi.fn(),
+  },
+}));
+
+vi.mock('../../src/core/backup-service.js', () => ({
+  BackupService: {
+    teardown: vi.fn(async () => {}),
+    createEmergencyExport: vi.fn(async () => ({
+      success: true,
+      filename: 'export.json',
+      size: 10,
+      downloadUrl: '#',
+      dataCount: 0,
+    })),
+  },
+}));
+
+class LocalStorageMock {
+  constructor() {
+    this.store = {};
+  }
+  clear() {
+    this.store = {};
+  }
+  getItem(key) {
+    return this.store[key] ?? null;
+  }
+  setItem(key, value) {
+    this.store[key] = String(value);
+  }
+  removeItem(key) {
+    delete this.store[key];
+  }
+  get length() {
+    return Object.keys(this.store).length;
+  }
+  key(index) {
+    return Object.keys(this.store)[index] ?? null;
+  }
+}
+
+const KNOWN_CLOUD_PATHS = [
+  'users/user-1',
+  'users/user-1/backups/daily_backup',
+  'users/user-1/blinkbudget_transactions/data',
+  'users/user-1/blinkbudget_accounts/data',
+  'users/user-1/custom_categories/data',
+  'users/user-1/blink_settings/data',
+  'users/user-1/blinkbudget_investments/data',
+  'users/user-1/blinkbudget_goals/data',
+  'users/user-1/blinkbudget_budgets/data',
+];
+
+const emptyResult = () => ({
+  steps: [],
+  dataDeleted: {
+    transactions: 0,
+    accounts: 0,
+    settings: 0,
+    goals: 0,
+    investments: 0,
+    budgets: 0,
+    auditLogs: 0,
+    cloudDocuments: 0,
+  },
+  errors: [],
+  warnings: [],
+});
+
+const deletedPaths = () =>
+  vi.mocked(deleteDoc).mock.calls.map(([ref]) => ref.path);
+
+describe('AccountDeletionService cloud wipe', () => {
+  const storage = new LocalStorageMock();
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubGlobal('localStorage', storage);
+    storage.clear();
+    vi.mocked(AuthService.getConfirmedUid).mockReturnValue('user-1');
+    firebaseStatus.isInitialized = true;
+    firebaseStatus.canUseAuth = true;
+    vi.mocked(deleteDoc).mockImplementation(async () => {});
+    vi.mocked(getDoc).mockImplementation(async () => ({
+      exists: () => false,
+    }));
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const load = async () =>
+    (await import('../../src/core/Account/account-deletion-service.js'))
+      .accountDeletionService;
+
+  it('deletes every known cloud document before deleteUser', async () => {
+    const service = await load();
+    const result = emptyResult();
+
+    await service.stepDeleteCloudData(result, {});
+    await service.stepDeleteAuthData(result, {});
+
+    expect(deletedPaths().sort()).toEqual([...KNOWN_CLOUD_PATHS].sort());
+    expect(result.dataDeleted.cloudDocuments).toBe(KNOWN_CLOUD_PATHS.length);
+    expect(result.cloudDeletionIncomplete).toBeUndefined();
+
+    const lastDocDelete = Math.max(
+      ...vi.mocked(deleteDoc).mock.invocationCallOrder
+    );
+    expect(vi.mocked(deleteUser).mock.invocationCallOrder[0]).toBeGreaterThan(
+      lastDocDelete
+    );
+    expect(result.authDeleted).toBe(true);
+  });
+
+  it('re-deletes a document that reappears during the verify pass', async () => {
+    const reappeared = 'users/user-1/blinkbudget_transactions/data';
+    vi.mocked(getDoc).mockImplementation(async ref => ({
+      exists: () => ref.path === reappeared,
+    }));
+    const service = await load();
+    const result = emptyResult();
+
+    await service.stepDeleteCloudData(result, {});
+
+    const txDeletes = deletedPaths().filter(path => path === reappeared);
+    expect(txDeletes).toHaveLength(2);
+    expect(result.cloudDeletionIncomplete).toBeUndefined();
+  });
+
+  it('records failures, marks incomplete, and skips deleteUser', async () => {
+    vi.mocked(deleteDoc).mockRejectedValueOnce(
+      Object.assign(new Error('denied'), { code: 'permission-denied' })
+    );
+    const service = await load();
+    const result = emptyResult();
+
+    await service.stepDeleteCloudData(result, {});
+    expect(result.cloudDeletionIncomplete).toBe(true);
+    expect(result.errors.length).toBeGreaterThan(0);
+
+    await service.stepDeleteAuthData(result, {});
+    expect(deleteUser).not.toHaveBeenCalled();
+    expect(result.authDeleted).toBe(false);
+    expect(result.errors.some(e => e.includes('Auth deletion skipped'))).toBe(
+      true
+    );
+  });
+
+  it('treats not-found deletes as already deleted', async () => {
+    vi.mocked(deleteDoc).mockRejectedValue(
+      Object.assign(new Error('missing'), { code: 'not-found' })
+    );
+    const service = await load();
+    const result = emptyResult();
+
+    await service.stepDeleteCloudData(result, {});
+    expect(result.cloudDeletionIncomplete).toBeUndefined();
+    expect(result.errors).toEqual([]);
+  });
+
+  it('fails closed when Firebase is live but identity is unconfirmed', async () => {
+    vi.mocked(AuthService.getConfirmedUid).mockReturnValue(null);
+    const service = await load();
+    const result = emptyResult();
+
+    await service.stepDeleteCloudData(result, {});
+    expect(result.cloudDeletionIncomplete).toBe(true);
+    expect(deleteDoc).not.toHaveBeenCalled();
+
+    await service.stepDeleteAuthData(result, {});
+    expect(deleteUser).not.toHaveBeenCalled();
+  });
+
+  it('skips cloud deletion cleanly when Firebase was never initialized', async () => {
+    vi.mocked(AuthService.getConfirmedUid).mockReturnValue(null);
+    firebaseStatus.isInitialized = false;
+    firebaseStatus.canUseAuth = false;
+    const service = await load();
+    const result = emptyResult();
+
+    await service.stepDeleteCloudData(result, {});
+    expect(deleteDoc).not.toHaveBeenCalled();
+    expect(result.cloudDeletionIncomplete).toBeUndefined();
+    expect(result.warnings.length).toBeGreaterThan(0);
+  });
+
+  it('preserves the requires-recent-login contract', async () => {
+    vi.mocked(deleteUser).mockRejectedValueOnce(
+      Object.assign(new Error('recent login required'), {
+        code: 'auth/requires-recent-login',
+      })
+    );
+    const service = await load();
+    const result = emptyResult();
+
+    await service.stepDeleteCloudData(result, {});
+    await service.stepDeleteAuthData(result, {});
+
+    expect(result.requiresReauth).toBe(true);
+    expect(result.authDeleted).toBe(false);
+  });
+
+  it('stops sync, suspends pushes before local deletes, and resumes after', async () => {
+    const service = await load();
+    vi.spyOn(service, 'stepCreateFinalExport').mockResolvedValue();
+    vi.spyOn(service, 'stepDeleteUserData').mockResolvedValue();
+    vi.spyOn(service, 'stepDeleteCloudData').mockResolvedValue();
+    vi.spyOn(service, 'stepDeleteAuthData').mockResolvedValue();
+    vi.spyOn(service, 'stepVerifyDeletion').mockResolvedValue();
+    vi.spyOn(service, 'stepFinalizeDeletion').mockResolvedValue();
+
+    const result = await service.initiateAccountDeletion();
+
+    expect(SyncService.stopAndReset).toHaveBeenCalledTimes(1);
+    expect(SyncService.suspendPushes).toHaveBeenCalledTimes(1);
+    expect(SyncService.resumePushes).toHaveBeenCalledTimes(1);
+    expect(BackupService.teardown).toHaveBeenCalledTimes(1);
+
+    const suspendOrder = vi.mocked(SyncService.suspendPushes).mock
+      .invocationCallOrder[0];
+    const localDeleteOrder =
+      service.stepDeleteUserData.mock.invocationCallOrder[0];
+    const cloudDeleteOrder =
+      service.stepDeleteCloudData.mock.invocationCallOrder[0];
+    const authDeleteOrder =
+      service.stepDeleteAuthData.mock.invocationCallOrder[0];
+    const resumeOrder = vi.mocked(SyncService.resumePushes).mock
+      .invocationCallOrder[0];
+
+    expect(suspendOrder).toBeLessThan(localDeleteOrder);
+    expect(localDeleteOrder).toBeLessThan(cloudDeleteOrder);
+    expect(cloudDeleteOrder).toBeLessThan(authDeleteOrder);
+    expect(resumeOrder).toBeGreaterThan(authDeleteOrder);
+    expect(result.success).toBe(true);
+  });
+});
