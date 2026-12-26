@@ -9,6 +9,8 @@
  * - Mutex to prevent TOCTOU races
  */
 
+import { safeJsonParse } from '../../utils/security-utils.js';
+
 const CACHE_PREFIX = 'blinkbudget_analytics_';
 const CACHE_VERSION = '1.0.0';
 
@@ -111,7 +113,8 @@ export class AnalyticsCache {
 
       if (!cached) return null;
 
-      const cacheEntry = JSON.parse(cached);
+      const cacheEntry = safeJsonParse(cached);
+      if (!cacheEntry) return null;
       const now = Date.now();
 
       // Check TTL
@@ -163,10 +166,10 @@ export class AnalyticsCache {
               try {
                 const value = localStorage.getItem(storageKey);
                 if (value) {
-                  const parsed = JSON.parse(value);
+                  const parsed = safeJsonParse(value);
                   entries.push({
                     key: storageKey,
-                    timestamp: parsed.timestamp || 0,
+                    timestamp: parsed?.timestamp || 0,
                   });
                 }
               } catch {

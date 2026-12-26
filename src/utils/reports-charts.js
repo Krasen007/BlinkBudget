@@ -10,6 +10,7 @@ import { formatCurrency } from './financial-planning-helpers.js';
 import { Router } from '../core/router.js';
 import { NavigationState } from '../core/navigation-state.js';
 import { CustomCategoryService } from '../core/custom-category-service.js';
+import { sanitizeColor } from './security-utils.js';
 
 // Resolve CSS custom properties to computed color strings usable by Canvas/Chart.js
 function resolveCssVarColor(varName, alpha) {
@@ -842,7 +843,9 @@ export function getColorForCategory(categoryName) {
     const customCategories = CustomCategoryService.getAll();
     const custom = customCategories.find(c => c.name === categoryName);
     if (custom?.color) {
-      return custom.color;
+      // Stored colors predate validation — re-sanitize at the chokepoint so
+      // legacy/imported values can't carry CSS breakout into chart styles.
+      return sanitizeColor(custom.color, COLORS.TEXT_MUTED);
     }
   } catch {
     // Fall through if categories are unavailable during early init/tests

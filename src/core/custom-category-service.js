@@ -8,7 +8,7 @@ import { STORAGE_KEYS } from '../utils/constants.js';
 import { SyncService } from './sync-service.js';
 import { AuthService } from './auth-service.js';
 import { generateId } from '../utils/id-utils.js';
-import { safeJsonParse } from '../utils/security-utils.js';
+import { safeJsonParse, sanitizeColor } from '../utils/security-utils.js';
 import { TransactionService } from './transaction-service.js';
 
 const CUSTOM_CATEGORIES_KEY =
@@ -374,7 +374,7 @@ export const CustomCategoryService = {
       id: generateId(),
       name: categoryData.name.trim(),
       type: categoryData.type || 'expense',
-      color: categoryData.color || this.generateDefaultColor(),
+      color: sanitizeColor(categoryData.color, this.generateDefaultColor()),
       icon: categoryData.icon || 'default',
       description: categoryData.description || '',
       isCustom: true,
@@ -436,6 +436,13 @@ export const CustomCategoryService = {
       sanitizedUpdates.showAsCheckbox = false;
     } else if (sanitizedUpdates.showAsCheckbox !== undefined) {
       sanitizedUpdates.showAsCheckbox = !!sanitizedUpdates.showAsCheckbox;
+    }
+
+    if (sanitizedUpdates.color !== undefined) {
+      sanitizedUpdates.color = sanitizeColor(
+        sanitizedUpdates.color,
+        categories[index].color
+      );
     }
 
     const previousCategory = categories[index];

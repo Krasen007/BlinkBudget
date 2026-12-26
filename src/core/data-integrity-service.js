@@ -4,6 +4,7 @@
  */
 
 import { StorageService } from './storage.js';
+import { safeJsonParse } from '../utils/security-utils.js';
 
 const SETTINGS_EXCLUDED_KEYS = [
   'custom_categories',
@@ -820,7 +821,11 @@ export class DataIntegrityService {
       if (key && key.startsWith('blinkbudget_')) {
         try {
           const value = localStorage.getItem(key);
-          JSON.parse(value);
+          // safeJsonParse returns null for malformed JSON and for the
+          // literal 'null' — only the latter is valid JSON.
+          if (safeJsonParse(value) === null && value.trim() !== 'null') {
+            malformedKeys.push(key);
+          }
         } catch {
           malformedKeys.push(key);
         }
@@ -875,7 +880,11 @@ export class DataIntegrityService {
 
         try {
           const value = localStorage.getItem(key);
-          settings[settingKey] = JSON.parse(value);
+          const parsed = safeJsonParse(value);
+          // Mirror the old try/catch fallback: non-JSON values are kept as
+          // raw strings ('null' literal stays null, matching JSON.parse).
+          settings[settingKey] =
+            parsed === null && value.trim() !== 'null' ? value : parsed;
         } catch {
           settings[settingKey] = localStorage.getItem(key);
         }

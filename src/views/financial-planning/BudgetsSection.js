@@ -22,6 +22,7 @@ import { BudgetPlanner } from '../../core/budget-planner.js';
 import { ProgressiveEmptyState } from '../../components/ProgressiveEmptyState.js';
 import { showErrorToast } from '../../utils/toast-notifications.js';
 import { openConfirmDialog } from '../../utils/confirm-dialog-loader.js';
+import { safeJsonParse } from '../../utils/security-utils.js';
 
 const MIN_TRANSACTIONS_FOR_SUGGESTIONS = 30;
 
@@ -75,7 +76,7 @@ export const BudgetsSection = async planningData => {
       const raw = localStorage.getItem(
         STORAGE_KEYS.BUDGET_DISMISSED_SUGGESTIONS
       );
-      return new Set(raw ? JSON.parse(raw) : []);
+      return new Set(raw ? safeJsonParse(raw) || [] : []);
     } catch {
       return new Set();
     }
@@ -94,7 +95,7 @@ export const BudgetsSection = async planningData => {
       const raw = localStorage.getItem(
         STORAGE_KEYS.BUDGET_DISMISSED_SUGGESTIONS
       );
-      const latest = new Set(raw ? JSON.parse(raw) : []);
+      const latest = new Set(raw ? safeJsonParse(raw) || [] : []);
       if (dismissed) {
         latest.add(category);
       } else {

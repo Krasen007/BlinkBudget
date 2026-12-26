@@ -4,6 +4,8 @@
  * Implements GDPR data minimization principles and privacy controls
  */
 
+import { safeJsonParse } from '../utils/security-utils.js';
+
 export const PrivacyService = {
   // Privacy settings key
   PRIVACY_SETTINGS_KEY: 'blinkbudget_privacy_settings',
@@ -37,8 +39,9 @@ export const PrivacyService = {
   getPrivacySettings() {
     try {
       const settings = localStorage.getItem(this.PRIVACY_SETTINGS_KEY);
-      return settings
-        ? { ...this.defaultSettings, ...JSON.parse(settings) }
+      const parsed = settings ? safeJsonParse(settings) : null;
+      return parsed && typeof parsed === 'object'
+        ? { ...this.defaultSettings, ...parsed }
         : { ...this.defaultSettings };
     } catch (error) {
       console.warn('Failed to load privacy settings:', error);
@@ -192,7 +195,8 @@ export const PrivacyService = {
       const data = localStorage.getItem(storageKey);
       if (!data) return;
 
-      const parsed = JSON.parse(data);
+      const parsed = safeJsonParse(data);
+      if (parsed === null) return;
       let cleaned;
 
       if (Array.isArray(parsed)) {
@@ -244,16 +248,24 @@ export const PrivacyService = {
       // Count transactions
       const transactions = localStorage.getItem('blinkbudget_transactions');
       if (transactions) {
-        const parsed = JSON.parse(transactions);
-        summary.transactions = Array.isArray(parsed) ? parsed.length : 1;
+        const parsed = safeJsonParse(transactions);
+        summary.transactions = parsed
+          ? Array.isArray(parsed)
+            ? parsed.length
+            : 1
+          : 0;
         summary.totalSize += transactions.length;
       }
 
       // Count audit logs
       const auditLogs = localStorage.getItem('blinkbudget_audit_logs');
       if (auditLogs) {
-        const parsed = JSON.parse(auditLogs);
-        summary.auditLogs = Array.isArray(parsed) ? parsed.length : 1;
+        const parsed = safeJsonParse(auditLogs);
+        summary.auditLogs = parsed
+          ? Array.isArray(parsed)
+            ? parsed.length
+            : 1
+          : 0;
         summary.totalSize += auditLogs.length;
       }
 
@@ -307,11 +319,11 @@ export const PrivacyService = {
       for (const key of storageKeys) {
         const data = localStorage.getItem(key);
         if (data) {
-          try {
-            exportData.data[key] = JSON.parse(data);
-          } catch {
-            exportData.data[key] = data;
-          }
+          const parsed = safeJsonParse(data);
+          // Fall back to the raw string when the value is not valid JSON
+          // (safeJsonParse also returns null for the literal 'null', which
+          // is still exported as the raw string — equivalent for consumers).
+          exportData.data[key] = parsed === null ? data : parsed;
         }
       }
 

@@ -23,7 +23,7 @@ describe('Security Validation Tests', () => {
       const testCases = [
         {
           input: '<script>alert("XSS")</script>Hello',
-          expected: 'alert("XSS")Hello',
+          expected: 'Hello',
         },
         { input: '<div>Content</div>', expected: 'Content' },
         { input: '<img src=x onerror=alert(1)>Test', expected: 'Test' },
@@ -49,7 +49,7 @@ describe('Security Validation Tests', () => {
         { input: '<div>Hello</div>', expected: '&lt;div&gt;Hello&lt;/div&gt;' },
         {
           input: '<script>alert("XSS")</script>',
-          expected: '&lt;script&gt;alert("XSS")&lt;/script&gt;',
+          expected: '&lt;script&gt;alert(&quot;XSS&quot;)&lt;/script&gt;',
         },
         { input: '&lt;test&gt;', expected: '&amp;lt;test&amp;gt;' },
       ];
@@ -136,10 +136,10 @@ describe('Security Validation Tests', () => {
       const dangerousJson = '{"__proto__": {"isAdmin": true}}';
       const result = safeJsonParse(dangerousJson);
 
-      // The function should parse it and handle dangerous keys appropriately
       expect(result).toBeDefined();
-      // The actual behavior depends on the implementation - just ensure it doesn't crash
       expect(typeof result).toBe('object');
+      expect(Object.prototype.isAdmin).toBeUndefined();
+      expect(Object.hasOwn(result, '__proto__')).toBe(false);
     });
   });
 

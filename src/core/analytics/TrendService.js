@@ -5,6 +5,7 @@
  */
 
 import { TRANSACTION_TYPES } from '../../utils/constants.js';
+import { safeJsonParse } from '../../utils/security-utils.js';
 
 const STORAGE_KEY = 'blinkbudget_trend_data';
 
@@ -18,7 +19,7 @@ export class TrendService {
       if (typeof localStorage !== 'undefined' && localStorage) {
         const data = localStorage.getItem(STORAGE_KEY);
         this.persistedData = data
-          ? JSON.parse(data)
+          ? safeJsonParse(data) || { lastAnalysisDate: null }
           : { lastAnalysisDate: null };
       } else {
         this.persistedData = { lastAnalysisDate: null };

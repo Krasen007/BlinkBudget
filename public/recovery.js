@@ -19,6 +19,26 @@ const LABELS = Object.freeze({
 });
 const PRODUCTION_ORIGIN = 'https://blinkbudget.netlify.app';
 
+// Standalone safe JSON parse (this file ships without bundler imports):
+// strips __proto__/constructor/prototype keys recursively so a poisoned
+// localStorage value cannot pollute Object.prototype through the snapshot.
+const parseJsonSafe = raw => {
+  const parsed = JSON.parse(raw);
+  const sanitize = value => {
+    if (value === null || typeof value !== 'object') return value;
+    if (Array.isArray(value)) return value.map(sanitize);
+    const clean = {};
+    for (const key of Object.keys(value)) {
+      if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+        continue;
+      }
+      clean[key] = sanitize(value[key]);
+    }
+    return clean;
+  };
+  return sanitize(parsed);
+};
+
 export const collectRecoverySnapshot = (
   storage = localStorage,
   origin = location.origin,
@@ -35,7 +55,7 @@ export const collectRecoverySnapshot = (
 
     let parsed;
     try {
-      parsed = JSON.parse(raw);
+      parsed = parseJsonSafe(raw);
     } catch {
       return {
         key,

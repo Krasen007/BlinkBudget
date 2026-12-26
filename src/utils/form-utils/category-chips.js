@@ -8,6 +8,7 @@ import { validateAmountField } from './validation.js';
 import { handleFormSubmit, resolveSubmitDateValue } from './submission.js';
 import { ClickTracker } from '../../core/click-tracking-service.js';
 import { CustomCategoryService } from '../../core/custom-category-service.js';
+import { sanitizeColor } from '../security-utils.js';
 
 /**
  * Create a single category/account chip
@@ -27,6 +28,10 @@ const createCategoryChip = options => {
     onClick = null,
     title = null,
   } = options;
+
+  // Category colors come from storage/imports — never let them carry CSS
+  // breakout into the chip's inline style assignments below.
+  const safeColor = sanitizeColor(color, 'var(--color-primary)');
 
   const chip = document.createElement('button');
   chip.type = 'button';
@@ -76,8 +81,8 @@ const createCategoryChip = options => {
     'touchstart',
     () => {
       // eslint-disable-next-line local/no-raw-style-values -- dynamic category-color glow; 20px blur has no token and snapping changes the press feedback
-      chip.style.boxShadow = `0 ${SPACING.XS} 20px ${color}60`;
-      chip.style.border = `var(--border-width) solid ${color}`;
+      chip.style.boxShadow = `0 ${SPACING.XS} 20px ${safeColor}60`;
+      chip.style.border = `var(--border-width) solid ${safeColor}`;
     },
     { passive: true }
   );
@@ -107,9 +112,9 @@ const createCategoryChip = options => {
   // Hover effects for desktop
   chip.addEventListener('mouseenter', () => {
     if (!isSelected) {
-      chip.style.border = `var(--border-width) solid ${color}`;
-      chip.style.color = color;
-      chip.style.boxShadow = `0 0 ${SPACING.SM} ${color}40`;
+      chip.style.border = `var(--border-width) solid ${safeColor}`;
+      chip.style.color = safeColor;
+      chip.style.boxShadow = `0 0 ${SPACING.SM} ${safeColor}40`;
     }
   });
 

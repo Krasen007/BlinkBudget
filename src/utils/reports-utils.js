@@ -6,6 +6,7 @@
  */
 
 import { formatDateForDisplay } from './date-utils.js';
+import { safeJsonParse } from './security-utils.js';
 
 /**
  * Get today's time period
@@ -227,7 +228,9 @@ export function validateAnalyticsData(data) {
  */
 export function sanitizeAnalyticsData(data) {
   const source = data && typeof data === 'object' ? data : {};
-  const sanitized = JSON.parse(JSON.stringify(source));
+  // Deep clone via JSON round-trip; safeJsonParse additionally strips
+  // __proto__/constructor/prototype keys from the clone.
+  const sanitized = safeJsonParse(JSON.stringify(source)) || {};
 
   if (!Array.isArray(sanitized.transactions)) {
     sanitized.transactions = [];

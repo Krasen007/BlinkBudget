@@ -4,7 +4,7 @@
 
 import { CustomCategoryService } from '../../core/custom-category-service.js';
 import { STORAGE_KEYS } from '../../utils/constants.js';
-import { sanitizeInput } from '../security-utils.js';
+import { sanitizeInput, sanitizeColor } from '../security-utils.js';
 
 const CATEGORIES_STORAGE_KEY =
   STORAGE_KEYS.CUSTOM_CATEGORIES || 'custom_categories';
@@ -68,7 +68,10 @@ const syncTagOptionStates = (container, selectedTag) => {
 const buildTagOption = ({ name, color, selected, onToggle }) => {
   const option = document.createElement('label');
   option.className = 'transaction-tag-option';
-  option.style.setProperty('--tag-color', color || 'var(--color-primary)');
+  // --tag-color is substituted raw into declarations via var(), so an
+  // unsanitized stored color could inject additional CSS declarations.
+  const safeColor = sanitizeColor(color, 'var(--color-primary)');
+  option.style.setProperty('--tag-color', safeColor);
 
   const input = document.createElement('input');
   input.type = 'checkbox';
@@ -79,7 +82,7 @@ const buildTagOption = ({ name, color, selected, onToggle }) => {
 
   const mark = document.createElement('span');
   mark.className = 'transaction-tag-option__mark';
-  mark.style.setProperty('--tag-color', color || 'var(--color-primary)');
+  mark.style.setProperty('--tag-color', safeColor);
 
   const text = document.createElement('span');
   text.className = 'transaction-tag-option__label';

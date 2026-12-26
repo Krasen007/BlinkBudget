@@ -1,5 +1,6 @@
 import { registerSW } from 'virtual:pwa-register';
 import { showSuccessToast } from './utils/toast-notifications.js';
+import { safeJsonParse } from './utils/security-utils.js';
 
 const GITHUB_RELEASES_URL = 'https://github.com/Krasen007/BlinkBudget/releases';
 // __APP_VERSION__ is injected by Vite at build time
@@ -189,7 +190,7 @@ window.addEventListener('vite:preloadError', event => {
   const now = Date.now();
   let state = { count: 0, ts: 0 };
   try {
-    state = JSON.parse(sessionStorage.getItem(PRELOAD_RETRY_KEY)) || state;
+    state = safeJsonParse(sessionStorage.getItem(PRELOAD_RETRY_KEY)) || state;
   } catch {
     /* storage unavailable or corrupt — treat as first attempt */
   }

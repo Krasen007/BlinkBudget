@@ -18,6 +18,7 @@ import {
 } from '../utils/constants.js';
 import { setSelectedStyle } from '../utils/transaction-selection.js';
 import { highlightTransactionSuccess } from '../utils/success-feedback.js';
+import { sanitizeColor } from '../utils/security-utils.js';
 import { showErrorToast } from '../utils/toast-notifications.js';
 
 export const TransactionListItem = ({
@@ -310,7 +311,7 @@ export const TransactionListItem = ({
     : null;
 
   if (flagCategory) {
-    const tagColor = flagCategory.color || COLORS.PRIMARY;
+    const tagColor = sanitizeColor(flagCategory.color, COLORS.PRIMARY);
 
     const tagBadge = document.createElement('span');
     tagBadge.className = 'transaction-item-tag';

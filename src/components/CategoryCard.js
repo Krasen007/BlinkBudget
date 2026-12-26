@@ -5,6 +5,7 @@
 
 import { COLORS, SPACING, FONT_SIZES } from '../utils/constants.js';
 import { formatCurrency } from '../utils/financial-planning-helpers.js';
+import { sanitizeColor } from '../utils/security-utils.js';
 
 /**
  * Create a detailed category card
@@ -44,7 +45,10 @@ export const CategoryCard = (
   card.style.minWidth = '0';
   card.style.overflow = 'hidden';
 
-  const categoryColor = categoryColorMap.get(category.name) || COLORS.PRIMARY;
+  const categoryColor = sanitizeColor(
+    categoryColorMap.get(category.name),
+    COLORS.PRIMARY
+  );
   card.style.setProperty('--category-color', categoryColor);
 
   card.addEventListener('mouseenter', () => {

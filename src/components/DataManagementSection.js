@@ -20,6 +20,7 @@ import {
 } from '../utils/date-utils.js';
 import { showWarningToast } from '../utils/toast-notifications.js';
 import { loadMobileAlert } from '../utils/mobile-alert.js';
+import { safeJsonParse } from '../utils/security-utils.js';
 
 // Subtle white wash behind colored action buttons; no design token matches this alpha
 const SUBTLE_BUTTON_BG = 'rgba(255, 255, 255, 0.05)';
@@ -467,7 +468,7 @@ export const DataManagementSection = () => {
 
         // Use the most recent backup
         const latestBackup = backupKeys.sort().pop();
-        const backupData = JSON.parse(localStorage.getItem(latestBackup));
+        const backupData = safeJsonParse(localStorage.getItem(latestBackup));
 
         if (backupData && backupData.transactions) {
           // Restore transactions

@@ -18,6 +18,7 @@ import {
 import { Router } from '../core/router.js';
 import { CustomCategoryService } from '../core/custom-category-service.js';
 import { openConfirmDialog } from '../utils/confirm-dialog-loader.js';
+import { sanitizeColor } from '../utils/security-utils.js';
 
 let nextMetricsDescriptionId = 0;
 
@@ -167,7 +168,10 @@ export const TransactionList = ({
     const flagCategory = CustomCategoryService.getCheckboxCategories().find(
       c => c.name === tagName
     );
-    const tagColor = flagCategory?.color || COLORS.PRIMARY || '#3b82f6';
+    const tagColor = sanitizeColor(
+      flagCategory?.color,
+      COLORS.PRIMARY || '#3b82f6'
+    );
 
     const filterChip = document.createElement('span');
     filterChip.className = 'transaction-item-tag';

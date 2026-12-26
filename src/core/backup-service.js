@@ -26,7 +26,7 @@ import {
 } from '../utils/progress-indicators.js';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { STORAGE_KEYS } from '../utils/constants.js';
-import { safeJsonParse } from '../utils/security-utils.js';
+import { safeJsonParse, safeCsvCell } from '../utils/security-utils.js';
 
 const EXPORT_SECTIONS = [
   'transactions',
@@ -431,7 +431,7 @@ export const BackupService = {
     const tx = (data.transactions && data.transactions.items) || [];
     if (tx.length === 0) return '';
     const headers = ['id', 'date', 'type', 'category', 'amount', 'note'];
-    const escapeCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const escapeCell = v => `"${safeCsvCell(v).replace(/"/g, '""')}"`;
     return [
       headers.join(','),
       ...tx.map(t =>

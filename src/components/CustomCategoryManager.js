@@ -9,6 +9,7 @@ import { ButtonComponent } from './Button.js';
 import { Router } from '../core/router.js';
 import { showErrorToast } from '../utils/toast-notifications.js';
 import { COLORS } from '../utils/constants.js';
+import { sanitizeColor } from '../utils/security-utils.js';
 import { buildReorderFromDrop } from '../utils/drag-reorder-utils.js';
 
 export const CustomCategoryManager = ({
@@ -255,7 +256,7 @@ export const CustomCategoryManager = ({
       width: 14px;
       height: 14px;
       border-radius: 50%;
-      background: ${category.color || '#6b7280'};
+      background: ${sanitizeColor(category.color, '#6b7280')};
       flex-shrink: 0;
     `;
 

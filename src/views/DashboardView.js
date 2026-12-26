@@ -28,6 +28,7 @@ import { AnomalyService } from '../core/analytics/AnomalyService.js';
 import { getCurrentMonthPeriod } from '../utils/reports-utils.js';
 
 import { getTransactionToHighlight } from '../utils/success-feedback.js';
+import { safeJsonParse } from '../utils/security-utils.js';
 
 import { setSelectedStyle } from '../utils/transaction-selection.js';
 import { createNavigationButtons } from '../utils/navigation-helper.js';
@@ -270,7 +271,7 @@ export const DashboardView = (params = {}) => {
   );
   if (savedDateRange) {
     try {
-      const parsed = JSON.parse(savedDateRange);
+      const parsed = safeJsonParse(savedDateRange);
       if (parsed && parsed.startDate && parsed.endDate) {
         currentDateRangeFilter = {
           startDate: new Date(parsed.startDate),
@@ -323,7 +324,7 @@ export const DashboardView = (params = {}) => {
   const _loadDismissedAnomalyIds = () => {
     try {
       return new Set(
-        JSON.parse(sessionStorage.getItem(DISMISSED_ANOMALIES_KEY) || '[]')
+        safeJsonParse(sessionStorage.getItem(DISMISSED_ANOMALIES_KEY)) || []
       );
     } catch (error) {
       console.warn(

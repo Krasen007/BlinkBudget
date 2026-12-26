@@ -8,6 +8,7 @@
  */
 
 import { TRANSACTION_TYPES } from '../../utils/constants.js';
+import { safeJsonParse } from '../../utils/security-utils.js';
 
 const CATEGORY_USAGE_KEY = 'category_usage';
 
@@ -24,7 +25,7 @@ export const CategoryUsageService = {
   _getStoredData() {
     try {
       const data = localStorage.getItem(CATEGORY_USAGE_KEY);
-      return data ? JSON.parse(data) : { categories: {}, lastUpdated: null };
+      return safeJsonParse(data) || { categories: {}, lastUpdated: null };
     } catch (error) {
       console.error('Error reading category usage:', error);
       return { categories: {}, lastUpdated: null };
