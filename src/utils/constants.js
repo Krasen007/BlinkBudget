@@ -324,6 +324,8 @@ export const STORAGE_KEYS = {
   DASHBOARD_TAG_FILTER: 'dashboard_tag_filter',
   DASHBOARD_MONTH_FILTER: 'dashboard_month_filter',
   DASHBOARD_DATE_RANGE_FILTER: 'dashboard_date_range_filter',
+  DISMISSED_ANOMALIES: 'blinkbudget_dismissed_anomalies',
+  HIGHLIGHT_TRANSACTION_ID: 'highlightTransactionId',
   CLICK_TRACKING: 'blinkbudget_click_tracking',
   BUDGETS: 'blinkbudget_budgets',
   BUDGET_DISMISSED_SUGGESTIONS: 'blinkbudget_budget_dismissed_suggestions',

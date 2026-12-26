@@ -320,7 +320,7 @@ export const DashboardView = (params = {}) => {
 
   // Dismissed anomaly IDs — persisted in sessionStorage so dismissals survive
   // filter changes and storage-updated re-renders within the same session.
-  const DISMISSED_ANOMALIES_KEY = 'blinkbudget_dismissed_anomalies';
+  const DISMISSED_ANOMALIES_KEY = STORAGE_KEYS.DISMISSED_ANOMALIES;
   const _loadDismissedAnomalyIds = () => {
     try {
       return new Set(

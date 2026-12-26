@@ -136,8 +136,17 @@ export const InsightsSection = (planningData, chartRenderer, activeCharts) => {
   // 4. Recurring & Subscriptions (static — not month-scoped)
   section.appendChild(createRecurringCard(planningData));
 
-  // 5. Year-in-Review entry — appended last, after the async Net Balance chart
-  const wrappedBanner = createWrappedBanner(transactions);
+  // 5. Year-in-Review entry — appended last, after the async Net Balance chart.
+  //    Targets the year of the month currently on screen (falls back to the
+  //    most recent year with data inside the banner).
+  const wrappedBanner = createWrappedBanner(transactions, {
+    getViewedYear: () => {
+      const offset = Number(sharedMonthState?.offset) || 0;
+      const d = new Date();
+      d.setMonth(d.getMonth() + offset);
+      return d.getFullYear();
+    },
+  });
 
   // 6. Net Balance Over Time chart (async — appended when ready, never after teardown)
   createNetBalanceChart(transactions, chartRenderer)
@@ -170,6 +179,7 @@ export const InsightsSection = (planningData, chartRenderer, activeCharts) => {
     if (inflationTrendsComponent.render) {
       inflationTrendsComponent.render();
     }
+    wrappedBanner?.update?.();
   };
 
   // Cleanup handler

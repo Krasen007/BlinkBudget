@@ -27,11 +27,6 @@ vi.mock('../../src/core/click-tracking-service.js', () => ({
 vi.mock('../../src/core/router.js', () => ({
   Router: { navigate: vi.fn() },
 }));
-vi.mock('../../src/utils/toast-notifications.js', () => ({
-  showSuccessToast: vi.fn(),
-  showErrorToast: vi.fn(),
-}));
-
 const localIso = (year, month, day) =>
   new Date(year, month - 1, day, 12, 0).toISOString();
 
@@ -117,22 +112,19 @@ describe('WrappedView', () => {
     yearSelect.dispatchEvent(new Event('change'));
     expect(view.textContent).toContain('Your 2025, tracked');
 
-    // Escape navigates back to reports; cleanup unregisters listener
+    // Escape returns to Financial Planning → Insights (the entry point);
+    // cleanup unregisters listener
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    expect(Router.navigate).toHaveBeenCalledWith('reports');
+    expect(Router.navigate).toHaveBeenCalledWith('financial-planning', {
+      section: 'insights',
+    });
     Router.navigate.mockClear();
     view.cleanup();
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(Router.navigate).not.toHaveBeenCalled();
   });
 
-  it('copies plain-text recap on the closing habit slide', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: { writeText },
-    });
-
+  it('closing habit slide has no copy button and Done returns to Insights', () => {
     TransactionService.getAll.mockReturnValue([
       {
         id: 't1',
@@ -150,11 +142,15 @@ describe('WrappedView', () => {
     segments[segments.length - 1].click();
     expect(view.querySelector('[data-slide-id="habit"]')).not.toBeNull();
 
-    const copyBtn = view.querySelector('.wrapped-closing-actions .btn-primary');
-    copyBtn.click();
-    await Promise.resolve();
-    expect(writeText).toHaveBeenCalledTimes(1);
-    expect(writeText.mock.calls[0][0]).toContain('My 2026 on BlinkBudget');
+    // Copy summary was removed — the only closing action is Done
+    expect(view.textContent).not.toContain('Copy summary');
+    const doneBtn = view.querySelector('.wrapped-closing-actions button');
+    expect(doneBtn.textContent).toBe('Back to Insights');
+
+    doneBtn.click();
+    expect(Router.navigate).toHaveBeenCalledWith('financial-planning', {
+      section: 'insights',
+    });
     view.cleanup();
   });
 });

@@ -90,7 +90,7 @@ export const routes = {
     );
     NavigationState.setLastActiveView('wrapped');
     ViewManager.setView(WrappedView(params));
-    updateMobileNavigation('reports');
+    updateMobileNavigation('financial-planning');
   },
   'financial-planning': async (params = {}) => {
     NavigationState.setLastActiveView('financial-planning');

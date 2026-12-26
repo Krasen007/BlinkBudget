@@ -309,7 +309,7 @@ function buildRhythmSlide(metrics) {
  * lack data so the recap stays tight and honest.
  *
  * @param {Object} metrics
- * @param {{ onCopy: Function, onDone: Function }} handlers
+ * @param {{ onDone: Function }} handlers
  * @returns {HTMLElement[]}
  */
 export function buildWrappedSlides(metrics, handlers) {

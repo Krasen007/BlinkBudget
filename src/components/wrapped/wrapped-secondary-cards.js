@@ -219,7 +219,7 @@ export function buildPlanningSlide(metrics, { el, createSlideShell, plural }) {
 export function buildHabitSlide(
   metrics,
   { el, createSlideShell, createStatTile, plural },
-  { onCopy, onDone }
+  { onDone }
 ) {
   const { activeDays, longestStreak, mostConsistentMonth, clickSummary } =
     metrics.habit;
@@ -262,23 +262,15 @@ export function buildHabitSlide(
   slide.appendChild(grid);
 
   const actions = el('div', 'wrapped-closing-actions');
-  const copyBtn = el(
-    'button',
-    'btn btn-primary wrapped-action-btn',
-    'Copy summary'
-  );
-  copyBtn.type = 'button';
-  copyBtn.addEventListener('click', () => onCopy(copyBtn));
-
   const doneBtn = el(
     'button',
-    'btn btn-ghost wrapped-action-btn',
-    'Back to Reports'
+    'btn btn-primary wrapped-action-btn',
+    'Back to Insights'
   );
   doneBtn.type = 'button';
   doneBtn.addEventListener('click', onDone);
 
-  actions.append(copyBtn, doneBtn);
+  actions.appendChild(doneBtn);
   slide.appendChild(actions);
   return slide;
 }

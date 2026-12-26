@@ -15,6 +15,7 @@ import {
   TOUCH_TARGETS,
   BREAKPOINTS,
   CURRENCY_SYMBOL,
+  STORAGE_KEYS,
 } from '../utils/constants.js';
 import { setSelectedStyle } from '../utils/transaction-selection.js';
 import { highlightTransactionSuccess } from '../utils/success-feedback.js';
@@ -119,7 +120,7 @@ export const TransactionListItem = ({
 
       // Mark both transactions for highlighting
       sessionStorage.setItem(
-        'highlightTransactionId',
+        STORAGE_KEYS.HIGHLIGHT_TRANSACTION_ID,
         `${first.id},${second.id}`
       );
 
@@ -151,7 +152,7 @@ export const TransactionListItem = ({
         return;
       }
 
-      sessionStorage.setItem('highlightTransactionId', copied.id);
+      sessionStorage.setItem(STORAGE_KEYS.HIGHLIGHT_TRANSACTION_ID, copied.id);
 
       window.dispatchEvent(
         new CustomEvent('storage-updated', {

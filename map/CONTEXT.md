@@ -21,7 +21,7 @@ This map is a **record library of nouns** (`objects/`), a small shelf of **verbs
 
 ## Walk
 
-1. Open `map/AGENTS.md` (catalog).
+1. Open `AGENTS.md` → "Route by what you need" (catalog).
 2. Open the cluster `_index.md` named by your task.
 3. Open only the card(s) you need; follow `See` citations into source.
 4. Before a risky change, open `effects/CONTEXT.md` and the named cards.

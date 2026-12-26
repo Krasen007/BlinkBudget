@@ -3,7 +3,7 @@
  *
  * Interactive story-style recap built from existing BlinkBudget services.
  * Supports progress segment jumps, keyboard navigation, swipe gestures,
- * year switching, and plain-text summary copying with zero extra deps.
+ * and year switching with zero extra deps.
  */
 
 import { TransactionService } from '../core/transaction-service.js';
@@ -14,19 +14,18 @@ import { StorageService } from '../core/storage.js';
 import { CustomCategoryService } from '../core/custom-category-service.js';
 import { ClickTracker } from '../core/click-tracking-service.js';
 import { Router } from '../core/router.js';
-import { formatCurrency } from '../utils/financial-planning-helpers.js';
 import {
-  showErrorToast,
-  showSuccessToast,
-} from '../utils/toast-notifications.js';
-import {
-  buildWrappedShareText,
   computeWrappedMetrics,
   getAvailableWrappedYears,
 } from '../utils/wrapped-metrics.js';
 import { buildWrappedSlides } from '../components/wrapped/wrapped-cards.js';
 
 const SWIPE_THRESHOLD_PX = 50;
+
+// Wrapped is entered from Financial Planning → Insights, so every exit
+// (back button, Done, Escape) returns there.
+const goToInsights = () =>
+  Router.navigate('financial-planning', { section: 'insights' });
 
 export const WrappedView = (params = {}) => {
   const container = document.createElement('div');
@@ -52,8 +51,8 @@ export const WrappedView = (params = {}) => {
   const backBtn = document.createElement('button');
   backBtn.type = 'button';
   backBtn.className = 'view-back-btn';
-  backBtn.textContent = '← Reports';
-  backBtn.addEventListener('click', () => Router.navigate('reports'));
+  backBtn.textContent = '← Insights';
+  backBtn.addEventListener('click', goToInsights);
 
   const controls = document.createElement('div');
   controls.className = 'wrapped-header-controls';
@@ -110,29 +109,12 @@ export const WrappedView = (params = {}) => {
     if (activeIndex < slides.length - 1) {
       goTo(activeIndex + 1);
     } else {
-      Router.navigate('reports');
+      goToInsights();
     }
   });
 
   nav.append(prevBtn, nextBtn);
   container.appendChild(nav);
-
-  const handleCopySummary = async button => {
-    const text = buildWrappedShareText(currentMetrics, formatCurrency);
-    if (!text) return;
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(text);
-        button.textContent = 'Copied!';
-        showSuccessToast('Wrapped summary copied to clipboard');
-      } else {
-        showErrorToast('Clipboard is not available in this browser');
-      }
-    } catch (error) {
-      console.warn('[WrappedView] Failed to copy summary:', error);
-      showErrorToast('Could not copy summary');
-    }
-  };
 
   function renderProgress() {
     progressBar.replaceChildren();
@@ -217,8 +199,7 @@ export const WrappedView = (params = {}) => {
     progressBar.hidden = false;
     nav.hidden = false;
     slides = buildWrappedSlides(currentMetrics, {
-      onCopy: handleCopySummary,
-      onDone: () => Router.navigate('reports'),
+      onDone: goToInsights,
     });
     renderActiveSlide();
   }
@@ -240,7 +221,7 @@ export const WrappedView = (params = {}) => {
       goTo(activeIndex - 1);
     } else if (event.key === 'Escape') {
       event.preventDefault();
-      Router.navigate('reports');
+      goToInsights();
     }
   };
 
