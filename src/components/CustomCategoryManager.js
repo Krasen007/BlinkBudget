@@ -313,6 +313,7 @@ export const CustomCategoryManager = ({
 
     // Up button
     const upButton = document.createElement('button');
+    // eslint-disable-next-line local/no-html-sinks -- static glyph, no markup
     upButton.innerHTML = '↑';
     upButton.title = 'Move up';
     upButton.setAttribute('aria-label', 'Move category up');
@@ -349,6 +350,7 @@ export const CustomCategoryManager = ({
 
     // Down button
     const downButton = document.createElement('button');
+    // eslint-disable-next-line local/no-html-sinks -- static glyph, no markup
     downButton.innerHTML = '↓';
     downButton.title = 'Move down';
     downButton.setAttribute('aria-label', 'Move category down');
@@ -1005,6 +1007,7 @@ export const CustomCategoryManager = ({
         color: var(--color-text-muted);
       `;
       // safe-anything:ignore
+      // eslint-disable-next-line local/no-html-sinks -- static empty-state markup
       emptyState.innerHTML = `
         <div style="font-size: var(--font-size-lg); margin-bottom: var(--spacing-sm);">No categories found</div>
         <div>Create your first custom category to get started</div>

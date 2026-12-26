@@ -203,6 +203,7 @@ export const TransactionList = ({
     });
 
     const icon = document.createElement('span');
+    // eslint-disable-next-line local/no-html-sinks -- static glyph, no markup
     icon.innerHTML = ' &times;';
     icon.style.fontWeight = 'bold';
     icon.style.fontSize = '0.8rem';

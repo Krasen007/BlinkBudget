@@ -48,6 +48,7 @@ export const createElement = (tag, options = {}) => {
     element.textContent = textContent;
   } else if (innerHTML) {
     // safe-anything:ignore
+    // eslint-disable-next-line local/no-html-sinks -- single reviewed choke point; callers pass static/escaped markup
     element.innerHTML = innerHTML;
   }
 

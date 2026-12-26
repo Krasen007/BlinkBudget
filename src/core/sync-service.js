@@ -1,12 +1,6 @@
 import { getDb } from './firebase-config.js';
 import { AuthService } from './auth-service.js';
-import {
-  doc,
-  setDoc,
-  onSnapshot,
-  collection,
-  getDocs,
-} from 'firebase/firestore';
+import { doc, setDoc, onSnapshot, getDoc } from 'firebase/firestore';
 import { STORAGE_KEYS } from '../utils/constants.js';
 import { safeJsonParse } from '../utils/security-utils.js';
 
@@ -397,9 +391,8 @@ export const SyncService = {
       try {
         for (const key of keys) {
           try {
-            const snap = await getDocs(collection(userDocRef, key));
-            const dataDoc = snap.docs.find(d => d.id === 'data');
-            if (dataDoc) {
+            const dataDoc = await getDoc(doc(userDocRef, key, 'data'));
+            if (dataDoc.exists()) {
               // Discard results if identity changed mid-pull.
               if (AuthService.sessionEpoch !== epoch) return;
               const rawData = dataDoc.data();
@@ -648,10 +641,15 @@ export const SyncService = {
     const seenNameType = new Set();
 
     return items.filter(item => {
-      if (!item.id || seenId.has(item.id)) return false;
+      if (!item || typeof item !== 'object' || !item.id || seenId.has(item.id))
+        return false;
 
       // Special handling for accounts: prevent same name + type combo
-      if (key === STORAGE_KEYS.ACCOUNTS && item.name) {
+      if (
+        key === STORAGE_KEYS.ACCOUNTS &&
+        typeof item.name === 'string' &&
+        item.name
+      ) {
         const combo = `${item.name.toLowerCase()}|${item.type}`;
         if (seenNameType.has(combo)) return false;
         seenNameType.add(combo);

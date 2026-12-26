@@ -45,6 +45,7 @@ export const MobileModal = ({
       const closeBtn = document.createElement('button');
       closeBtn.className = 'mobile-modal-close';
       closeBtn.setAttribute('aria-label', 'Close modal');
+      // eslint-disable-next-line local/no-html-sinks -- static glyph, no markup
       closeBtn.innerHTML = '✕';
 
       // Touch feedback

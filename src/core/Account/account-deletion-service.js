@@ -18,6 +18,17 @@ import { doc, deleteDoc, getDoc } from 'firebase/firestore';
 // offline, so individual deleteDoc calls can stay pending until ack.
 const CLOUD_DELETE_TIMEOUT_MS = 30000;
 
+// Explicit allowlist of auth-scoped localStorage keys cleared on account
+// deletion. Substring matching ('auth'/'token'/'session') is deliberately
+// avoided: it would also hit unrelated keys like `guest_session` (guest
+// state must survive) or any future app key containing those words.
+// Firebase Auth persists its session in IndexedDB, but the Web SDK can
+// fall back to `firebase:authUser:*` localStorage keys — those are
+// auth-scoped by prefix and safe to remove.
+const AUTH_STORAGE_KEYS = ['auth_hint', 'last_known_uid', 'last_auth_error'];
+const isAuthStorageKey = key =>
+  AUTH_STORAGE_KEYS.includes(key) || key.startsWith('firebase:authUser');
+
 export class AccountDeletionService {
   constructor() {
     this.deletionInProgress = false;
@@ -546,13 +557,9 @@ export class AccountDeletionService {
       }
 
       if (!result.cloudDeletionIncomplete) {
-        // Clear auth-related localStorage
-        const authKeys = Object.keys(localStorage).filter(
-          key =>
-            key.includes('auth') ||
-            key.includes('token') ||
-            key.includes('session')
-        );
+        // Clear auth-related localStorage — allowlist only, so guest state
+        // (`guest_session`) and unrelated app keys survive deletion.
+        const authKeys = Object.keys(localStorage).filter(isAuthStorageKey);
 
         for (const key of authKeys) {
           localStorage.removeItem(key);

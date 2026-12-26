@@ -208,4 +208,32 @@ describe('userId hardening (Phase 2 minimal)', () => {
       expect(updated.name).toBe('Card Renamed');
     });
   });
+
+  describe('AccountService.batchSet', () => {
+    it('strips spoofed userId from every restored account and stamps the session uid', () => {
+      const restored = AccountService.batchSet([
+        { id: 'acc-a', name: 'A', type: 'checking', userId: 'victim' },
+        { id: 'acc-b', name: 'B', type: 'savings', userId: 'other-user' },
+      ]);
+
+      expect(restored).toHaveLength(2);
+      for (const account of restored) {
+        expect(account.userId).toBe('user-1');
+      }
+      expect(readJson(ACCOUNTS_KEY).map(a => a.userId)).toEqual([
+        'user-1',
+        'user-1',
+      ]);
+    });
+
+    it('drops userId entirely when no session identity is available', () => {
+      mocks.userId = null;
+      const restored = AccountService.batchSet([
+        { id: 'acc-a', name: 'A', type: 'checking', userId: 'victim' },
+      ]);
+
+      expect(restored[0].userId).toBeUndefined();
+      expect(readJson(ACCOUNTS_KEY)[0].userId).toBeUndefined();
+    });
+  });
 });

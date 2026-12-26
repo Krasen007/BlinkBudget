@@ -154,7 +154,16 @@ function checkDist() {
       // patterns below would not match. Normalize `\.` -> `.` first so a
       // banned endpoint written as a regex matcher is still rejected,
       // while literal hostnames (e.g. fonts.googleapis.com) keep passing.
-      const normalized = text.replace(/\\\./g, '.');
+      let normalized = text.replace(/\\\./g, '.');
+      // NavigationRoute denylist entries are exclusion matchers, not cache
+      // targets — a denylisted URL is precisely what the SW must NOT serve
+      // (e.g. /recovery.html). Strip them before scanning or the
+      // recovery-page guardrail false-positives on its own denylist.
+      // Handles one level of nested [...] char classes inside the regexes.
+      normalized = normalized.replace(
+        /denylist:\[(?:\\.|[^\][\\]|\[[^\]]*\])*\]/g,
+        'denylist:[]'
+      );
       for (const pattern of SW_BANNED_PATTERNS) {
         if (pattern.test(normalized)) {
           fail(`Service worker caches/precaches banned target (${pattern})`);

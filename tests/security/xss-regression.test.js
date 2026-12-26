@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 /* eslint-disable no-script-url */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
   sanitizeInput,
   escapeHtml,
@@ -9,6 +9,93 @@ import {
   sanitizeSafeUrl,
   safeCsvCell,
 } from '../../src/utils/security-utils.js';
+
+// --- Tier 2 component-surface mocks (hoisted by Vitest) ---
+// These modules are only exercised by the Tier 2 describe block below;
+// the Tier 1 utility tests never touch them.
+const componentMocks = vi.hoisted(() => ({
+  tagName: 'VIP',
+  checkboxCategories: [
+    {
+      id: 'flag-1',
+      name: 'VIP',
+      type: 'expense',
+      color: '#22C55E',
+      showAsCheckbox: true,
+    },
+  ],
+  categoriesByType: [],
+}));
+
+vi.mock('../../src/core/router.js', () => ({
+  Router: { navigate: vi.fn() },
+}));
+
+vi.mock('../../src/core/transaction-service.js', () => ({
+  TransactionService: { split: vi.fn(), copy: vi.fn() },
+}));
+
+vi.mock('../../src/core/custom-category-service.js', () => ({
+  CustomCategoryService: {
+    getCheckboxCategories: () => componentMocks.checkboxCategories,
+    getByType: () => componentMocks.categoriesByType,
+    generateDefaultColor: () => '#6b7280',
+    validate: () => ({ isValid: true }),
+    add: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
+    move: vi.fn(() => true),
+    reorder: vi.fn(() => true),
+  },
+}));
+
+vi.mock('../../src/utils/form-utils/transaction-tags.js', () => ({
+  getTransactionTagName: () => componentMocks.tagName,
+}));
+
+vi.mock('../../src/utils/date-utils.js', () => ({
+  formatDateForDisplay: () => '2026-01-01',
+}));
+
+vi.mock('../../src/utils/toast-notifications.js', () => ({
+  showErrorToast: vi.fn(),
+}));
+
+// BackupService pulls in the whole service graph at import time; stub the
+// boundaries so _convertToCSV can be exercised in isolation.
+vi.mock('../../src/core/firebase-config.js', () => ({
+  getDb: vi.fn(() => ({})),
+}));
+vi.mock('firebase/firestore', () => ({
+  doc: vi.fn(() => ({})),
+  getDoc: vi.fn(async () => ({ exists: () => false })),
+  setDoc: vi.fn(async () => {}),
+}));
+vi.mock('../../src/core/auth-service.js', () => ({ AuthService: {} }));
+vi.mock('../../src/core/Account/account-service.js', () => ({
+  AccountService: {},
+}));
+vi.mock('../../src/core/settings-service.js', () => ({
+  SettingsService: {},
+}));
+vi.mock('../../src/core/budget-service.js', () => ({ BudgetService: {} }));
+vi.mock('../../src/core/goal-planner.js', () => ({ goalPlanner: {} }));
+vi.mock('../../src/core/investment-tracker.js', () => ({
+  investmentTracker: {},
+}));
+vi.mock('../../src/utils/progress-indicators.js', () => ({
+  showProgressIndicator: vi.fn(),
+  hideProgressIndicator: vi.fn(),
+}));
+
+import { TransactionListItem } from '../../src/components/TransactionListItem.js';
+import { CustomCategoryManager } from '../../src/components/CustomCategoryManager.js';
+import {
+  showErrorState,
+  showUnsupportedBrowserError,
+  showBrowserWarning,
+} from '../../src/utils/reports-ui.js';
+import { BackupService } from '../../src/core/backup-service.js';
 
 /**
  * XSS regression suite (Phase 5, Tier 1).
@@ -327,5 +414,163 @@ describe('payload corpus end-to-end', () => {
     URL_PAYLOADS.forEach(payload => {
       expect(sanitizeSafeUrl(payload)).toBe('');
     });
+  });
+});
+
+/**
+ * Tier 2 — component render surfaces that bypass textContent:
+ * innerHTML templates (reports-ui), style-sink colors (tag badge,
+ * category swatch), and the CSV export formula-injection path.
+ * TrendBarChartCard is covered by inspection only: every interpolation
+ * in its innerHTML template is escapeHtml()'d or a numeric constant.
+ */
+describe('Tier 2 — non-textContent render surfaces', () => {
+  const HOSTILE_MARKUP = '<img src=x onerror=alert(1)>';
+  const HOSTILE_COLOR = 'red; background:url(javascript:alert(1))';
+  const EXECUTABLE_SELECTOR = 'img,script,svg,iframe,object,embed';
+
+  const baseTransaction = {
+    id: 'tx-1',
+    amount: 10,
+    category: 'Food',
+    type: 'expense',
+    accountId: 'acc-1',
+    timestamp: '2026-01-01T10:00:00.000Z',
+    note: '',
+  };
+
+  beforeEach(() => {
+    componentMocks.tagName = 'VIP';
+    componentMocks.checkboxCategories = [
+      {
+        id: 'flag-1',
+        name: 'VIP',
+        type: 'expense',
+        color: '#22C55E',
+        showAsCheckbox: true,
+      },
+    ];
+    componentMocks.categoriesByType = [];
+  });
+
+  it('reports-ui error/unsupported/warning states escape hostile strings', () => {
+    const errorState = document.createElement('div');
+    showErrorState(errorState, HOSTILE_MARKUP, null);
+    expect(errorState.querySelector(EXECUTABLE_SELECTOR)).toBeNull();
+    expect(errorState.innerHTML).not.toContain('<img');
+    expect(errorState.textContent).toContain(HOSTILE_MARKUP);
+
+    const unsupported = document.createElement('div');
+    showUnsupportedBrowserError(unsupported, [HOSTILE_MARKUP]);
+    expect(unsupported.querySelector(EXECUTABLE_SELECTOR)).toBeNull();
+    expect(unsupported.innerHTML).not.toContain('<img');
+
+    const warningHost = document.createElement('div');
+    showBrowserWarning(warningHost, [HOSTILE_MARKUP]);
+    expect(warningHost.querySelector(EXECUTABLE_SELECTOR)).toBeNull();
+    expect(warningHost.innerHTML).not.toContain('<img');
+  });
+
+  it('TransactionListItem tag badge neutralizes a hostile flag color', () => {
+    componentMocks.checkboxCategories = [
+      {
+        id: 'flag-1',
+        name: 'VIP',
+        type: 'expense',
+        color: HOSTILE_COLOR,
+        showAsCheckbox: true,
+      },
+    ];
+
+    const item = TransactionListItem({
+      transaction: baseTransaction,
+      accounts: [{ id: 'acc-1', name: 'Main' }],
+    });
+
+    const badge = item.querySelector('.transaction-item-tag');
+    expect(badge).not.toBeNull();
+    expect(badge.textContent).toBe('VIP');
+    const styleText = badge.getAttribute('style') || '';
+    expect(styleText).not.toMatch(/javascript:|url\(|expression\(/i);
+    expect(badge.style.color).not.toContain('url');
+  });
+
+  it('TransactionListItem tag badge renders a hostile tag name as inert text', () => {
+    componentMocks.tagName = HOSTILE_MARKUP;
+    componentMocks.checkboxCategories = [];
+
+    const item = TransactionListItem({
+      transaction: baseTransaction,
+      accounts: [{ id: 'acc-1', name: 'Main' }],
+    });
+
+    const badge = item.querySelector('.transaction-item-tag');
+    expect(badge).not.toBeNull();
+    expect(badge.textContent).toBe(HOSTILE_MARKUP.toUpperCase());
+    expect(item.querySelector(EXECUTABLE_SELECTOR)).toBeNull();
+  });
+
+  it('CustomCategoryManager swatch rejects CSS-breakout category colors', () => {
+    componentMocks.categoriesByType = [
+      {
+        id: 'cat-1',
+        name: 'Legit',
+        type: 'expense',
+        color: HOSTILE_COLOR,
+        sortOrder: 0,
+      },
+    ];
+
+    const manager = CustomCategoryManager({ onCategoryChange: vi.fn() });
+
+    expect(manager.querySelector('.category-card')).not.toBeNull();
+    expect(manager.innerHTML).not.toMatch(
+      /<img|<script|<svg|<iframe|url\(|javascript:|expression\(/i
+    );
+  });
+
+  it('CustomCategoryManager renders a hostile category name as inert text', () => {
+    componentMocks.categoriesByType = [
+      {
+        id: 'cat-1',
+        name: HOSTILE_MARKUP,
+        type: 'expense',
+        color: '#22C55E',
+        sortOrder: 0,
+      },
+    ];
+
+    const manager = CustomCategoryManager({ onCategoryChange: vi.fn() });
+
+    expect(manager.textContent).toContain(HOSTILE_MARKUP);
+    expect(manager.querySelector(EXECUTABLE_SELECTOR)).toBeNull();
+    expect(manager.innerHTML).not.toContain('<img');
+  });
+
+  it('BackupService._convertToCSV neutralizes spreadsheet formula injection', () => {
+    const csv = BackupService._convertToCSV({
+      transactions: {
+        items: [
+          {
+            id: 't1',
+            date: '2026-01-01',
+            type: 'expense',
+            category: '=HYPERLINK("http://evil.example")',
+            amount: -42.5,
+            note: '+cmd|/c calc',
+          },
+        ],
+      },
+    });
+
+    const [header, row] = csv.split('\n');
+    expect(header).toBe('id,date,type,category,amount,note');
+    // Formula-leading cells are prefixed with a single quote (OWASP CSV
+    // guidance) before CSV quoting — the payload can never start a cell.
+    expect(row).toContain("'=HYPERLINK");
+    expect(row).toContain("'+cmd");
+    // Plain negative numbers stay numeric — no quote neutralization.
+    expect(row).toContain(',"-42.5"');
+    expect(row).not.toContain("'-42.5");
   });
 });

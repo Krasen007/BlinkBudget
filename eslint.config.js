@@ -300,6 +300,110 @@ const localRules = {
       };
     },
   },
+  'no-raw-json-parse': {
+    meta: {
+      type: 'problem',
+      docs: {
+        description:
+          'disallow raw JSON.parse() — use safeJsonParse() so __proto__/constructor/prototype keys are stripped',
+      },
+      schema: [],
+      messages: {
+        rawJsonParse:
+          'Use safeJsonParse() from src/utils/security-utils.js instead of raw JSON.parse().',
+      },
+    },
+    create(context) {
+      const memberPropName = node => {
+        if (node.type !== 'MemberExpression') return null;
+        if (!node.computed && node.property.type === 'Identifier') {
+          return node.property.name;
+        }
+        if (node.computed && node.property.type === 'Literal') {
+          return String(node.property.value);
+        }
+        return null;
+      };
+
+      return {
+        CallExpression(node) {
+          const callee = node.callee;
+          if (
+            callee.type === 'MemberExpression' &&
+            callee.object.type === 'Identifier' &&
+            callee.object.name === 'JSON' &&
+            memberPropName(callee) === 'parse'
+          ) {
+            context.report({ node, messageId: 'rawJsonParse' });
+          }
+        },
+      };
+    },
+  },
+  'no-html-sinks': {
+    meta: {
+      type: 'problem',
+      docs: {
+        description:
+          'disallow HTML injection sinks (innerHTML/outerHTML/insertAdjacentHTML/document.write)',
+      },
+      schema: [],
+      messages: {
+        htmlSink:
+          'HTML sink — render via textContent or escapeHtml() instead. If this site is reviewed-safe static markup, disable this rule inline with a justification.',
+      },
+    },
+    create(context) {
+      const SINK_PROPS = new Set([
+        'innerHTML',
+        'outerHTML',
+        'insertAdjacentHTML',
+      ]);
+
+      const memberPropName = node => {
+        if (node.type !== 'MemberExpression') return null;
+        if (!node.computed && node.property.type === 'Identifier') {
+          return node.property.name;
+        }
+        if (node.computed && node.property.type === 'Literal') {
+          return String(node.property.value);
+        }
+        return null;
+      };
+
+      const isDocument = node =>
+        (node.type === 'Identifier' && node.name === 'document') ||
+        (node.type === 'MemberExpression' &&
+          memberPropName(node) === 'document');
+
+      const isDocumentWrite = callee => {
+        const prop = memberPropName(callee);
+        return (
+          (prop === 'write' || prop === 'writeln') && isDocument(callee.object)
+        );
+      };
+
+      // `el.innerHTML = ''` only clears the subtree — it cannot inject markup.
+      const isEmptyClear = node => node.type === 'Literal' && node.value === '';
+
+      return {
+        AssignmentExpression(node) {
+          if (node.left.type !== 'MemberExpression') return;
+          if (!SINK_PROPS.has(memberPropName(node.left))) return;
+          if (isEmptyClear(node.right)) return;
+          context.report({ node: node.left, messageId: 'htmlSink' });
+        },
+        CallExpression(node) {
+          const callee = node.callee;
+          if (callee.type !== 'MemberExpression') return;
+          const prop = memberPropName(callee);
+          if (SINK_PROPS.has(prop) || isDocumentWrite(callee)) {
+            context.report({ node: callee, messageId: 'htmlSink' });
+          }
+        },
+      };
+    },
+  },
 };
 
 export default [
@@ -387,6 +491,10 @@ export default [
       'no-empty': 'error',
       'local/no-empty-catch': 'error',
       'local/no-raw-style-values': 'warn',
+      // Security guardrails: no raw JSON.parse (use safeJsonParse) and no
+      // new HTML sinks — reviewed existing sites carry inline disables.
+      'local/no-raw-json-parse': 'error',
+      'local/no-html-sinks': 'error',
       // disabled for dev: 'no-console': 'warn',
       'no-debugger': 'error',
       'no-alert': 'warn',
@@ -407,6 +515,15 @@ export default [
     },
   },
   {
+    // Reviewed safe-parse sites: the sanitizer itself, and the standalone
+    // unbundled recovery page which ships its own inline proto-pollution
+    // guard (public/recovery.js parseJsonSafe).
+    files: ['src/utils/security-utils.js', 'public/recovery.js'],
+    rules: {
+      'local/no-raw-json-parse': 'off',
+    },
+  },
+  {
     files: ['**/*.config.js', 'scripts/**/*.js', '**/*.cjs'],
     languageOptions: {
       globals: {
@@ -422,6 +539,9 @@ export default [
     },
     rules: {
       'no-console': 'off',
+      // Build/config tooling is trusted Node code, not shipped app runtime.
+      'local/no-raw-json-parse': 'off',
+      'local/no-html-sinks': 'off',
     },
   },
   {
@@ -447,6 +567,9 @@ export default [
       'no-empty': 'off',
       'local/no-empty-catch': 'off',
       'local/no-raw-style-values': 'off',
+      // Tests legitimately parse fixtures and set innerHTML for DOM setup.
+      'local/no-raw-json-parse': 'off',
+      'local/no-html-sinks': 'off',
     },
   },
 ];

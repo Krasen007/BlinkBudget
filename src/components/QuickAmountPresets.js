@@ -161,6 +161,7 @@ export const QuickAmountPresets = ({ onPresetSelect }) => {
     const resetBtn = document.createElement('button');
     resetBtn.type = 'button';
     resetBtn.className = 'quick-amount-preset-reset-btn';
+    // eslint-disable-next-line local/no-html-sinks -- static glyph, no markup
     resetBtn.innerHTML = '↺';
     resetBtn.setAttribute('aria-label', 'Reset amount presets');
     resetBtn.setAttribute('title', 'Reset amount presets');

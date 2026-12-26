@@ -1,107 +1,280 @@
 rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures:
+//
+// Collection: /users/{userId}
+// Document ID: Firebase Auth UID (matches request.auth.uid)
+// Fields (written with merge: true by AuthService._updateUserProfile):
+//   - email: string | null (optional, <= 320 chars; when non-null must match
+//     request.auth.token.email)
+//   - displayName: string | null (optional, <= 200 chars)
+//   - photoURL: string | null (optional, '' or http(s) URL, <= 2048 chars)
+//   - lastLogin: timestamp (required on create/update; must equal request.time)
+//   - metadata: map (optional, keys limited to creationTime, lastSignInTime;
+//     each value string <= 100 chars or null)
+//
+// Subcollection: /users/{userId}/{collectionId}/data
+// Allowed collectionId values (single-doc array wrappers):
+//   - blinkbudget_transactions (items: list, max 10000)
+//   - blinkbudget_accounts     (items: list, max 200)
+//   - custom_categories        (items: list, max 500)
+//   - blinkbudget_investments  (items: list, max 2000)
+//   - blinkbudget_goals        (items: list, max 500)
+//   - blinkbudget_budgets      (items: list, max 500)
+//   Fields:
+//     - items: list (required, bounded by per-collection max size)
+//   Note: Firestore Security Rules cannot iterate arbitrary-length lists, so
+//   per-element validation happens client-side in SyncService.
+//
+// Subcollection: /users/{userId}/blink_settings/data
+// Fields (all optional; merge: true writes supported):
+//   - lastBackupDate: string (YYYY-MM-DD) | null
+//   - lastBackupDataAsOf: string (YYYY-MM-DD) | null
+//   - showQuickPresets: bool
+//   - anomalyWarningThreshold: number (> 0, <= 1000)
+//   - dateFormat: string ('US' | 'EU' | 'ISO')
+//   - theme: string | null (optional, <= 50 chars)
+//
+// Subcollection: /users/{userId}/backups/daily_backup
+// Fields (all required on create/update):
+//   - backupDate: string (YYYY-MM-DD)
+//   - dataAsOf: string (YYYY-MM-DD)
+//   - transactions: list (max 10000)
+//   - accounts: list (max 200)
+//   - settings: map (same validator as blink_settings/data)
+//   - goals: list (max 500)
+//   - investments: list (max 2000)
+//
+// Legacy top-level collections (/transactions, /accounts, /investments,
+// /goals, /budgets, /settings) are unused by src/ and fall through to
+// default-deny. Confirm in Firebase Console that no live client or legacy
+// data relies on them before deploying these rules.
+//
+// ===============================================================
+
 service cloud.firestore {
-  function isOwner(userId) {
-    return request.auth != null && request.auth.uid == userId;
-  }
-
-  // Subcollections the app actually writes under users/{userId}. Anything
-  // else is denied for read/create/update (least privilege); delete stays
-  // owner-wide below so account deletion can wipe stray legacy docs.
-  function isAllowedUserCollection(collectionId) {
-    return collectionId in [
-      'blinkbudget_transactions',
-      'blinkbudget_accounts',
-      'custom_categories',
-      'blink_settings',
-      'blinkbudget_investments',
-      'blinkbudget_goals',
-      'blinkbudget_budgets',
-      'backups'
-    ];
-  }
-
   match /databases/{database}/documents {
-    // User profile document + allowlisted data subcollections
-    // (users/{userId}/{collectionId}/{docId}).
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+        (url.matches('^https://.*') || url.matches('^http://.*'));
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 320 &&
+        email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function isValidDateOnly(value) {
+      return value is string &&
+        value.size() == 10 &&
+        value.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidList(value, maxSize) {
+      return value is list && value.size() <= maxSize;
+    }
+
+    function isOptionalNullableString(data, field, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalNullableDateOnly(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        isValidDateOnly(data[field]);
+    }
+
+    // Subcollections the app reads and writes under users/{userId}.
+    function isAllowedUserCollection(collectionId) {
+      return collectionId in [
+        'blinkbudget_transactions',
+        'blinkbudget_accounts',
+        'custom_categories',
+        'blink_settings',
+        'blinkbudget_investments',
+        'blinkbudget_goals',
+        'blinkbudget_budgets',
+        'backups'
+      ];
+    }
+
+    function isAllowedUserDoc(collectionId, docId) {
+      return isAllowedUserCollection(collectionId) &&
+        ((collectionId == 'backups' && docId == 'daily_backup') ||
+          (collectionId != 'backups' && docId == 'data'));
+    }
+
+    // ===============================================================
+    // Domain Validators (used on both create and update)
+    // ===============================================================
+
+    function isValidProfileEmail(data) {
+      return !('email' in data) ||
+        data.email == null ||
+        (isValidEmail(data.email) &&
+          'email' in request.auth.token &&
+          data.email == request.auth.token.email);
+    }
+
+    function isValidProfilePhotoUrl(data) {
+      return !('photoURL' in data) ||
+        data.photoURL == null ||
+        (data.photoURL is string &&
+          data.photoURL.size() <= 2048 &&
+          (data.photoURL == '' || isValidUrl(data.photoURL)));
+    }
+
+    function isValidProfileMetadata(data) {
+      return !('metadata' in data) ||
+        (data.metadata is map &&
+          hasOnlyAllowedFields(data.metadata, ['creationTime', 'lastSignInTime']) &&
+          isOptionalNullableString(data.metadata, 'creationTime', 100) &&
+          isOptionalNullableString(data.metadata, 'lastSignInTime', 100));
+    }
+
+    function isValidUserProfile(data) {
+      return hasOnlyAllowedFields(data, ['email', 'displayName', 'photoURL', 'lastLogin', 'metadata']) &&
+        hasRequiredFields(data, ['lastLogin']) &&
+        isValidProfileEmail(data) &&
+        isOptionalNullableString(data, 'displayName', 200) &&
+        isValidProfilePhotoUrl(data) &&
+        data.lastLogin is timestamp &&
+        data.lastLogin == request.time &&
+        isValidProfileMetadata(data);
+    }
+
+    function isValidItemsDoc(data, maxSize) {
+      return hasOnlyAllowedFields(data, ['items']) &&
+        hasRequiredFields(data, ['items']) &&
+        isValidList(data.items, maxSize);
+    }
+
+    function isValidSettings(data) {
+      return data is map &&
+        hasOnlyAllowedFields(data, [
+          'lastBackupDate',
+          'lastBackupDataAsOf',
+          'showQuickPresets',
+          'anomalyWarningThreshold',
+          'dateFormat',
+          'theme'
+        ]) &&
+        isOptionalNullableDateOnly(data, 'lastBackupDate') &&
+        isOptionalNullableDateOnly(data, 'lastBackupDataAsOf') &&
+        (!('showQuickPresets' in data) || data.showQuickPresets is bool) &&
+        (!('anomalyWarningThreshold' in data) ||
+          (data.anomalyWarningThreshold is number &&
+            data.anomalyWarningThreshold > 0 &&
+            data.anomalyWarningThreshold <= 1000)) &&
+        (!('dateFormat' in data) || data.dateFormat in ['US', 'EU', 'ISO']) &&
+        isOptionalNullableString(data, 'theme', 50);
+    }
+
+    function isValidBackup(data) {
+      return hasOnlyAllowedFields(data, [
+          'backupDate',
+          'dataAsOf',
+          'transactions',
+          'accounts',
+          'settings',
+          'goals',
+          'investments'
+        ]) &&
+        hasRequiredFields(data, [
+          'backupDate',
+          'dataAsOf',
+          'transactions',
+          'accounts',
+          'settings',
+          'goals',
+          'investments'
+        ]) &&
+        isValidDateOnly(data.backupDate) &&
+        isValidDateOnly(data.dataAsOf) &&
+        isValidList(data.transactions, 10000) &&
+        isValidList(data.accounts, 200) &&
+        isValidSettings(data.settings) &&
+        isValidList(data.goals, 500) &&
+        isValidList(data.investments, 2000);
+    }
+
+    function isValidSyncedCollectionDoc(collectionId, docId, data) {
+      return (collectionId == 'blinkbudget_transactions' && docId == 'data' && isValidItemsDoc(data, 10000)) ||
+        (collectionId == 'blinkbudget_accounts' && docId == 'data' && isValidItemsDoc(data, 200)) ||
+        (collectionId == 'custom_categories' && docId == 'data' && isValidItemsDoc(data, 500)) ||
+        (collectionId == 'blinkbudget_investments' && docId == 'data' && isValidItemsDoc(data, 2000)) ||
+        (collectionId == 'blinkbudget_goals' && docId == 'data' && isValidItemsDoc(data, 500)) ||
+        (collectionId == 'blinkbudget_budgets' && docId == 'data' && isValidItemsDoc(data, 500)) ||
+        (collectionId == 'blink_settings' && docId == 'data' && isValidSettings(data)) ||
+        (collectionId == 'backups' && docId == 'daily_backup' && isValidBackup(data));
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    // User profile document: owner-only, strict schema, server-time lastLogin.
     match /users/{userId} {
       allow read, delete: if isOwner(userId);
-      allow create, update: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        uidUnchanged() &&
+        isValidUserProfile(request.resource.data);
+      allow update: if isOwner(userId) &&
+        uidNotModified() &&
+        isValidUserProfile(request.resource.data);
 
       match /{collectionId}/{docId} {
-        allow read, create, update: if isOwner(userId) &&
-          isAllowedUserCollection(collectionId);
-        // Owner may delete any own subcollection doc — required so the
-        // client-side account wipe can remove docs written under older,
-        // broader rules. Cross-user access is still denied by isOwner.
+        allow read: if isOwner(userId) &&
+          isAllowedUserDoc(collectionId, docId);
+        allow create, update: if isOwner(userId) &&
+          isValidSyncedCollectionDoc(collectionId, docId, request.resource.data);
+        // Owner may delete any own direct subcollection doc so account
+        // deletion can wipe stray legacy docs written under older, broader
+        // rules. Tighten to isAllowedUserDoc once the Firebase Console check
+        // confirms no stray subcollections exist.
         allow delete: if isOwner(userId);
       }
     }
-    
-    // Transactions - enforce userId ownership and prevent userId modification.
-    // Read and delete have no request.resource (it is null), so they check
-    // ownership on the existing document only. Applies to the 5 owned
-    // collections below.
-    match /transactions/{transactionId} {
-      allow create: if request.auth != null &&
-        request.resource.data.userId == request.auth.uid;
-      allow read, delete: if request.auth != null &&
-        resource.data.userId == request.auth.uid;
-      allow update: if request.auth != null &&
-        resource.data.userId == request.auth.uid &&
-        request.resource.data.userId == resource.data.userId;
-    }
 
-    // Accounts - enforce userId ownership and prevent userId modification
-    match /accounts/{accountId} {
-      allow create: if request.auth != null &&
-        request.resource.data.userId == request.auth.uid;
-      allow read, delete: if request.auth != null &&
-        resource.data.userId == request.auth.uid;
-      allow update: if request.auth != null &&
-        resource.data.userId == request.auth.uid &&
-        request.resource.data.userId == resource.data.userId;
-    }
-
-    // Investments - enforce userId ownership and prevent userId modification
-    match /investments/{investmentId} {
-      allow create: if request.auth != null &&
-        request.resource.data.userId == request.auth.uid;
-      allow read, delete: if request.auth != null &&
-        resource.data.userId == request.auth.uid;
-      allow update: if request.auth != null &&
-        resource.data.userId == request.auth.uid &&
-        request.resource.data.userId == resource.data.userId;
-    }
-
-    // Goals - enforce userId ownership and prevent userId modification
-    match /goals/{goalId} {
-      allow create: if request.auth != null &&
-        request.resource.data.userId == request.auth.uid;
-      allow read, delete: if request.auth != null &&
-        resource.data.userId == request.auth.uid;
-      allow update: if request.auth != null &&
-        resource.data.userId == request.auth.uid &&
-        request.resource.data.userId == resource.data.userId;
-    }
-
-    // Budgets - enforce userId ownership and prevent userId modification
-    match /budgets/{budgetId} {
-      allow create: if request.auth != null &&
-        request.resource.data.userId == request.auth.uid;
-      allow read, delete: if request.auth != null &&
-        resource.data.userId == request.auth.uid;
-      allow update: if request.auth != null &&
-        resource.data.userId == request.auth.uid &&
-        request.resource.data.userId == resource.data.userId;
-    }
-    
-    // Settings - enforce userId ownership
-    match /settings/{userId} {
-      allow read, write: if request.auth != null && 
-        request.auth.uid == userId;
-    }
-    
-    // Deny all other access by default
+    // Deny all other access by default (including unused legacy top-level
+    // collections and any subcollections nested deeper than 1 level).
     match /{document=**} {
       allow read, write: if false;
     }

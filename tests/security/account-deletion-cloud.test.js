@@ -94,27 +94,29 @@ vi.mock('../../src/core/backup-service.js', () => ({
   },
 }));
 
+// Stored keys live as own enumerable properties — matching real Storage
+// semantics, where Object.keys(localStorage) returns the stored keys
+// (class methods stay on the prototype and are never enumerated).
 class LocalStorageMock {
-  constructor() {
-    this.store = {};
-  }
   clear() {
-    this.store = {};
+    for (const key of Object.keys(this)) {
+      delete this[key];
+    }
   }
   getItem(key) {
-    return this.store[key] ?? null;
+    return Object.prototype.hasOwnProperty.call(this, key) ? this[key] : null;
   }
   setItem(key, value) {
-    this.store[key] = String(value);
+    this[key] = String(value);
   }
   removeItem(key) {
-    delete this.store[key];
+    delete this[key];
   }
   get length() {
-    return Object.keys(this.store).length;
+    return Object.keys(this).length;
   }
   key(index) {
-    return Object.keys(this.store)[index] ?? null;
+    return Object.keys(this)[index] ?? null;
   }
 }
 
@@ -268,6 +270,34 @@ describe('AccountDeletionService cloud wipe', () => {
     expect(deleteDoc).not.toHaveBeenCalled();
     expect(result.cloudDeletionIncomplete).toBeUndefined();
     expect(result.warnings.length).toBeGreaterThan(0);
+  });
+
+  it('clears only allowlisted auth keys and preserves guest/unrelated keys', async () => {
+    localStorage.setItem('auth_hint', 'true');
+    localStorage.setItem('last_known_uid', 'user-1');
+    localStorage.setItem('last_auth_error', '{}');
+    localStorage.setItem('firebase:authUser:apiKey:app', '{}');
+    localStorage.setItem('guest_session', 'true');
+    localStorage.setItem('oauth_token', 'should-survive');
+    localStorage.setItem('blinkbudget_session_notes', 'should-survive');
+
+    const service = await load();
+    const result = emptyResult();
+
+    await service.stepDeleteCloudData(result, {});
+    await service.stepDeleteAuthData(result, {});
+
+    expect(localStorage.getItem('auth_hint')).toBeNull();
+    expect(localStorage.getItem('last_known_uid')).toBeNull();
+    expect(localStorage.getItem('last_auth_error')).toBeNull();
+    expect(localStorage.getItem('firebase:authUser:apiKey:app')).toBeNull();
+    // guest_session and substring-colliding app keys must survive —
+    // the old key.includes('session'/'token'/'auth') sweep deleted them.
+    expect(localStorage.getItem('guest_session')).toBe('true');
+    expect(localStorage.getItem('oauth_token')).toBe('should-survive');
+    expect(localStorage.getItem('blinkbudget_session_notes')).toBe(
+      'should-survive'
+    );
   });
 
   it('preserves the requires-recent-login contract', async () => {

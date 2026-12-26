@@ -308,8 +308,21 @@ export const AccountService = {
       });
     }
 
-    this._persist(cleanedAccounts);
+    // Ownership comes from the session, never from restored input — the
+    // same contract saveAccount() enforces. A crafted backup must not be
+    // able to stamp accounts with another user's id.
+    const userId = AuthService.getUserId();
+    const ownedAccounts = cleanedAccounts.map(account => {
+      const copy = { ...account };
+      delete copy.userId;
+      if (userId) {
+        copy.userId = userId;
+      }
+      return copy;
+    });
 
-    return cleanedAccounts;
+    this._persist(ownedAccounts);
+
+    return ownedAccounts;
   },
 };
