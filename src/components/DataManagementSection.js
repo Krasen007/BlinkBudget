@@ -470,6 +470,12 @@ export const DataManagementSection = () => {
         const latestBackup = backupKeys.sort().pop();
         const backupData = safeJsonParse(localStorage.getItem(latestBackup));
 
+        // Reject unparseable backups explicitly so they reach the Restore
+        // Failed handler below instead of silently restoring nothing.
+        if (backupData === null || typeof backupData !== 'object') {
+          throw new Error('Backup file is not a valid backup archive');
+        }
+
         if (backupData && backupData.transactions) {
           // Restore transactions
           backupData.transactions.forEach(transaction => {

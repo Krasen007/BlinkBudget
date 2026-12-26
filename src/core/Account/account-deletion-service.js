@@ -14,6 +14,10 @@ import {
 import { deleteUser } from 'firebase/auth';
 import { doc, deleteDoc, getDoc } from 'firebase/firestore';
 
+// Whole-sweep budget for the cloud wipe — Firestore queues writes while
+// offline, so individual deleteDoc calls can stay pending until ack.
+const CLOUD_DELETE_TIMEOUT_MS = 30000;
+
 export class AccountDeletionService {
   constructor() {
     this.deletionInProgress = false;
@@ -42,11 +46,15 @@ export class AccountDeletionService {
 
       const userId = AuthService.getUserId();
       const userEmail = AuthService.getUserEmail();
+      // Capture the confirmed identity once — every destructive step must
+      // target this uid, and an A→B switch mid-operation aborts the flow.
+      const confirmedUid = AuthService.getConfirmedUid();
 
       const result = {
         deletionId,
         userId,
         userEmail,
+        confirmedUid,
         timestamp: new Date().toISOString(),
         steps: [],
         dataDeleted: {
@@ -101,6 +109,25 @@ export class AccountDeletionService {
       result.duration = Date.now() - startTime;
       result.success = result.errors.length === 0;
 
+      // Up-front stopAndReset()/teardown() killed realtime listeners and the
+      // backup timer. resumePushes() in finally only re-enables pushes — a
+      // surviving session needs its listeners reattached explicitly.
+      SyncService.resumePushes();
+      if (!result.success && result.authDeleted !== true) {
+        const survivingUid = AuthService.getConfirmedUid();
+        if (survivingUid) {
+          SyncService.startRealtimeSync(survivingUid);
+          try {
+            const { BackupService } = await import('../backup-service.js');
+            await BackupService.init();
+          } catch (restartError) {
+            result.warnings.push(
+              `Sync restore failed: ${restartError.message}`
+            );
+          }
+        }
+      }
+
       this.deletionSteps.push(result);
       return result;
     } catch (error) {
@@ -119,6 +146,20 @@ export class AccountDeletionService {
       // account and syncing must resume; on success the session ends anyway.
       SyncService.resumePushes();
       this.deletionInProgress = false;
+    }
+  }
+
+  /**
+   * Aborts the deletion if the live confirmed identity no longer matches
+   * the uid captured at initiation — prevents an A→B account switch from
+   * aiming destructive work at the wrong user's data.
+   */
+  _assertIdentityUnchanged(result) {
+    const captured = result.confirmedUid;
+    if (captured && AuthService.getConfirmedUid() !== captured) {
+      throw new Error(
+        'Signed-in user changed during account deletion — aborting'
+      );
     }
   }
 
@@ -175,6 +216,7 @@ export class AccountDeletionService {
     };
 
     try {
+      this._assertIdentityUnchanged(result);
       const userId = AuthService.getUserId();
 
       // Delete transactions
@@ -300,7 +342,10 @@ export class AccountDeletionService {
     };
 
     try {
-      const userId = AuthService.getConfirmedUid();
+      this._assertIdentityUnchanged(result);
+      // Use the identity captured at initiation, not a fresh lookup — an
+      // A→B switch after capture must never retarget the sweep.
+      const userId = result.confirmedUid ?? null;
 
       if (!userId) {
         const { firebaseStatus } = await import('../firebase-config.js');
@@ -317,58 +362,52 @@ export class AccountDeletionService {
         result.warnings.push(
           'Cloud data deletion skipped: Firebase not initialized'
         );
+      } else if (
+        typeof navigator !== 'undefined' &&
+        navigator.onLine === false
+      ) {
+        // Firestore queues writes while offline — deleteDoc promises would
+        // stay pending until server ack. Fail fast so the flow reaches a
+        // recoverable result instead of hanging the UI.
+        result.cloudDeletionIncomplete = true;
+        result.errors.push(
+          'Cloud data deletion skipped: device is offline. Retry when online.'
+        );
+        step.status = 'failed';
+        step.error = 'Device offline';
       } else {
-        const userDocRef = doc(getDb(), 'users', userId);
-        const knownRefs = [
-          ...SYNCED_DATA_TYPES.map(dataType =>
-            doc(userDocRef, dataType, 'data')
+        // Race the sweep against a timeout: offline/pending writes must not
+        // hang the operation. A timeout does NOT cancel queued deletes —
+        // they still execute on reconnect (idempotent, own-scope only), so
+        // reporting incomplete and letting the user retry is safe.
+        const outcome = await Promise.race([
+          this._sweepCloudDocuments(userId),
+          new Promise(resolve =>
+            setTimeout(() => resolve('timeout'), CLOUD_DELETE_TIMEOUT_MS)
           ),
-          doc(userDocRef, 'backups', 'daily_backup'),
-          userDocRef,
-        ];
+        ]);
 
-        let deleted = 0;
-        const failures = [];
-        for (const ref of knownRefs) {
-          try {
-            await deleteDoc(ref);
-            deleted++;
-          } catch (error) {
-            // Deleting a missing doc is an idempotent success.
-            if (error?.code === 'not-found') {
-              deleted++;
-            } else {
-              failures.push(`${ref.path}: ${error.code || error.message}`);
-            }
-          }
-        }
-
-        // In-flight race guard: a setDoc that passed its epoch check just
-        // before push suspension can still land after the sweep. Re-check
-        // every known path once and retry any doc that reappeared.
-        for (const ref of knownRefs) {
-          try {
-            const snap = await getDoc(ref);
-            if (snap.exists()) {
-              await deleteDoc(ref);
-            }
-          } catch (error) {
-            failures.push(`verify ${ref.path}: ${error.code || error.message}`);
-          }
-        }
-
-        result.dataDeleted.cloudDocuments = deleted;
-        step.documentsDeleted = deleted;
-
-        if (failures.length > 0) {
+        if (outcome === 'timeout') {
           result.cloudDeletionIncomplete = true;
           result.errors.push(
-            `Cloud data deletion incomplete: ${failures.join('; ')}`
+            'Cloud data deletion timed out — queued deletions may still complete in the background. Retry account deletion when online.'
           );
           step.status = 'failed';
-          step.failures = failures;
+          step.error = 'Cloud deletion timed out';
         } else {
-          step.status = 'completed';
+          result.dataDeleted.cloudDocuments = outcome.deleted;
+          step.documentsDeleted = outcome.deleted;
+
+          if (outcome.failures.length > 0) {
+            result.cloudDeletionIncomplete = true;
+            result.errors.push(
+              `Cloud data deletion incomplete: ${outcome.failures.join('; ')}`
+            );
+            step.status = 'failed';
+            step.failures = outcome.failures;
+          } else {
+            step.status = 'completed';
+          }
         }
       }
     } catch (error) {
@@ -383,6 +422,55 @@ export class AccountDeletionService {
   }
 
   /**
+   * Deletes every known cloud doc for the user, then re-checks each path
+   * once to catch docs resurrected by in-flight pushes that landed after
+   * the sweep. Never throws — per-doc failures are collected so the caller
+   * can report a recoverable incomplete result. May keep running detached
+   * after a caller-side timeout; Firestore queues the writes and they
+   * execute on reconnect (idempotent, own-scope only).
+   */
+  async _sweepCloudDocuments(userId) {
+    const userDocRef = doc(getDb(), 'users', userId);
+    const knownRefs = [
+      ...SYNCED_DATA_TYPES.map(dataType => doc(userDocRef, dataType, 'data')),
+      doc(userDocRef, 'backups', 'daily_backup'),
+      userDocRef,
+    ];
+
+    let deleted = 0;
+    const failures = [];
+    for (const ref of knownRefs) {
+      try {
+        await deleteDoc(ref);
+        deleted++;
+      } catch (error) {
+        // Deleting a missing doc is an idempotent success.
+        if (error?.code === 'not-found') {
+          deleted++;
+        } else {
+          failures.push(`${ref.path}: ${error.code || error.message}`);
+        }
+      }
+    }
+
+    // In-flight race guard: a setDoc that passed its epoch check just
+    // before push suspension can still land after the sweep. Re-check
+    // every known path once and retry any doc that reappeared.
+    for (const ref of knownRefs) {
+      try {
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          await deleteDoc(ref);
+        }
+      } catch (error) {
+        failures.push(`verify ${ref.path}: ${error.code || error.message}`);
+      }
+    }
+
+    return { deleted, failures };
+  }
+
+  /**
    * Step 4: Delete authentication data
    */
   async stepDeleteAuthData(result, _options) {
@@ -393,6 +481,7 @@ export class AccountDeletionService {
     };
 
     try {
+      this._assertIdentityUnchanged(result);
       const user = AuthService.user;
 
       if (result.cloudDeletionIncomplete) {

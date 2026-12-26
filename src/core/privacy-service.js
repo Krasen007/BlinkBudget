@@ -320,10 +320,11 @@ export const PrivacyService = {
         const data = localStorage.getItem(key);
         if (data) {
           const parsed = safeJsonParse(data);
-          // Fall back to the raw string when the value is not valid JSON
-          // (safeJsonParse also returns null for the literal 'null', which
-          // is still exported as the raw string — equivalent for consumers).
-          exportData.data[key] = parsed === null ? data : parsed;
+          // Fall back to the raw string when the value is not valid JSON.
+          // safeJsonParse also returns null for the literal 'null' — that
+          // IS valid JSON and must stay null, not become the string "null".
+          exportData.data[key] =
+            parsed === null && data.trim() !== 'null' ? data : parsed;
         }
       }
 

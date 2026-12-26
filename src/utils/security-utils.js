@@ -150,8 +150,10 @@ export const escapeHtml = text => {
 // or a plain CSS named color. Anything containing ; { } url( expression(
 // or other CSS syntax fails all of these and falls back.
 const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+// The character class already includes \s, so no separate \s* quantifiers —
+// their ambiguity caused quadratic backtracking on whitespace-heavy input.
 const FUNCTIONAL_COLOR_RE =
-  /^(?:rgb|rgba|hsl|hsla)\(\s*[0-9a-zA-Z.,%\s()/+-]*\s*\)$/i;
+  /^(?:rgb|rgba|hsl|hsla)\([0-9a-zA-Z.,%\s()/+-]*\)$/i;
 const CSS_VAR_COLOR_RE = /^var\(--[a-zA-Z0-9_-]+\)$/;
 const NAMED_COLOR_RE = /^[a-zA-Z]+$/;
 
@@ -207,7 +209,9 @@ export const sanitizeSafeUrl = url => {
 // A leading '-' only counts when the cell is not a plain number
 // (so exported negative amounts stay numeric in Excel/Sheets, while
 // '-2+3+cmd' style payloads are still neutralized).
-const CSV_FORMULA_RE = /^[\t\r ]*[=+@]|^[\t\r]/;
+// LF is included alongside tab/CR: some spreadsheet importers strip all
+// leading control whitespace before formula detection.
+const CSV_FORMULA_RE = /^[\t\r\n ]*[=+@]|^[\t\r\n]/;
 const CSV_DASH_RE = /^\s*-/;
 const CSV_PLAIN_NUMBER_RE = /^\s*-?\d*\.?\d+\s*$/;
 

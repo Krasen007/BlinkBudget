@@ -218,6 +218,7 @@ describe('safeCsvCell', () => {
       '-2+3+cmd',
       '\t=1+1',
       '\r=1+1',
+      '\n=1+1',
       ' =1+1',
     ];
     formulas.forEach(formula => {

@@ -56,6 +56,7 @@ vi.mock('../../src/core/sync-service.js', () => ({
     suspendPushes: vi.fn(),
     resumePushes: vi.fn(),
     stopSync: vi.fn(),
+    startRealtimeSync: vi.fn(),
     pushToCloud: vi.fn(),
     pushToCloudSafe: vi.fn(),
     pullFromCloud: vi.fn(),
@@ -81,6 +82,7 @@ vi.mock('../../src/core/transaction-service.js', () => ({
 
 vi.mock('../../src/core/backup-service.js', () => ({
   BackupService: {
+    init: vi.fn(async () => {}),
     teardown: vi.fn(async () => {}),
     createEmergencyExport: vi.fn(async () => ({
       success: true,
@@ -130,6 +132,7 @@ const KNOWN_CLOUD_PATHS = [
 
 const emptyResult = () => ({
   steps: [],
+  confirmedUid: 'user-1',
   dataDeleted: {
     transactions: 0,
     accounts: 0,
@@ -244,7 +247,7 @@ describe('AccountDeletionService cloud wipe', () => {
   it('fails closed when Firebase is live but identity is unconfirmed', async () => {
     vi.mocked(AuthService.getConfirmedUid).mockReturnValue(null);
     const service = await load();
-    const result = emptyResult();
+    const result = { ...emptyResult(), confirmedUid: null };
 
     await service.stepDeleteCloudData(result, {});
     expect(result.cloudDeletionIncomplete).toBe(true);
@@ -259,7 +262,7 @@ describe('AccountDeletionService cloud wipe', () => {
     firebaseStatus.isInitialized = false;
     firebaseStatus.canUseAuth = false;
     const service = await load();
-    const result = emptyResult();
+    const result = { ...emptyResult(), confirmedUid: null };
 
     await service.stepDeleteCloudData(result, {});
     expect(deleteDoc).not.toHaveBeenCalled();
@@ -283,6 +286,91 @@ describe('AccountDeletionService cloud wipe', () => {
     expect(result.authDeleted).toBe(false);
   });
 
+  it('aborts the cloud sweep when the confirmed identity changed', async () => {
+    // Captured uid is user-1 but the live session is now user-2 — the sweep
+    // must not retarget B's documents.
+    vi.mocked(AuthService.getConfirmedUid).mockReturnValue('user-2');
+    const service = await load();
+    const result = emptyResult();
+
+    await service.stepDeleteCloudData(result, {});
+    expect(deleteDoc).not.toHaveBeenCalled();
+    expect(result.cloudDeletionIncomplete).toBe(true);
+    expect(
+      result.errors.some(e => e.includes('Cloud data deletion failed'))
+    ).toBe(true);
+  });
+
+  it('fails fast when the device reports offline', async () => {
+    vi.stubGlobal('navigator', { onLine: false });
+    const service = await load();
+    const result = emptyResult();
+
+    await service.stepDeleteCloudData(result, {});
+    expect(deleteDoc).not.toHaveBeenCalled();
+    expect(result.cloudDeletionIncomplete).toBe(true);
+    expect(result.errors.some(e => e.includes('offline'))).toBe(true);
+  });
+
+  it('reports incomplete instead of hanging when deletes stay pending', async () => {
+    vi.useFakeTimers();
+    try {
+      // Firestore queues writes offline — the promise never resolves.
+      vi.mocked(deleteDoc).mockImplementation(() => new Promise(() => {}));
+      const service = await load();
+      const result = emptyResult();
+
+      const promise = service.stepDeleteCloudData(result, {});
+      await vi.advanceTimersByTimeAsync(31000);
+      await promise;
+
+      expect(result.cloudDeletionIncomplete).toBe(true);
+      expect(result.errors.some(e => e.includes('timed out'))).toBe(true);
+      expect(result.steps.at(-1).status).toBe('failed');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('restores realtime sync and backup when the session survives', async () => {
+    const service = await load();
+    vi.spyOn(service, 'stepCreateFinalExport').mockResolvedValue();
+    vi.spyOn(service, 'stepDeleteUserData').mockResolvedValue();
+    vi.spyOn(service, 'stepDeleteCloudData').mockImplementation(
+      async result => {
+        result.cloudDeletionIncomplete = true;
+        result.errors.push('incomplete');
+      }
+    );
+    vi.spyOn(service, 'stepDeleteAuthData').mockResolvedValue();
+    vi.spyOn(service, 'stepVerifyDeletion').mockResolvedValue();
+    vi.spyOn(service, 'stepFinalizeDeletion').mockResolvedValue();
+
+    const result = await service.initiateAccountDeletion();
+
+    expect(result.success).toBe(false);
+    expect(SyncService.startRealtimeSync).toHaveBeenCalledWith('user-1');
+    expect(BackupService.init).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not restart sync after successful deletion', async () => {
+    const service = await load();
+    vi.spyOn(service, 'stepCreateFinalExport').mockResolvedValue();
+    vi.spyOn(service, 'stepDeleteUserData').mockResolvedValue();
+    vi.spyOn(service, 'stepDeleteCloudData').mockResolvedValue();
+    vi.spyOn(service, 'stepDeleteAuthData').mockImplementation(async result => {
+      result.authDeleted = true;
+    });
+    vi.spyOn(service, 'stepVerifyDeletion').mockResolvedValue();
+    vi.spyOn(service, 'stepFinalizeDeletion').mockResolvedValue();
+
+    const result = await service.initiateAccountDeletion();
+
+    expect(result.success).toBe(true);
+    expect(SyncService.startRealtimeSync).not.toHaveBeenCalled();
+    expect(BackupService.init).not.toHaveBeenCalled();
+  });
+
   it('stops sync, suspends pushes before local deletes, and resumes after', async () => {
     const service = await load();
     vi.spyOn(service, 'stepCreateFinalExport').mockResolvedValue();
@@ -296,7 +384,9 @@ describe('AccountDeletionService cloud wipe', () => {
 
     expect(SyncService.stopAndReset).toHaveBeenCalledTimes(1);
     expect(SyncService.suspendPushes).toHaveBeenCalledTimes(1);
-    expect(SyncService.resumePushes).toHaveBeenCalledTimes(1);
+    // Called once before the success check (session-restore path) and once
+    // in finally as the safety net — idempotent by design.
+    expect(SyncService.resumePushes).toHaveBeenCalled();
     expect(BackupService.teardown).toHaveBeenCalledTimes(1);
 
     const suspendOrder = vi.mocked(SyncService.suspendPushes).mock
