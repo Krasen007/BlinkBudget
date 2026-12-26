@@ -1,7 +1,8 @@
 # Code Quality & Design-System Playbook
 
-A project-agnostic guide for auditing code (especially AI-assisted code), keeping a design system
-honest, and planning and shipping UI improvements without breaking a working app.
+A guide for auditing code (especially AI-assisted code), keeping a design system honest, and
+shipping UI improvements safely. The rules are general; the examples come from real audit work, so
+adapt the specifics to your stack.
 
 It merges three practices that belong together:
 
@@ -22,7 +23,7 @@ Parts 1, 7 and 9 are shared infrastructure: principles, verification traps, and 
 - [Part 0. Using this document](#part-0-using-this-document)
 - [Part 1. Principles](#part-1-principles)
 - [Part 2. Triage and severity](#part-2-triage-and-severity)
-- [Part 3. Audit rule catalog (R1-R19)](#part-3-audit-rule-catalog)
+- [Part 3. Audit rule catalog (R1-R20)](#part-3-audit-rule-catalog)
 - [Part 4. False-positive checklist](#part-4-false-positive-checklist)
 - [Part 5. Design-token hygiene](#part-5-design-token-hygiene)
 - [Part 6. Planning and shipping design improvements](#part-6-planning-and-shipping-design-improvements)
@@ -133,7 +134,7 @@ rule, fall back to these.
 These are the rules most likely to hide a real bug rather than untidy code:
 
 1. **R1 Swallowed errors**
-2. **R4 Dead / overly defensive guards**
+2. **R20 Missing security controls**
 3. **R6 Try/catch as control flow**
 4. **R2 Async boundary bugs**: the highest-yield rule; it is invisible to a `catch` search
 5. **R3 Build-pipeline defects**: code that lints clean and ships broken
@@ -253,8 +254,8 @@ body before chaining them, and copy the pattern from an existing correct call si
 **D) Grep for it** (heuristics, expect noise; read each hit):
 
 ```bash
-rg -n -P "^\s*(?!await\b|return\b).*\b(invalidate|clear|reset|load|save|set|delete|hydrate|refresh)\w*\(" <src>
-rg -n "Sync\b|invalidateSync|flushSync" <src>
+rg -n -P '^(?!\s*(await|return)\b).*\b(invalidate|clear|reset|load|save|set|delete|hydrate|refresh)\w*\(' <src>
+rg -n 'Sync\b|invalidateSync|flushSync' <src>
 ```
 
 If a helper is called in many places and awaited in none, that is a **contract** problem. Write it
@@ -314,7 +315,90 @@ own parser (`postcss`, `@babel/parser`, `ts-morph`): parse → walk the AST → 
 
 ---
 
-#### R4. Overly defensive / dead guards 🔴
+#### R6. Try/catch as control flow 🔴
+
+Distinct from R1: the exception isn't swallowed, it's used to handle a state that should have been
+checked up front.
+
+**Signals**
+
+- `try { x = obj.a.b.c } catch { x = fallback }` instead of optional chaining or a guard
+- Throwing to signal "not found" instead of returning `null`/`undefined`
+- A `catch` containing the actual expected-path logic rather than error recovery
+- `JSON.parse` in a `try` used as an "is this JSON?" test where the origin of the string is knowable
+
+**Check:** for each `try`, was the condition that triggers `catch` knowable _before_ the call? If
+yes, it should be an `if`. (When both R1 and R6 apply to one block, write it up once with
+`Rule #: 1, 6`.)
+
+---
+
+#### R7. Type-safety theater 🔴 _(TypeScript only; skip plain JS)_
+
+- `any` used to make an error disappear rather than modeling the shape
+- Non-null assertions (`!`) on values that can genuinely be null
+- `as unknown as T` double-casts; `@ts-ignore` / `@ts-expect-error` with no explanation
+- Return types or generics that lie (`Promise<T>` for something that can resolve `undefined`)
+
+**Check:** for each occurrence, was the type problem _fixed_ or just _hidden from the compiler_?
+
+---
+
+#### R8. Hallucinated or unverified APIs and dependencies 🔴 _(new)_
+
+Generated code can look right and call things that don't exist, or exist at a different version.
+
+**Signals**
+
+- An import of a package missing from the manifest/lockfile, or a symbol the package doesn't export
+- A method that doesn't exist on the object, or exists only in a newer/older major version
+- Invented config keys (bundler, linter, CI) that are silently ignored
+- A new dependency added for a three-line job, or one with a near-miss name of a popular package
+  (**typosquat / "slopsquatting"**: models invent plausible package names that attackers register)
+- Deprecated APIs used because they dominate older training data
+
+**Check**
+
+1. Every new import resolves **and** the build/typecheck actually runs (an unused import never fails).
+2. For every new dependency: does it exist on the registry under that exact name, who maintains it,
+   how old/popular is it, what is its install-script footprint? Pin it.
+3. For every non-obvious config key or API call: find it in the **official docs for the installed
+   version**, not in the generated code's confidence.
+4. 🔒 Any dependency touching auth, crypto, parsing of untrusted input, or install-time scripts goes
+   to a human.
+
+---
+
+#### R20. Missing security controls 🔴 🔒
+
+**Signals**
+
+- User-controlled data reaching `innerHTML`, `dangerouslySetInnerHTML`, `eval` or similar
+- Queries or shell commands built by joining strings
+- A handler that reads or changes a record by ID without checking who owns it
+- Authorization enforced only in the client
+- Secrets in source, disabled TLS checks, permissive CORS, tokens or personal data in logs
+
+**Check:** trace each sink back to its source. A search can't find a _missing_ check, so list the server routes and find the ownership check in each one. Flag findings for the author (Part 2); don't auto-fix them.
+
+<!-- security -->
+
+```bash
+# HTML and code sinks
+rg -n 'innerHTML|outerHTML|insertAdjacentHTML|document\.write|dangerouslySetInnerHTML|\beval\(|new Function' <src>
+# SQL built from variables (same line only)
+rg -n -i '\b(select\b.+\bfrom|insert into|update \w+ set|delete from)\b.*(\$\{|["\x27]\s*\+)' <src>
+# Secrets written into source
+rg -n -i '(api[_-]?key|secret|token|password)\w*\s*[:=]\s*["\x27`][^"\x27`]{8,}' <src>
+# Disabled TLS checks and open CORS
+rg -n 'rejectUnauthorized|NODE_TLS_REJECT_UNAUTHORIZED|Access-Control-Allow-Origin|origin:\s*["\x27]\*' <src>
+```
+
+---
+
+### 🟡 Medium severity
+
+#### R4. Overly defensive / dead guards 🟡 _(🔴 when the dead path was meant to run, such as a check or handler that never fires)_
 
 **Signals**
 
@@ -335,7 +419,7 @@ upstream filter changes. **Always downgrade to "flag for author confirmation."**
 
 ---
 
-#### R5. Dead / unreachable code 🔴
+#### R5. Dead / unreachable code 🟡 _(🔴 when the dead path was meant to run, such as a check or handler that never fires)_
 
 **Signals**
 
@@ -398,62 +482,6 @@ the one about to be filed: **a duplicate to delete, not logic to preserve.** Say
    callers → removing it orphaned `.mobile-prompt-content` in the stylesheet.
 
 ---
-
-#### R6. Try/catch as control flow 🔴
-
-Distinct from R1: the exception isn't swallowed, it's used to handle a state that should have been
-checked up front.
-
-**Signals**
-
-- `try { x = obj.a.b.c } catch { x = fallback }` instead of optional chaining or a guard
-- Throwing to signal "not found" instead of returning `null`/`undefined`
-- A `catch` containing the actual expected-path logic rather than error recovery
-- `JSON.parse` in a `try` used as an "is this JSON?" test where the origin of the string is knowable
-
-**Check:** for each `try`, was the condition that triggers `catch` knowable _before_ the call? If
-yes, it should be an `if`. (When both R1 and R6 apply to one block, write it up once with
-`Rule #: 1, 6`.)
-
----
-
-#### R7. Type-safety theater 🔴 _(TypeScript only; skip plain JS)_
-
-- `any` used to make an error disappear rather than modeling the shape
-- Non-null assertions (`!`) on values that can genuinely be null
-- `as unknown as T` double-casts; `@ts-ignore` / `@ts-expect-error` with no explanation
-- Return types or generics that lie (`Promise<T>` for something that can resolve `undefined`)
-
-**Check:** for each occurrence, was the type problem _fixed_ or just _hidden from the compiler_?
-
----
-
-#### R8. Hallucinated or unverified APIs and dependencies 🔴 _(new)_
-
-Generated code can look right and call things that don't exist, or exist at a different version.
-
-**Signals**
-
-- An import of a package missing from the manifest/lockfile, or a symbol the package doesn't export
-- A method that doesn't exist on the object, or exists only in a newer/older major version
-- Invented config keys (bundler, linter, CI) that are silently ignored
-- A new dependency added for a three-line job, or one with a near-miss name of a popular package
-  (**typosquat / "slopsquatting"**: models invent plausible package names that attackers register)
-- Deprecated APIs used because they dominate older training data
-
-**Check**
-
-1. Every new import resolves **and** the build/typecheck actually runs (an unused import never fails).
-2. For every new dependency: does it exist on the registry under that exact name, who maintains it,
-   how old/popular is it, what is its install-script footprint? Pin it.
-3. For every non-obvious config key or API call: find it in the **official docs for the installed
-   version**, not in the generated code's confidence.
-4. 🔒 Any dependency touching auth, crypto, parsing of untrusted input, or install-time scripts goes
-   to a human.
-
----
-
-### 🟡 Medium severity
 
 #### R9. Test theater 🟡 _(new; 🔴 when it "covers" a 🔒 or data-loss fix)_
 
@@ -712,8 +740,8 @@ will be:
 - **Same value in every load phase.** If a pre-load/critical stylesheet redefines a token, the
   value must match the main file or you have two truths. If it must differ, record why.
 - **Units.** Use `rem` for type and spacing so browser font-size settings are respected; reserve
-  `px` for hairlines. If you have no border-width token, add one in a _design_ pass so borders don't
-  need the template-literal trick in 5.5.
+  `px` for hairlines. If you have no border-width token, add one in a _design_ pass so 1px borders
+  can be tokenized too.
 - **Cover the categories you'll need:** color, spacing, radius, type scale, line-height, elevation
   (shadow), z-index layers, motion (duration + easing), breakpoints, touch-target minimums.
 - **Pair-validate color.** Define foreground/background pairs and test contrast (WCAG AA: 4.5:1 body
@@ -739,6 +767,9 @@ A typical regex: `/(?:^|\s)(?:-?\d+(?:\.\d+)?px\b)|#[\da-fA-F]{3,8}\b/`.
 > rule without fixing anything. Only put an expression in `cssText` when it is a _real_ token
 > reference. Likewise, never route a violation through a blind spot (`Object.assign`,
 > `setProperty`) to dodge the rule. Close the blind spots in the rule instead.
+>
+> Have the rule check the fixed text of template literals (`node.quasis`), so a token in one slot
+> can't hide a raw value in another.
 
 Pair JS lint with **stylelint** for stylesheets (`color-no-hex`, `declaration-property-value-
 disallowed-list` for raw `px` on spacing properties, a `custom-property-pattern`), so both surfaces
@@ -764,9 +795,9 @@ compliant, `rg -- '--token:' <css>` to confirm the token exists.
 1. Renders before tokens are loaded?      → keep the literal + one-line justified disable.
 2. Exact-value token exists?              → use it.  EXACT match only.
 3. Value is a bare border width, e.g.
-   `1px solid var(--x)`?                  → use the project's border pattern
-                                            (`1px solid ${COLORS.BORDER}`), or add a
-                                            border-width token in a design pass.
+   `1px solid var(--x)`?                  → tokenize the color. The 1px has no token:
+                                            report it, or add a border-width token
+                                            in a design pass.
 4. Zero / unitless-able value?            → '0px' → '0'   (min-height, opacity, flex…)
 5. No token exists, purely layout?        → one-line justified disable with the reason,
                                             and report it as "no token exists".
@@ -826,7 +857,7 @@ timeText.style.marginTop = SPACING.XXS; // was '2px'
 // a font size that is the platform's anti-zoom floor
 input.style.fontSize = FONT_SIZES.PREVENT_ZOOM; // was '16px'
 
-// border line → the project's template pattern (real expression)
+// color is tokenized; the 1px is still raw (no border-width token)
 section.style.borderTop = `1px solid ${COLORS.BORDER}`;
 
 // cssText block → real token interpolations (which legitimately un-gates the rule)
@@ -1202,13 +1233,16 @@ missing; the baseline showed 14 were _already_ absent and one was genuinely lost
 with no consumer whose keyframes a safelist name-match had been keeping alive. Without the baseline
 that is either a missed regression or a false alarm, reported with equal confidence.
 
+<!-- baseline -->
+
 ```bash
-# Before editing; keep this shell open or save BASE for the comparison.
-BASE=$(git rev-parse HEAD)
-# After editing, use the saved pre-change reference:
-git worktree add ../baseline "$BASE" && (cd ../baseline && <build>)   # baseline artifact
-<build>                                                            # your artifact
-diff <(rg -o 'your-pattern' ../baseline/<dist>) <(rg -o 'your-pattern' <dist>)
+BASE=$(git rev-parse HEAD)   # before editing
+# After editing:
+git worktree add ../baseline "$BASE"
+(cd ../baseline && <install> && <build>)
+<build>
+diff <(rg -o --no-filename --no-ignore 'your-pattern' ../baseline/<dist> | sort) \
+     <(rg -o --no-filename --no-ignore 'your-pattern' <dist> | sort)
 ```
 
 ### 7.9 Custom lint rules need a stub in every harness that lints source
@@ -1351,25 +1385,64 @@ Use this to kick off a new audit round, including a re-check after a remediation
 
 ### 9.2 Search commands (ripgrep, POSIX shell)
 
-| Goal                                                     | Command                                                                                                                    |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| All catch blocks / promise catches                       | `rg -n "catch\s*\{\|catch\s*\(\|\.catch\(" <src>`                                                                          |
-| Empty catches                                            | `rg -n -U "catch\s*(\([^)]*\))?\s*\{\s*(//[^\n]*)?\s*\}" <src>`                                                            |
-| `try` around calls that may be `async` (R2-A), read each | `rg -n -U -P "(?s)try\s*\{[^}]*?\b\w+\([^)]*\)\s*;?\s*\}\s*catch" <src>`                                                   |
-| Un-awaited async-looking calls (R2-B), heuristic         | `rg -n -P "^\s*(?!await\b\|return\b).*\b(invalidate\|clear\|reset\|load\|save\|set\|delete\|hydrate\|refresh)\w*\(" <src>` |
-| Sync/async twins (R2-C)                                  | `rg -n "Sync\b" <src>`                                                                                                     |
-| Callsites of a symbol (run on the **whole repo**, R5)    | `rg "symbolName"`                                                                                                          |
-| Whether an orphan's job is done elsewhere (R5)           | `rg -n "<concept>\|<domain-word>" <src>`                                                                                   |
-| Runtime-composed names (R5)                              | `rg -n '\$\{' <src>`                                                                                                       |
-| Dynamic imports to inspect for computed paths (R5)       | `rg "import\(" <src>`                                                                                                      |
-| Hardcoded design values (R19)                            | `rg "#[0-9a-fA-F]{3,8}\b\|rgba?\(\|z-index:\s*[0-9]{3,}\|\b[0-9.]+px\b" <src>`                                             |
-| Fallback tokens that may not exist (5.4)                 | `rg -n "var\(--[\w-]+,\s*[^)]+\)" <src>` then `rg -- "--token-name:" <css>`                                                |
-| Module-load side effects (R13)                           | `rg -n "^(document\.\|window\.\|addEventListener\|setInterval)" <src>`                                                     |
-| Longest files (R15)                                      | `git ls-files '<src>/**/*.js' \| xargs wc -l \| sort -rn \| head -20`                                                      |
-| Stale markers (R14)                                      | `rg -n "TODO\|FIXME\|HACK\|temporary" <src>`                                                                               |
-| Skipped/empty tests (R9)                                 | `rg -n "\b(xit\|xdescribe\|it\.skip\|describe\.skip\|test\.skip)\b" tests/`                                                |
-| New dependencies in a diff (R8)                          | `git diff <base> -- package.json` then verify each on the registry                                                         |
-| Diff scope of an AI session (R17)                        | `git diff --stat <base>...HEAD`                                                                                            |
+<!-- commands -->
+
+```bash
+# All catch blocks and promise catches
+rg -n 'catch\s*\{|catch\s*\(|\.catch\(' <src>
+
+# Empty or comment-only catch blocks
+rg -n -U 'catch\s*(\([^)]*\))?\s*\{(\s|//[^\n]*\n|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*\}' <src>
+
+# Empty .catch() handlers
+rg -n -U '\.catch\(\s*(async\s+)?(function\b[^(]*)?(\([^)]*\)|\w+)\s*(=>)?\s*(\{(\s|//[^\n]*\n|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*\}|null|undefined)\s*\)' <src>
+
+# try blocks: is the guarded call async and un-awaited? (R2-A)
+rg -n -A6 '\btry\s*\{' <src>
+
+# Un-awaited async-looking calls, heuristic (R2-B)
+rg -n -P '^(?!\s*(await|return)\b).*\b(invalidate|clear|reset|load|save|set|delete|hydrate|refresh)\w*\(' <src>
+
+# Sync/async twins (R2-C)
+rg -n 'Sync\b' <src>
+
+# Callsites of a symbol, whole repo (R5)
+rg 'symbolName' .
+
+# Is an orphan's job done elsewhere? (R5)
+rg -n 'concept|domainWord' <src>
+
+# Runtime-composed names (R5)
+rg -n '\$\{' <src>
+
+# Dynamic imports to check for computed paths (R5)
+rg 'import\(' <src>
+
+# Hardcoded design values (R19)
+rg -n '#[0-9a-fA-F]{3,8}\b|rgba?\(|z-index:\s*[0-9]{3,}|\b[0-9.]+px\b' <src>
+
+# Fallback tokens that may not exist (5.4), then check each name in the CSS
+rg -n 'var\(--[\w-]+,\s*[^)]+\)' <src>
+rg -- '--token-name:' <tokens-css>
+
+# Module-load side effects (R13)
+rg -n '^(document\.|window\.|addEventListener|setInterval)' <src>
+
+# Longest files (R15); <src> keeps its trailing slash
+git ls-files -z '<src>*.js' | xargs -0 wc -l | sort -rn | head -20
+
+# Stale markers (R14)
+rg -n 'TODO|FIXME|HACK|temporary' <src>
+
+# Skipped tests (R9)
+rg -n '\b(xit|xdescribe|it\.skip|describe\.skip|test\.skip)\b' tests/
+
+# New dependencies (R8), then verify each on the registry
+git diff <base> -- package.json
+
+# Diff scope of an AI session (R17)
+git diff --stat <base>...HEAD
+```
 
 Treat every regex here as a **candidate finder**. It will have false positives and false negatives;
 reading the hit is the audit.
@@ -1423,7 +1496,7 @@ Anything you check by hand more than twice should become a rule or a test:
 
 | Audit item                      | Enforce with                                                                                     |
 | ------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Empty catches (R1)              | ESLint `no-empty` (`allowEmptyCatch: false`), custom `no-empty-catch`                            |
+| Empty catches (R1)              | ESLint `no-restricted-syntax`, below                                                             |
 | Floating promises (R2)          | `@typescript-eslint/no-floating-promises`; `require-atomic-updates`; `no-async-promise-executor` |
 | Unused imports/exports (R5)     | `no-unused-vars`, `knip` / `ts-prune` / `depcheck`                                               |
 | Runtime-name-safe dead CSS (R5) | a test deriving template-literal prefixes from JS (see R5)                                       |
@@ -1434,6 +1507,18 @@ Anything you check by hand more than twice should become a rule or a test:
 | Contrast (6.3-C)                | contrast test on token pairs                                                                     |
 | New dependencies (R8)           | `npm audit`/OSV scanning, Dependabot/Renovate review, lockfile-diff review in PRs                |
 | Line endings (7.5)              | `.gitattributes` `* text=auto eol=lf` + Prettier `endOfLine: "lf"`                               |
+
+Stock `no-empty` accepts comment-only blocks and ignores empty functions.
+
+<!-- eslint -->
+
+```js
+'no-restricted-syntax': ['error',
+  { selector: 'CatchClause > BlockStatement.body[body.length=0]', message: 'Empty catch (R1)' },
+  { selector: "CallExpression[callee.property.name='catch'] > :function > BlockStatement.body[body.length=0]", message: 'Empty .catch handler (R1)' },
+  { selector: "CallExpression[callee.property.name='catch'] > ArrowFunctionExpression > :matches(Literal.body[raw='null'], Identifier.body[name='undefined'])", message: 'Silent .catch handler (R1)' },
+],
+```
 
 ---
 
