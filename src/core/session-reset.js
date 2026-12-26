@@ -34,7 +34,6 @@ import { analyticsCache } from './analytics/AnalyticsCache.js';
 import { planningDataManager } from './financial-planning/PlanningDataManager.js';
 import { ViewPreloader } from './view-preloader.js';
 import { ClickTracker } from './click-tracking-service.js';
-import { StorageService } from './storage.js';
 import { STORAGE_KEYS } from '../utils/constants.js';
 import { clearAllToasts } from '../utils/toast-notifications.js';
 import { resetFirestoreCache } from './firebase-config.js';
@@ -86,10 +85,8 @@ export const SessionResetCoordinator = {
       AccountService.clearCache();
       goalPlanner.resetMemory();
       investmentTracker.resetMemory();
-      // storage.js keeps its own planner/tracker instances alongside the
-      // singletons above — reset both copies.
-      StorageService._goalPlanner?.resetMemory?.();
-      StorageService._investmentTracker?.resetMemory?.();
+      // StorageService._goalPlanner / ._investmentTracker are the same
+      // singleton instances, so these two resets cover both references.
       analyticsCache.clearCache();
       planningDataManager.clear();
       ViewPreloader.clearCache();

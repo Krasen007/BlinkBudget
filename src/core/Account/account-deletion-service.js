@@ -277,10 +277,9 @@ export class AccountDeletionService {
       }
 
       // Delete investments
-      // StorageService, not the investmentTracker singleton: storage.js keeps
-      // its own InvestmentTracker instance and the write path
-      // (StorageService.addInvestment) mutates that one, so deleting through a
-      // second instance would overwrite localStorage with its stale copy.
+      // Routed through StorageService, which delegates to the
+      // investmentTracker singleton — the same instance backup restores and
+      // sync writes go through, so each removal persists immediately.
       try {
         const { StorageService } = await import('../storage.js');
         const investments = StorageService.getInvestments();

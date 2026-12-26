@@ -1,8 +1,8 @@
 import { AccountService } from './Account/account-service.js';
 import { TransactionService } from './transaction-service.js';
 import { SettingsService } from './settings-service.js';
-import { InvestmentTracker } from './investment-tracker.js';
-import { GoalPlanner } from './goal-planner.js';
+import { investmentTracker } from './investment-tracker.js';
+import { goalPlanner } from './goal-planner.js';
 import { SyncService } from './sync-service.js';
 import { BudgetService } from './budget-service.js';
 import { STORAGE_KEYS } from '../utils/constants.js';
@@ -47,7 +47,7 @@ export const StorageService = {
   saveSetting: (key, value) => SettingsService.saveSetting(key, value),
 
   // --- Investments (delegated to InvestmentTracker) ---
-  _investmentTracker: new InvestmentTracker(),
+  _investmentTracker: investmentTracker,
   getInvestments: function () {
     return this._investmentTracker.getAllInvestments();
   },
@@ -135,7 +135,7 @@ export const StorageService = {
   },
 
   // --- Goals (delegated to GoalPlanner) ---
-  _goalPlanner: new GoalPlanner(),
+  _goalPlanner: goalPlanner,
   getGoals: function () {
     return this._goalPlanner.getAllGoals();
   },
