@@ -157,9 +157,9 @@ export const escapeHtml = text => {
     .replace(/'/g, '&#39;');
 };
 
-// Strict color shapes: hex, numeric functional notation, var(--token),
-// or a plain CSS named color. Anything containing ; { } url( expression(
-// or other CSS syntax fails all of these and falls back.
+// Strict color shapes: hex, numeric functional notation, a CSS var()
+// reference, or a plain CSS named color. Anything containing ; { } url(
+// expression( or other CSS syntax fails all of these and falls back.
 const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 // The character class already includes \s, so no separate \s* quantifiers —
 // their ambiguity caused quadratic backtracking on whitespace-heavy input.

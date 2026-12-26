@@ -59,7 +59,7 @@ import { NavigationState } from '../../src/core/navigation-state.js';
 import { StorageService } from '../../src/core/storage.js';
 import { showInfoToast } from '../../src/utils/toast-notifications.js';
 import { STORAGE_KEYS } from '../../src/utils/constants.js';
-import { setDoc, getDocs, onSnapshot } from 'firebase/firestore';
+import { setDoc, getDoc, onSnapshot } from 'firebase/firestore';
 
 // Global setup stubs storage with vi.fn()s; swap in real memory stores.
 const createMemoryStorage = () => {
@@ -317,29 +317,27 @@ describe('SessionResetCoordinator', () => {
   });
 
   it('discards an in-flight pullFromCloud that resolves after reset', async () => {
-    let resolveGetDocs;
-    getDocs.mockImplementationOnce(
+    // pullFromCloud reads each synced doc with getDoc — hold the first
+    // read open so the "cloud response" lands after the reset.
+    let resolveGetDoc;
+    getDoc.mockImplementationOnce(
       () =>
         new Promise(resolve => {
-          resolveGetDocs = resolve;
+          resolveGetDoc = resolve;
         })
     );
 
     confirmUser('user-a');
     const pullPromise = SyncService.pullFromCloud('user-a');
-    expect(getDocs).toHaveBeenCalled();
+    expect(getDoc).toHaveBeenCalled();
 
     AuthService._applyAuthUser(null);
     await SessionResetCoordinator.reset('logout');
 
     // Cloud data for A arrives after the session ended — must be dropped.
-    resolveGetDocs({
-      docs: [
-        {
-          id: 'data',
-          data: () => ({ items: [{ id: 'cloud-only-tx', amount: 999 }] }),
-        },
-      ],
+    resolveGetDoc({
+      exists: () => true,
+      data: () => ({ items: [{ id: 'cloud-only-tx', amount: 999 }] }),
     });
     await pullPromise;
 

@@ -81,6 +81,8 @@ it('defines every statically referenced member of imported design-token objects'
           rules: {
             'no-raw-style-values': { create: () => ({}) },
             'no-empty-catch': { create: () => ({}) },
+            'no-raw-json-parse': { create: () => ({}) },
+            'no-html-sinks': { create: () => ({}) },
           },
         },
       },
