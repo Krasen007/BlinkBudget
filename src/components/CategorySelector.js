@@ -3,7 +3,7 @@
  * Provides a grid of category cards for selection with frequency analysis.
  */
 
-import { COLORS, SPACING, CATEGORY_COLORS } from '../utils/constants.js';
+import { COLORS, CATEGORY_COLORS } from '../utils/constants.js';
 import { CategoryCard } from './CategoryCard.js';
 import { AccountTypeCard } from './AccountTypeCard.js';
 import { CustomCategoryService } from '../core/custom-category-service.js';
@@ -41,34 +41,37 @@ export const CategorySelector = (
 
   const section = document.createElement('div');
   section.className = 'category-selector-section';
-  section.style.background = COLORS.SURFACE;
-  section.style.borderRadius = 'var(--radius-lg)';
-  section.style.padding = SPACING.MD;
-  section.style.marginTop = SPACING.XS;
-  section.style.marginBottom = SPACING.XS;
 
   const title = document.createElement('h3');
   title.textContent = 'Explore Categories';
-  title.style.margin = `0 0 ${SPACING.XS} 0`;
-  title.style.color = COLORS.TEXT_MAIN;
   section.appendChild(title);
 
   const description = document.createElement('p');
   description.textContent =
     'Click on any category below to see detailed spending patterns and visit frequency.';
-  description.style.margin = `0 0 ${SPACING.XS} 0`;
-  description.style.color = COLORS.TEXT_MUTED;
   section.appendChild(description);
+
+  const appendExploreSection = (titleText, descriptionText, gridClass) => {
+    const divider = document.createElement('hr');
+    divider.className = 'category-selector-divider';
+    section.appendChild(divider);
+
+    const sectionTitle = document.createElement('h3');
+    sectionTitle.textContent = titleText;
+    section.appendChild(sectionTitle);
+
+    const sectionDescription = document.createElement('p');
+    sectionDescription.textContent = descriptionText;
+    section.appendChild(sectionDescription);
+
+    const grid = document.createElement('div');
+    grid.className = `category-grid${gridClass ? ` ${gridClass}` : ''}`;
+    return grid;
+  };
 
   // Category grid
   const categoryGrid = document.createElement('div');
   categoryGrid.className = 'category-grid';
-  categoryGrid.style.display = 'grid';
-  categoryGrid.style.gridTemplateColumns =
-    // eslint-disable-next-line local/no-raw-style-values -- 250px grid minmax has no design token; snapping would be a design change
-    'repeat(auto-fill, minmax(250px, 1fr))';
-  categoryGrid.style.gap = SPACING.MD;
-  categoryGrid.style.marginTop = SPACING.MD;
 
   // Show all categories including zero/negative net (refund-only or fully
   // refunded). Filtering those out hides refund transactions from Explore
@@ -79,10 +82,8 @@ export const CategorySelector = (
 
   if (visibleCategories.length === 0) {
     const emptyState = document.createElement('div');
+    emptyState.className = 'category-selector-empty';
     emptyState.textContent = 'No categories available for this period.';
-    emptyState.style.color = COLORS.TEXT_MUTED;
-    emptyState.style.fontStyle = 'italic';
-    emptyState.style.padding = `${SPACING.SM} 0`;
     categoryGrid.appendChild(emptyState);
   } else {
     visibleCategories.forEach((category, index) => {
@@ -166,32 +167,11 @@ export const CategorySelector = (
   });
   if (visibleTags.length > 0) {
     // Add tag section divider/title
-    const divider = document.createElement('hr');
-    divider.style.border = 'none';
-    divider.style.borderTop = `var(--border-width) solid ${COLORS.BORDER}`;
-    divider.style.margin = `${SPACING.LG} 0`;
-    section.appendChild(divider);
-
-    const tagTitle = document.createElement('h3');
-    tagTitle.textContent = 'Explore Tags';
-    tagTitle.style.margin = `0 0 ${SPACING.XS} 0`;
-    tagTitle.style.color = COLORS.TEXT_MAIN;
-    section.appendChild(tagTitle);
-
-    const tagDescription = document.createElement('p');
-    tagDescription.textContent =
-      'Analyze expenses by tag labels. Click on any tag to view its transactions.';
-    tagDescription.style.margin = `0 0 ${SPACING.XS} 0`;
-    tagDescription.style.color = COLORS.TEXT_MUTED;
-    section.appendChild(tagDescription);
-
-    const tagGrid = document.createElement('div');
-    tagGrid.className = 'category-grid'; // Use same class for layout consistency
-    tagGrid.style.display = 'grid';
-    // eslint-disable-next-line local/no-raw-style-values -- 250px grid minmax has no design token; snapping would be a design change
-    tagGrid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(250px, 1fr))';
-    tagGrid.style.gap = SPACING.MD;
-    tagGrid.style.marginTop = SPACING.MD;
+    const tagGrid = appendExploreSection(
+      'Explore Tags',
+      'Analyze expenses by tag labels. Click on any tag to view its transactions.',
+      ''
+    );
 
     // Create a color map specifically for tags
     const tagColorMap = new Map();
@@ -228,33 +208,11 @@ export const CategorySelector = (
     });
 
     if (accountBreakdown.length > 0) {
-      const accountDivider = document.createElement('hr');
-      accountDivider.style.border = 'none';
-      accountDivider.style.borderTop = `var(--border-width) solid ${COLORS.BORDER}`;
-      accountDivider.style.margin = `${SPACING.LG} 0`;
-      section.appendChild(accountDivider);
-
-      const accountTitle = document.createElement('h3');
-      accountTitle.textContent = 'Explore Accounts';
-      accountTitle.style.margin = `0 0 ${SPACING.XS} 0`;
-      accountTitle.style.color = COLORS.TEXT_MAIN;
-      section.appendChild(accountTitle);
-
-      const accountDescription = document.createElement('p');
-      accountDescription.textContent =
-        'Analyze spending by account type. Click on any account type to view all of its transactions.';
-      accountDescription.style.margin = `0 0 ${SPACING.XS} 0`;
-      accountDescription.style.color = COLORS.TEXT_MUTED;
-      section.appendChild(accountDescription);
-
-      const accountGrid = document.createElement('div');
-      accountGrid.className = 'category-grid account-grid';
-      accountGrid.style.display = 'grid';
-      accountGrid.style.gridTemplateColumns =
-        // eslint-disable-next-line local/no-raw-style-values -- 250px grid minmax has no design token; snapping would be a design change
-        'repeat(auto-fill, minmax(250px, 1fr))';
-      accountGrid.style.gap = SPACING.MD;
-      accountGrid.style.marginTop = SPACING.MD;
+      const accountGrid = appendExploreSection(
+        'Explore Accounts',
+        'Analyze spending by account type. Click on any account type to view all of its transactions.',
+        'account-grid'
+      );
 
       accountBreakdown.forEach(accountType => {
         accountGrid.appendChild(
@@ -306,33 +264,11 @@ export const CategorySelector = (
     .sort((a, b) => b.amount - a.amount);
 
   if (visibleIncomeGroups.length > 0) {
-    const incomeDivider = document.createElement('hr');
-    incomeDivider.style.border = 'none';
-    incomeDivider.style.borderTop = `var(--border-width) solid ${COLORS.BORDER}`;
-    incomeDivider.style.margin = `${SPACING.LG} 0`;
-    section.appendChild(incomeDivider);
-
-    const incomeTitle = document.createElement('h3');
-    incomeTitle.textContent = 'Explore Income Groups';
-    incomeTitle.style.margin = `0 0 ${SPACING.XS} 0`;
-    incomeTitle.style.color = COLORS.TEXT_MAIN;
-    section.appendChild(incomeTitle);
-
-    const incomeDescription = document.createElement('p');
-    incomeDescription.textContent =
-      'Analyze income by category. Click on any income group to view its transactions.';
-    incomeDescription.style.margin = `0 0 ${SPACING.XS} 0`;
-    incomeDescription.style.color = COLORS.TEXT_MUTED;
-    section.appendChild(incomeDescription);
-
-    const incomeGrid = document.createElement('div');
-    incomeGrid.className = 'category-grid income-grid';
-    incomeGrid.style.display = 'grid';
-    incomeGrid.style.gridTemplateColumns =
-      // eslint-disable-next-line local/no-raw-style-values -- 250px grid minmax has no design token; snapping would be a design change
-      'repeat(auto-fill, minmax(250px, 1fr))';
-    incomeGrid.style.gap = SPACING.MD;
-    incomeGrid.style.marginTop = SPACING.MD;
+    const incomeGrid = appendExploreSection(
+      'Explore Income Groups',
+      'Analyze income by category. Click on any income group to view its transactions.',
+      'income-grid'
+    );
 
     const customIncomeCats =
       typeof CustomCategoryService.getByType === 'function'

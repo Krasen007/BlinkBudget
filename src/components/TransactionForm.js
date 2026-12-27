@@ -4,7 +4,6 @@
 
 import { AccountService } from '../core/Account/account-service.js';
 import { ClickTracker } from '../core/click-tracking-service.js';
-import { FONT_SIZES, COLORS, TOUCH_TARGETS } from '../utils/constants.js';
 import { createSelect } from '../utils/dom-factory.js';
 import { createTypeToggleGroup } from '../utils/form-utils/type-toggle.js';
 import { createCategorySelector } from '../utils/form-utils/category-chips.js';
@@ -38,22 +37,13 @@ export const TransactionForm = ({
 }) => {
   const form = document.createElement('form');
   form.className = 'transaction-form mobile-optimized';
-  form.style.display = 'flex';
-  form.style.flexDirection = 'column';
-  form.style.gap = 'var(--spacing-xs)';
-  form.style.width = '100%';
-  form.style.position = 'relative';
-
-  if (window.mobileUtils && window.mobileUtils.isMobile()) {
-    form.style.justifyContent = 'flex-start';
-  }
 
   const accounts = AccountService.getAccounts();
   const defaultAccount = AccountService.getDefaultAccount();
   let currentAccountId = initialValues.accountId || defaultAccount.id;
 
   const accountGroup = document.createElement('div');
-  accountGroup.style.flex = '1';
+  accountGroup.className = 'tx-form-group';
 
   const accLabel = document.createElement('label');
   accLabel.textContent = 'Account';
@@ -110,8 +100,7 @@ export const TransactionForm = ({
   amountInput.id = 'transaction-amount-input';
 
   const amountGroup = document.createElement('div');
-  amountGroup.style.flex = '1.5';
-  amountGroup.style.marginBottom = '0';
+  amountGroup.className = 'tx-form-group tx-form-group--wide';
 
   const amountLabel = document.createElement('label');
   amountLabel.textContent = 'Amount';
@@ -122,12 +111,9 @@ export const TransactionForm = ({
   amountGroup.appendChild(amountInput);
 
   const amountAccountRow = document.createElement('div');
-  amountAccountRow.style.display = 'flex';
-  amountAccountRow.style.gap = 'var(--spacing-sm)';
-  amountAccountRow.style.width = '100%';
+  amountAccountRow.className = 'tx-form-row';
   amountAccountRow.appendChild(amountGroup);
   amountAccountRow.appendChild(accountGroup);
-  amountAccountRow.style.marginBottom = 'var(--spacing-xs)';
 
   const isEditMode = !!initialValues.id;
   let submitEditForm = null;
@@ -196,31 +182,6 @@ export const TransactionForm = ({
 
       typeToggle.setType(type);
     });
-
-    // Re-add touch feedback
-    newBtn.addEventListener(
-      'touchstart',
-      () => {
-        newBtn.style.transform = 'scale(0.96)';
-      },
-      { passive: true }
-    );
-
-    newBtn.addEventListener(
-      'touchend',
-      () => {
-        newBtn.style.transform = 'scale(1)';
-      },
-      { passive: true }
-    );
-
-    newBtn.addEventListener(
-      'touchcancel',
-      () => {
-        newBtn.style.transform = 'scale(1)';
-      },
-      { passive: true }
-    );
   });
 
   const noteLabel = document.createElement('label');
@@ -236,8 +197,6 @@ export const TransactionForm = ({
   noteField.placeholder =
     getCopyString('transaction.notes') || 'Notes (optional)';
   noteField.value = initialValues.description || '';
-  noteField.style.minHeight = '0';
-  noteField.style.resize = 'vertical';
   noteField.classList.add('touch-target-secondary');
 
   form.appendChild(amountAccountRow);
@@ -264,16 +223,8 @@ export const TransactionForm = ({
     const cancelBtn = document.createElement('button');
     cancelBtn.textContent = 'Cancel';
     cancelBtn.type = 'button';
-    cancelBtn.className = 'btn btn-secondary';
-    cancelBtn.style.width = '100%';
-    cancelBtn.style.marginTop = 'var(--spacing-xs)';
-    cancelBtn.style.padding = 'var(--spacing-md)';
-    cancelBtn.style.fontSize = 'var(--font-size-base)';
-    cancelBtn.style.fontWeight = '500';
-    cancelBtn.style.borderRadius = 'var(--radius-md)';
-    cancelBtn.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
-    cancelBtn.style.background = COLORS.SURFACE;
-    cancelBtn.style.color = COLORS.TEXT_MAIN;
+    cancelBtn.className =
+      'btn btn-secondary transaction-form-action transaction-form-cancel';
 
     cancelBtn.addEventListener('click', onCancel);
 
@@ -281,8 +232,6 @@ export const TransactionForm = ({
   }
 
   if (initialValues.id) {
-    const isMobile = window.mobileUtils && window.mobileUtils.isMobile();
-
     // Shared submit logic for OK button and date change auto-save
     const submitForm = () => {
       // Validate amount
@@ -331,22 +280,8 @@ export const TransactionForm = ({
 
     const okBtn = document.createElement('button');
     okBtn.textContent = 'OK';
-    okBtn.className = 'btn btn-primary';
-    okBtn.style.width = '100%';
-    okBtn.style.marginTop = 'var(--spacing-sm)';
-    okBtn.style.padding = 'var(--spacing-md)';
-    okBtn.style.fontSize = FONT_SIZES.BUTTON_LARGE;
-    okBtn.style.fontWeight = '600';
-    okBtn.style.borderRadius = 'var(--radius-md)';
-
-    // Adjust OK button for mobile devices
-    if (isMobile) {
-      okBtn.style.marginTop = 'var(--spacing-xs)';
-      okBtn.style.padding = 'var(--spacing-sm)';
-      okBtn.style.fontSize = FONT_SIZES.BASE;
-      okBtn.style.height = 'auto';
-      okBtn.style.minHeight = TOUCH_TARGETS.MIN_HEIGHT;
-    }
+    okBtn.className =
+      'btn btn-primary transaction-form-action transaction-form-ok';
 
     okBtn.addEventListener('click', submitForm);
 
@@ -369,27 +304,8 @@ export const TransactionForm = ({
       const deleteBtn = document.createElement('button');
       deleteBtn.textContent = 'Delete Transaction';
       deleteBtn.type = 'button';
-      deleteBtn.className = 'btn btn-danger';
-      deleteBtn.style.width = '100%';
-      deleteBtn.style.marginTop = 'var(--spacing-sm)';
-      deleteBtn.style.padding = 'var(--spacing-md)';
-      deleteBtn.style.fontSize = 'var(--font-size-base)';
-      deleteBtn.style.fontWeight = '500';
-      deleteBtn.style.borderRadius = 'var(--radius-md)';
-      deleteBtn.style.backgroundColor = 'transparent';
-      deleteBtn.style.color = COLORS.ERROR;
-      deleteBtn.style.border = `var(--border-width) solid ${COLORS.ERROR}`;
-      // Remove transition animation
-
-      if (isMobile) {
-        deleteBtn.style.marginTop = '0';
-        deleteBtn.style.padding = 'var(--spacing-sm)';
-        deleteBtn.style.fontSize = FONT_SIZES.BASE;
-        deleteBtn.style.height = 'auto';
-        deleteBtn.style.minHeight = TOUCH_TARGETS.MIN_HEIGHT;
-      }
-
-      // Remove hover effects (animations)
+      deleteBtn.className =
+        'btn btn-danger transaction-form-action transaction-form-delete';
 
       deleteBtn.addEventListener('click', onDelete);
 

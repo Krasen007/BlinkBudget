@@ -6,7 +6,6 @@
  */
 
 // Chart.js renders on HTML Canvas, which doesn't understand CSS variables like `var(--color-success)`. When these variables were passed as chart colors, Canvas couldn't resolve them and defaulted to black.
-import { DIMENSIONS, SPACING } from './constants.js';
 import { formatDateForDisplay } from './date-utils.js';
 import {
   createUsageNote,
@@ -36,14 +35,12 @@ const createChartSection = ({
 
   if (infoText) {
     const infoNote = createUsageNote(infoText);
-    infoNote.style.fontSize = '0.8rem';
-    infoNote.style.marginBottom = SPACING.SM;
+    infoNote.classList.add('section-usage-note--compact');
     section.appendChild(infoNote);
   }
 
   const chartDiv = document.createElement('div');
   chartDiv.className = 'fp-chart-div';
-  chartDiv.style.height = DIMENSIONS.CHART_HEIGHT_LINE;
 
   const canvas = document.createElement('canvas');
   canvas.id = canvasId;
@@ -477,7 +474,7 @@ function createBalanceSummary(balanceProjections, startingBalance) {
     const value = document.createElement('div');
     value.textContent = stat.value;
     value.className = 'fp-stat-value';
-    value.style.color = stat.color;
+    value.style.setProperty('--fp-stat-color', stat.color);
 
     statDiv.appendChild(label);
     statDiv.appendChild(value);
@@ -522,13 +519,14 @@ function createGoalDetails(goals) {
         : 0;
     const progressText = document.createElement('div');
     progressText.textContent = `${progress.toFixed(1)}%`;
-    progressText.className = 'fp-progress-text';
-    progressText.style.color =
-      progress >= 80
-        ? 'hsl(150, 70%, 45%)'
-        : progress >= 50
-          ? 'hsl(250, 84%, 60%)'
-          : 'hsl(0, 75%, 60%)';
+    const PROGRESS_BAND_CLASSES = {
+      high: 'fp-progress-text--high',
+      mid: 'fp-progress-text--mid',
+      low: 'fp-progress-text--low',
+    };
+    const progressBand =
+      progress >= 80 ? 'high' : progress >= 50 ? 'mid' : 'low';
+    progressText.className = `fp-progress-text ${PROGRESS_BAND_CLASSES[progressBand]}`;
 
     const amounts = document.createElement('div');
     const currentFormatted = formatCurrency(goal.currentSavings);

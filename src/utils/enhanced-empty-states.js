@@ -5,14 +5,6 @@
  * to guide users when they have no data
  */
 
-import {
-  COLORS,
-  SPACING,
-  FONT_SIZES,
-  TIMING,
-  DIMENSIONS,
-} from './constants.js';
-
 /**
  * Empty state scenarios
  */
@@ -181,51 +173,18 @@ export function createEnhancedEmptyState(scenario, options = {}) {
   const container = document.createElement('div');
   container.className = `empty-state empty-state--${scenario} ${compact ? 'empty-state--compact' : ''}`;
 
-  Object.assign(container.style, {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    textAlign: 'center',
-    padding: compact ? SPACING.XL : SPACING.XXXL,
-    minHeight: compact ? '200px' : '400px',
-    color: COLORS.TEXT_MUTED,
-    opacity: '0',
-    // eslint-disable-next-line local/no-raw-style-values -- 20px entrance offset has no token (--page-transition-translate-y is 8px); snapping would change the reveal distance
-    transform: 'translateY(20px)',
-    transition: `opacity ${TIMING.ANIMATION_NORMAL}ms ease-out, transform ${TIMING.ANIMATION_NORMAL}ms ease-out`,
-  });
-
   const iconContainer = document.createElement('div');
   iconContainer.className = 'empty-state__icon';
-  Object.assign(iconContainer.style, {
-    fontSize: compact ? '3rem' : '4rem',
-    marginBottom: SPACING.LG,
-    opacity: '0.6',
-    animation: 'float 3s ease-in-out infinite',
-  });
   iconContainer.textContent = icons.emoji;
 
   const title = document.createElement('h3');
   title.className = 'empty-state__title';
   title.textContent = titleOverride || content.title;
-  Object.assign(title.style, {
-    margin: `0 0 ${SPACING.SM} 0`,
-    fontSize: compact ? FONT_SIZES.LG : FONT_SIZES.XL,
-    fontWeight: '600',
-    color: COLORS.TEXT_MAIN,
-  });
 
   // Message
   const message = document.createElement('p');
   message.className = 'empty-state__message';
   message.textContent = messageOverride || content.message;
-  Object.assign(message.style, {
-    margin: `0 0 ${SPACING.LG} 0`,
-    fontSize: FONT_SIZES.MD,
-    lineHeight: '1.5',
-    maxWidth: DIMENSIONS.CONTENT_MAX_WIDTH,
-  });
 
   container.appendChild(iconContainer);
   container.appendChild(title);
@@ -240,13 +199,6 @@ export function createEnhancedEmptyState(scenario, options = {}) {
   if (content.secondaryActions && content.secondaryActions.length > 0) {
     const secondaryContainer = document.createElement('div');
     secondaryContainer.className = 'empty-state__secondary-actions';
-    Object.assign(secondaryContainer.style, {
-      display: 'flex',
-      gap: SPACING.SM,
-      marginTop: SPACING.MD,
-      flexWrap: 'wrap',
-      justifyContent: 'center',
-    });
 
     content.secondaryActions.forEach(action => {
       const secondaryButton = createActionButton(action, 'secondary');
@@ -261,38 +213,17 @@ export function createEnhancedEmptyState(scenario, options = {}) {
     const tipsContainer = document.createElement('div');
     tipsContainer.className = 'empty-state__tips';
 
-    Object.assign(tipsContainer.style, {
-      marginTop: SPACING.XL,
-      padding: `${SPACING.MD} ${SPACING.LG}`,
-      backgroundColor: `color-mix(in srgb, ${COLORS.SURFACE} 12.5%, transparent)`,
-      borderRadius: 'var(--radius-md)',
-      border: `var(--border-width) solid color-mix(in srgb, ${COLORS.BORDER} 12.5%, transparent)`,
-    });
-
     const tipsTitle = document.createElement('h4');
+    tipsTitle.className = 'empty-state__tips-title';
     tipsTitle.textContent = '💡 Quick Tips';
-    Object.assign(tipsTitle.style, {
-      margin: `0 0 ${SPACING.SM} 0`,
-      fontSize: FONT_SIZES.SM,
-      fontWeight: '600',
-      color: COLORS.TEXT_MAIN,
-    });
 
     const tipsList = document.createElement('ul');
-    tipsList.style.cssText = `
-      margin: 0;
-      padding-left: ${SPACING.MD};
-      text-align: left;
-    `;
+    tipsList.className = 'empty-state__tips-list';
 
     content.tips.forEach(tip => {
       const tipItem = document.createElement('li');
+      tipItem.className = 'empty-state__tip-item';
       tipItem.textContent = tip;
-      tipItem.style.cssText = `
-        margin-bottom: ${SPACING.XS};
-        font-size: ${FONT_SIZES.SM};
-        line-height: 1.4;
-      `;
       tipsList.appendChild(tipItem);
     });
 
@@ -304,38 +235,9 @@ export function createEnhancedEmptyState(scenario, options = {}) {
   // Action button creation helper
   function createActionButton(action, type = 'primary') {
     const button = document.createElement('button');
-    button.className = `empty-state__button empty-state__button--${type}`;
+    button.className = `empty-state__button ${type === 'secondary' ? 'empty-state__button--secondary' : 'empty-state__button--primary'}`;
+    button.type = 'button';
     button.textContent = action.text;
-
-    const isPrimary = type === 'primary';
-    Object.assign(button.style, {
-      padding: `${SPACING.SM} ${SPACING.LG}`,
-      fontSize: FONT_SIZES.MD,
-      fontWeight: '500',
-      borderRadius: 'var(--radius-sm)',
-      border: isPrimary ? 'none' : `var(--border-width) solid ${COLORS.BORDER}`,
-      backgroundColor: isPrimary ? COLORS.PRIMARY : 'transparent',
-      color: isPrimary ? 'var(--color-text-main)' : COLORS.PRIMARY,
-      cursor: 'pointer',
-      transition: `all ${TIMING.ANIMATION_FAST}ms ease`,
-      textDecoration: 'none',
-    });
-
-    button.addEventListener('mouseenter', () => {
-      if (isPrimary) {
-        button.style.backgroundColor = COLORS.PRIMARY_DARK;
-      } else {
-        button.style.backgroundColor = `${COLORS.PRIMARY}10`;
-      }
-    });
-
-    button.addEventListener('mouseleave', () => {
-      if (isPrimary) {
-        button.style.backgroundColor = COLORS.PRIMARY;
-      } else {
-        button.style.backgroundColor = 'transparent';
-      }
-    });
 
     button.addEventListener('click', () => {
       if (onAction) {
@@ -347,8 +249,7 @@ export function createEnhancedEmptyState(scenario, options = {}) {
   }
 
   void container.offsetHeight;
-  container.style.opacity = '1';
-  container.style.transform = 'translateY(0)';
+  container.classList.add('is-visible');
 
   return container;
 }
@@ -360,15 +261,8 @@ export function createEnhancedEmptyState(scenario, options = {}) {
  */
 function createBasicEmptyState(message) {
   const container = document.createElement('div');
-  container.className = 'empty-state empty-state--basic';
+  container.className = 'empty-state empty-state--basic is-visible';
   container.textContent = message;
-
-  Object.assign(container.style, {
-    padding: SPACING.XL,
-    textAlign: 'center',
-    color: COLORS.TEXT_MUTED,
-    fontStyle: 'italic',
-  });
 
   return container;
 }

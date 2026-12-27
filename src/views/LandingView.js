@@ -16,18 +16,14 @@ const initScrollReveal = (container, observers) => {
   if (prefersReduced) return;
 
   sections.forEach(section => {
-    section.style.opacity = '0';
-    // eslint-disable-next-line local/no-raw-style-values -- 20px translate has no design token; snapping would be a design change
-    section.style.transform = 'translateY(20px)';
-    section.style.transition = `opacity var(--duration-slow) var(--ease-out), transform var(--duration-slow) var(--ease-out)`;
+    section.classList.add('landing-reveal');
   });
 
   const observer = new IntersectionObserver(
     entries => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
-          entry.target.style.opacity = '1';
-          entry.target.style.transform = 'translateY(0)';
+          entry.target.classList.add('is-visible');
           observer.unobserve(entry.target);
         }
       });

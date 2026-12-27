@@ -1,6 +1,5 @@
 import { ButtonComponent } from './Button.js';
 import { MobileConfirmDialog, MobileAlert } from './MobileModal.js';
-import { COLORS } from '../utils/constants.js';
 
 /**
  * Enhanced Confirm Dialog with mobile support
@@ -40,20 +39,15 @@ export const ConfirmDialog = ({
   card.className = 'dialog-card';
 
   const titleEl = document.createElement('h3');
+  titleEl.className = 'confirm-dialog-title';
   titleEl.textContent = title;
-  titleEl.style.marginBottom = 'var(--spacing-md)';
-  titleEl.style.textAlign = 'center';
 
   const text = document.createElement('p');
+  text.className = 'confirm-dialog-text';
   text.textContent = message;
-  text.style.marginBottom = 'var(--spacing-lg)';
-  text.style.textAlign = 'center';
 
   const btnGroup = document.createElement('div');
-  btnGroup.style.display = 'flex';
-  btnGroup.style.gap = 'var(--spacing-md)';
-  btnGroup.style.justifyContent = 'center';
-  btnGroup.style.flexWrap = 'wrap';
+  btnGroup.className = 'confirm-dialog-actions';
 
   const cancelBtn = ButtonComponent({
     text: 'Cancel',
@@ -74,9 +68,7 @@ export const ConfirmDialog = ({
   });
 
   if (variant === 'danger') {
-    confirmBtn.style.backgroundColor = COLORS.ERROR;
-    confirmBtn.style.color = 'var(--color-text-on-primary)';
-    confirmBtn.style.border = `var(--border-width) solid ${COLORS.ERROR}`;
+    confirmBtn.classList.add('confirm-dialog-confirm--danger');
   }
 
   btnGroup.appendChild(cancelBtn);
@@ -124,14 +116,12 @@ export const AlertDialog = ({
   card.className = 'dialog-card';
 
   const titleEl = document.createElement('h3');
+  titleEl.className = 'confirm-dialog-title';
   titleEl.textContent = title;
-  titleEl.style.marginBottom = 'var(--spacing-md)';
-  titleEl.style.textAlign = 'center';
 
   const text = document.createElement('p');
+  text.className = 'confirm-dialog-text';
   text.textContent = message;
-  text.style.marginBottom = 'var(--spacing-lg)';
-  text.style.textAlign = 'center';
 
   const okBtn = ButtonComponent({
     text: buttonText,
@@ -141,7 +131,7 @@ export const AlertDialog = ({
       if (onConfirm) onConfirm();
     },
   });
-  okBtn.style.width = '100%';
+  okBtn.classList.add('confirm-dialog-ok');
 
   card.appendChild(titleEl);
   card.appendChild(text);

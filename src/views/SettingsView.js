@@ -12,12 +12,7 @@ import { BackupRestoreSection } from '../components/BackupRestoreSection.js';
 import { AccountDeletionSection } from '../components/AccountDeletionSection.js';
 import { SecuritySection } from '../components/SecuritySection.js';
 import { FeedbackLink } from '../components/FeedbackLink.js';
-import {
-  SPACING,
-  TOUCH_TARGETS,
-  FONT_SIZES,
-  TIMING,
-} from '../utils/constants.js';
+import { TIMING } from '../utils/constants.js';
 import { DateFormatSection } from '../components/DateFormatSection.js';
 import { AnomalyThresholdSection } from '../components/AnomalyThresholdSection.js';
 import { SettingsService } from '../core/settings-service.js';
@@ -42,9 +37,7 @@ export const SettingsView = () => {
 
   // Left side with back button and title
   const leftSide = document.createElement('div');
-  leftSide.style.display = 'flex';
-  leftSide.style.alignItems = 'center';
-  leftSide.style.gap = SPACING.MD;
+  leftSide.className = 'view-header-left';
 
   // Back button
   const backButton = document.createElement('button');
@@ -68,13 +61,7 @@ export const SettingsView = () => {
   // Add Save button to the left of navigation buttons
   const saveBtn = createButton({
     text: 'Save',
-    className: 'btn btn-ghost',
-    style: {
-      padding: `${SPACING.SM} ${SPACING.SM}`,
-      fontSize: FONT_SIZES.MD,
-      width: 'auto',
-      flexShrink: '0',
-    },
+    className: 'btn btn-ghost settings-header-save-btn',
     onClick: () => Router.navigate('dashboard'),
   });
 
@@ -113,9 +100,9 @@ export const SettingsView = () => {
   const manageCategoriesBtn = ButtonComponent({
     text: 'Manage Categories',
     variant: 'primary',
+    fullWidth: true,
     onClick: () => Router.navigate('category-manager'),
   });
-  manageCategoriesBtn.style.width = '100%';
   categoryManagementSection.appendChild(manageCategoriesBtn);
   content.appendChild(categoryManagementSection);
 
@@ -208,15 +195,10 @@ export const SettingsView = () => {
   // Advanced Features Section
   const advancedFeaturesSection = document.createElement('div');
   advancedFeaturesSection.className = 'card mobile-settings-card';
-  advancedFeaturesSection.style.marginBottom = SPACING.LG;
 
   const advTitle = document.createElement('h3');
   advTitle.textContent = 'Advanced Features';
   advTitle.className = 'mobile-settings-title';
-  Object.assign(advTitle.style, {
-    marginBottom: SPACING.MD,
-    fontSize: FONT_SIZES.XL,
-  });
   advancedFeaturesSection.appendChild(advTitle);
 
   // Toggle for Quick Amount Presets
@@ -224,8 +206,7 @@ export const SettingsView = () => {
 
   const presetsToggleGroup = document.createElement('label');
   presetsToggleGroup.className = `category-flag-toggle ${isPresetsEnabled ? 'category-flag-toggle--on' : ''}`;
-  presetsToggleGroup.style.width = '100%';
-  presetsToggleGroup.style.boxSizing = 'border-box';
+  presetsToggleGroup.classList.add('settings-toggle-group');
 
   const presetsCheckboxInput = document.createElement('input');
   presetsCheckboxInput.type = 'checkbox';
@@ -338,20 +319,12 @@ export const SettingsView = () => {
   updatesSection.appendChild(updatesHeader);
 
   const versionInfo = document.createElement('div');
-  versionInfo.style.cssText = `
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: ${SPACING.XS} 0;
-    border-bottom: var(--border-width) solid var(--color-border);
-    margin-bottom: ${SPACING.MD};
-  `;
+  versionInfo.className = 'settings-version-info';
   const labelSpan = document.createElement('span');
-  labelSpan.style.color = 'var(--color-text-muted)';
+  labelSpan.className = 'settings-version-label';
   labelSpan.textContent = 'Current Version';
   const verSpan = document.createElement('span');
-  verSpan.style.fontWeight = '600';
-  verSpan.style.color = 'var(--color-primary)';
+  verSpan.className = 'settings-version-value';
   verSpan.textContent = `v${CURRENT_VERSION}`;
   versionInfo.append(labelSpan, verSpan);
   updatesSection.appendChild(versionInfo);
@@ -397,7 +370,7 @@ export const SettingsView = () => {
       }
     },
   });
-  checkUpdatesBtn.style.width = '100%';
+  checkUpdatesBtn.classList.add('btn-full-width');
   updatesSection.appendChild(checkUpdatesBtn);
 
   const releaseNotesLink = document.createElement('a');
@@ -409,14 +382,7 @@ export const SettingsView = () => {
     'View Release Notes (opens in new tab)'
   );
   releaseNotesLink.textContent = '📋 View Release Notes';
-  releaseNotesLink.style.cssText = `
-    display: block;
-    text-align: center;
-    margin-top: ${SPACING.MD};
-    color: var(--color-primary);
-    text-decoration: none;
-    font-size: 0.9rem;
-  `;
+  releaseNotesLink.className = 'settings-release-notes-link';
   updatesSection.appendChild(releaseNotesLink);
 
   advancedSettingsSection.appendChild(updatesSection);
@@ -441,18 +407,8 @@ export const SettingsView = () => {
     text: 'Done',
     variant: 'primary',
     onClick: () => Router.navigate('dashboard'),
-    fontSize: FONT_SIZES.MD,
-    fontWeight: '600',
   });
-  doneBtn.className += ' touch-target';
-  Object.assign(doneBtn.style, {
-    width: '100%',
-    marginTop: 0,
-    marginBottom: SPACING.LG,
-    padding: SPACING.SM,
-    minHeight: TOUCH_TARGETS.MIN_HEIGHT,
-    fontWeight: '600',
-  });
+  doneBtn.className += ' touch-target settings-done-btn';
   content.appendChild(doneBtn);
 
   const handleBackupOperation = e => {

@@ -3,7 +3,6 @@
  * Creates category selection chips and transfer account chips
  */
 
-import { SPACING, FONT_SIZES, TOUCH_TARGETS, COLORS } from '../constants.js';
 import { validateAmountField } from './validation.js';
 import { handleFormSubmit, resolveSubmitDateValue } from './submission.js';
 import { ClickTracker } from '../../core/click-tracking-service.js';
@@ -30,101 +29,24 @@ const createCategoryChip = options => {
   } = options;
 
   // Category colors come from storage/imports — never let them carry CSS
-  // breakout into the chip's inline style assignments below.
+  // breakout into the chip's custom property below.
   const safeColor = sanitizeColor(color, 'var(--color-primary)');
 
   const chip = document.createElement('button');
   chip.type = 'button';
   chip.textContent = label;
   chip.className = 'btn category-chip';
+  chip.style.setProperty('--chip-color', safeColor);
 
   if (title) {
     chip.title = title;
   }
 
-  // Base styles
-  chip.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
-  chip.style.transition = 'all 0.2s ease';
-  chip.style.borderRadius = 'var(--radius-lg)';
-
-  // Enhanced touch-friendly sizing
-  chip.style.minHeight = TOUCH_TARGETS.MIN_HEIGHT;
-  chip.style.padding = `${SPACING.LG} ${SPACING.XL}`;
-  chip.style.margin = '0'; // Grid handles spacing
-  chip.style.fontSize = 'var(--font-size-base)';
-  chip.style.fontWeight = '500';
-  chip.style.display = 'flex';
-  chip.style.alignItems = 'center';
-  chip.style.justifyContent = 'center';
-  chip.style.textAlign = 'center';
-  chip.style.whiteSpace = 'nowrap';
-  chip.style.overflow = 'hidden';
-  chip.style.textOverflow = 'ellipsis';
-  // scrollSnapAlign is now handled in the render loop for paging
-
   // State update function
   const updateChipState = selected => {
     const selectedState = selected !== undefined ? selected : isSelected;
-    chip.style.background = selectedState
-      ? 'var(--color-primary-light)'
-      : 'transparent';
-    chip.style.color = selectedState
-      ? 'var(--color-text-main)'
-      : 'var(--color-text-muted)';
-    chip.style.border = selectedState
-      ? 'var(--border-width) solid var(--color-primary)'
-      : 'var(--border-width) solid var(--color-border)';
+    chip.classList.toggle('is-selected', selectedState);
   };
-
-  // Enhanced touch feedback
-  chip.addEventListener(
-    'touchstart',
-    () => {
-      // eslint-disable-next-line local/no-raw-style-values -- dynamic category-color glow; 20px blur has no token and snapping changes the press feedback
-      chip.style.boxShadow = `0 ${SPACING.XS} 20px ${safeColor}60`;
-      chip.style.border = `var(--border-width) solid ${safeColor}`;
-    },
-    { passive: true }
-  );
-
-  chip.addEventListener(
-    'touchend',
-    () => {
-      if (!isSelected) {
-        chip.style.boxShadow = 'none';
-        chip.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
-      }
-    },
-    { passive: true }
-  );
-
-  chip.addEventListener(
-    'touchcancel',
-    () => {
-      if (!isSelected) {
-        chip.style.boxShadow = 'none';
-        chip.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
-      }
-    },
-    { passive: true }
-  );
-
-  // Hover effects for desktop
-  chip.addEventListener('mouseenter', () => {
-    if (!isSelected) {
-      chip.style.border = `var(--border-width) solid ${safeColor}`;
-      chip.style.color = safeColor;
-      chip.style.boxShadow = `0 0 ${SPACING.SM} ${safeColor}40`;
-    }
-  });
-
-  chip.addEventListener('mouseleave', () => {
-    if (!isSelected) {
-      chip.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
-      chip.style.color = 'var(--color-text-muted)';
-      chip.style.boxShadow = 'none';
-    }
-  });
 
   // Click handler
   if (onClick) {
@@ -150,27 +72,6 @@ const createCategoryChip = options => {
 const createCategoryContainer = () => {
   const container = document.createElement('div');
   container.className = 'category-chip-container';
-  container.style.display = 'grid';
-  container.style.gridTemplateColumns = 'none';
-  container.style.gridTemplateRows = 'repeat(2, 1fr)';
-  container.style.gridAutoFlow = 'column';
-  // Column width compensates for the container's 1px border
-  const CHIP_GRID_BORDER_ALLOWANCE = '1px';
-  container.style.gridAutoColumns = `calc((100% - var(--spacing-sm) * 2) / 3 - ${CHIP_GRID_BORDER_ALLOWANCE})`;
-  container.style.gap = SPACING.SM;
-  container.style.padding = SPACING.SM;
-  container.style.boxSizing = 'border-box';
-  container.style.borderRadius = 'var(--radius-md)';
-  container.style.background = 'var(--color-surface)';
-  container.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
-  container.style.overflowX = 'auto';
-  container.style.overflowY = 'hidden';
-  container.style.webkitOverflowScrolling = 'touch';
-  container.style.scrollSnapType = 'x mandatory';
-  container.style.scrollbarWidth = 'thin';
-  container.style.scrollbarColor = 'var(--color-border-strong) transparent';
-  container.style.marginBottom = SPACING.XS;
-  container.style.maxHeight = 'none'; // Override CSS max-height to prevents vertical clipping
 
   // Enable horizontal scrolling with mouse wheel (paged)
   let isScrolling = false;
@@ -178,7 +79,6 @@ const createCategoryContainer = () => {
     'wheel',
     e => {
       if (e.ctrlKey) return;
-      if (container.style.gridAutoFlow !== 'column') return;
 
       if (e.deltaY !== 0) {
         const direction = e.deltaY > 0 ? 1 : -1;
@@ -261,9 +161,8 @@ export const createCategorySelector = (options = {}) => {
 
       if (targets.length === 0) {
         const msg = document.createElement('p');
+        msg.className = 'category-chip-message';
         msg.textContent = 'No other accounts to transfer to.';
-        msg.style.color = 'var(--color-text-muted)';
-        msg.style.fontSize = FONT_SIZES.SM;
         container.appendChild(msg);
         return;
       }
@@ -366,9 +265,7 @@ export const createCategorySelector = (options = {}) => {
         if (cat === null) {
           // Invisible spacer to maintain grid layout
           chip = document.createElement('div');
-          chip.style.minHeight = TOUCH_TARGETS.MIN_HEIGHT;
-          chip.style.margin = '0';
-          chip.style.visibility = 'hidden';
+          chip.className = 'category-chip-spacer';
         } else {
           // Fetch category metadata from service
           const categoryObj = CustomCategoryService.getByType(currentType).find(
@@ -423,9 +320,7 @@ export const createCategorySelector = (options = {}) => {
 
         // Apply page snapping logic: Only the start of a "page" (6 items) should snap
         if (index % 6 === 0) {
-          chip.style.scrollSnapAlign = 'start';
-        } else {
-          chip.style.scrollSnapAlign = 'none';
+          chip.classList.add('scroll-snap-start');
         }
 
         container.appendChild(chip);

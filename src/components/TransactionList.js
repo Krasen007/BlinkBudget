@@ -4,12 +4,7 @@
  */
 
 import { TransactionListItem } from './TransactionListItem.js';
-import {
-  SPACING,
-  BREAKPOINTS,
-  FONT_SIZES,
-  COLORS,
-} from '../utils/constants.js';
+import { COLORS } from '../utils/constants.js';
 import { ClickTracker } from '../core/click-tracking-service.js';
 import {
   createEnhancedEmptyState,
@@ -46,56 +41,33 @@ export const TransactionList = ({
   listContainer.setAttribute('role', 'region');
   listContainer.setAttribute('aria-label', 'Recent Transactions');
 
-  listContainer.style.display = 'flex';
-  listContainer.style.flexDirection = 'column';
-
   // Title container with metrics
   const titleContainer = document.createElement('div');
-  titleContainer.style.display = 'flex';
-  titleContainer.style.justifyContent = 'space-between';
-  titleContainer.style.alignItems = 'center';
-  titleContainer.style.marginBottom = SPACING.SM;
-  titleContainer.style.flexShrink = '0';
+  titleContainer.className = 'transaction-list-header';
 
   const listTitle = document.createElement('h3');
   listTitle.textContent = 'Recent Transactions';
   listTitle.className = 'dashboard-transactions-title';
-  const isMobile = window.innerWidth < BREAKPOINTS.MOBILE;
-  Object.assign(listTitle.style, {
-    textAlign: 'left',
-    fontSize: isMobile ? FONT_SIZES.TITLE_MOBILE : FONT_SIZES.TITLE_DESKTOP,
-    lineHeight: 'var(--line-height-tight)',
-    fontWeight: '600',
-    margin: '0',
-  });
 
   // Click metrics display
   const metrics = ClickTracker.getAverageMetrics();
   const metricsDisplay = document.createElement('div');
   metricsDisplay.className = 'click-metrics';
-  metricsDisplay.style.display = 'flex';
-  metricsDisplay.style.flexDirection = 'column';
-  metricsDisplay.style.alignItems = 'flex-end';
-  metricsDisplay.style.fontSize = isMobile ? FONT_SIZES.SM : FONT_SIZES.BASE;
-  metricsDisplay.style.color = COLORS.TEXT_MUTED || '#6b7280';
-  metricsDisplay.style.textAlign = 'right';
   metricsDisplay.setAttribute('role', 'button');
   metricsDisplay.setAttribute('tabindex', '0');
   metricsDisplay.setAttribute('aria-label', 'Clear speed tracking history');
-  metricsDisplay.style.cursor = 'pointer';
   metricsDisplay.title = 'Click to clear tracking history';
 
   const metricsDescriptionId = `transaction-metrics-${nextMetricsDescriptionId++}`;
   const clicksText = document.createElement('span');
   clicksText.id = `${metricsDescriptionId}-clicks`;
+  clicksText.className = 'click-metrics-clicks';
   clicksText.textContent = `${metrics.averageClicks} clicks avg`;
-  clicksText.style.fontWeight = '500';
 
   const timeText = document.createElement('span');
   timeText.id = `${metricsDescriptionId}-duration`;
+  timeText.className = 'click-metrics-time';
   timeText.textContent = `${metrics.averageDuration}s avg`;
-  timeText.style.fontSize = isMobile ? FONT_SIZES.XS : FONT_SIZES.SM;
-  timeText.style.marginTop = SPACING.XXS;
 
   metricsDisplay.setAttribute(
     'aria-describedby',
@@ -129,9 +101,9 @@ export const TransactionList = ({
         clicksText.textContent = `${newMetrics.averageClicks} clicks avg`;
         timeText.textContent = `${newMetrics.averageDuration}s avg`;
 
-        metricsDisplay.style.color = COLORS.SUCCESS || '#10b981';
+        metricsDisplay.classList.add('click-metrics--flash');
         setTimeout(() => {
-          metricsDisplay.style.color = COLORS.TEXT_MUTED || '#6b7280';
+          metricsDisplay.classList.remove('click-metrics--flash');
         }, 1000);
       },
     });
@@ -154,13 +126,6 @@ export const TransactionList = ({
   if (currentTagFilter) {
     const activeFiltersContainer = document.createElement('div');
     activeFiltersContainer.className = 'active-filters-row';
-    Object.assign(activeFiltersContainer.style, {
-      display: 'flex',
-      flexWrap: 'wrap',
-      gap: SPACING.SM,
-      marginBottom: SPACING.SM,
-      flexShrink: '0',
-    });
 
     const tagName = currentTagFilter.startsWith('exclude:')
       ? currentTagFilter.substring(8)
@@ -179,34 +144,22 @@ export const TransactionList = ({
     const isExcluded = currentTagFilter.startsWith('exclude:');
     filterChip.textContent = `${isExcluded ? 'EXCLUDE: ' : 'INCLUDE: '}${tagName.toUpperCase()}`;
 
+    filterChip.classList.add('transaction-filter-chip');
     if (isExcluded) {
-      filterChip.classList.add('transaction-item-tag--excluded');
+      filterChip.classList.add(
+        'transaction-item-tag--excluded',
+        'transaction-filter-chip--excluded'
+      );
       filterChip.title = `Clear filter for ${tagName} (Click to restore)`;
     } else {
+      filterChip.classList.add('transaction-item-tag--included');
       filterChip.title = `Exclude ${tagName} (Click to toggle)`;
     }
-
-    Object.assign(filterChip.style, {
-      color: tagColor,
-      background: isExcluded ? `${tagColor}11` : `${tagColor}22`,
-      borderColor: tagColor,
-      outline: isExcluded ? 'none' : `var(--border-width) solid ${tagColor}`,
-      textDecoration: isExcluded ? 'line-through' : 'none',
-      opacity: isExcluded ? '0.6' : '1',
-      fontSize: '0.65rem',
-      padding: `${SPACING.XS} ${SPACING.SM}`,
-      borderRadius: 'var(--radius-sm)',
-      display: 'inline-flex',
-      alignItems: 'center',
-      gap: SPACING.XS,
-      cursor: 'pointer',
-    });
+    filterChip.style.setProperty('--tag-color', tagColor);
 
     const icon = document.createElement('span');
-    // eslint-disable-next-line local/no-html-sinks -- static glyph, no markup
-    icon.innerHTML = ' &times;';
-    icon.style.fontWeight = 'bold';
-    icon.style.fontSize = '0.8rem';
+    icon.className = 'transaction-filter-chip-icon';
+    icon.textContent = '×';
     filterChip.appendChild(icon);
 
     filterChip.addEventListener('click', e => {
@@ -267,15 +220,6 @@ export const TransactionList = ({
     const list = document.createElement('ul');
     list.className = 'dashboard-transactions-list';
     list.setAttribute('role', 'list');
-
-    list.style.display = 'flex';
-    list.style.flexDirection = 'column';
-    Object.assign(list.style, {
-      listStyle: 'none',
-      padding: 0,
-      margin: 0,
-      borderTop: 'var(--border-width) solid var(--color-surface-hover)',
-    });
 
     transactions.forEach(transaction => {
       const shouldHighlight =

@@ -4,8 +4,6 @@
  * A reusable progress bar for budget visualization with color stages.
  */
 
-import { COLORS, SPACING, FONT_SIZES } from '../utils/constants.js';
-
 /**
  * Create a budget progress bar
  * @param {Object} props - { utilization, isExceeded, isWarning, label, secondaryLabel }
@@ -20,22 +18,22 @@ export const BudgetProgress = ({
 }) => {
   const container = document.createElement('div');
   container.className = 'budget-progress-container';
-  Object.assign(container.style, {
-    width: '100%',
-    marginTop: SPACING.XS,
-    marginBottom: SPACING.SM,
-  });
+
+  const stateClass = isExceeded
+    ? 'budget-progress-bar--exceeded'
+    : isWarning
+      ? 'budget-progress-bar--warning'
+      : 'budget-progress-bar--ok';
+  const secondaryStateClass = isExceeded
+    ? 'budget-progress-secondary--exceeded'
+    : isWarning
+      ? 'budget-progress-secondary--warning'
+      : '';
 
   // Labels row
   if (label || secondaryLabel) {
     const labelsRow = document.createElement('div');
-    Object.assign(labelsRow.style, {
-      display: 'flex',
-      justifyContent: 'space-between',
-      marginBottom: SPACING.XS,
-      fontSize: FONT_SIZES.SM,
-      color: COLORS.TEXT_MUTED,
-    });
+    labelsRow.className = 'budget-progress-labels';
 
     if (label) {
       const labelEl = document.createElement('span');
@@ -45,10 +43,8 @@ export const BudgetProgress = ({
 
     if (secondaryLabel) {
       const secondaryEl = document.createElement('span');
+      secondaryEl.className = `budget-progress-secondary${secondaryStateClass ? ` ${secondaryStateClass}` : ''}`;
       secondaryEl.textContent = secondaryLabel;
-      secondaryEl.style.fontWeight = '600';
-      if (isExceeded) secondaryEl.style.color = COLORS.ERROR;
-      else if (isWarning) secondaryEl.style.color = COLORS.WARNING;
       labelsRow.appendChild(secondaryEl);
     }
 
@@ -57,34 +53,14 @@ export const BudgetProgress = ({
 
   // Progress Track
   const track = document.createElement('div');
-  Object.assign(track.style, {
-    height: SPACING.SM,
-    width: '100%',
-    background: COLORS.BORDER,
-    borderRadius: 'var(--spacing-xs)',
-    overflow: 'hidden',
-    position: 'relative',
-  });
+  track.className = 'budget-progress-track';
 
   // Progress Bar
   const bar = document.createElement('div');
   const clampedUtilization = Math.min(100, Math.max(0, utilization));
 
-  Object.assign(bar.style, {
-    height: '100%',
-    width: `${clampedUtilization}%`,
-    transition: 'width 0.3s ease, background-color 0.3s ease',
-    borderRadius: 'var(--spacing-xs)',
-  });
-
-  // Color logic
-  if (isExceeded) {
-    bar.style.background = COLORS.ERROR;
-  } else if (isWarning) {
-    bar.style.background = COLORS.WARNING;
-  } else {
-    bar.style.background = COLORS.SUCCESS;
-  }
+  bar.className = `budget-progress-bar ${stateClass}`;
+  bar.style.width = `${clampedUtilization}%`;
 
   track.appendChild(bar);
   container.appendChild(track);

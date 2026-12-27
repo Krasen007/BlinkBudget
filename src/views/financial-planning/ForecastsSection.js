@@ -2,7 +2,7 @@
  * Statistical monthly forecasts and their chart/table presentation.
  */
 
-import { COLORS, SPACING } from '../../utils/constants.js';
+import { COLORS } from '../../utils/constants.js';
 import { ForecastCard } from '../../components/financial-planning/ForecastCard.js';
 import {
   createProjectedBalanceChart,
@@ -65,8 +65,7 @@ export const ForecastsSection = async (
 
     const refreshBtn = document.createElement('button');
     refreshBtn.textContent = 'Refresh Data';
-    refreshBtn.className = 'btn btn-primary';
-    refreshBtn.style.marginTop = SPACING.MD;
+    refreshBtn.className = 'btn btn-primary forecast-refresh-btn';
     refreshBtn.onclick = () => window.location.reload();
     section.appendChild(refreshBtn);
     return section;
@@ -188,9 +187,6 @@ export const ForecastsSection = async (
 
     const summaryGrid = document.createElement('div');
     summaryGrid.className = 'forecast-summary-grid';
-    summaryGrid.style.display = 'grid';
-    summaryGrid.style.gridTemplateColumns = 'repeat(2, 1fr)';
-    summaryGrid.style.gap = SPACING.MD;
     summaryCards.forEach(card => summaryGrid.appendChild(ForecastCard(card)));
     section.appendChild(summaryGrid);
 

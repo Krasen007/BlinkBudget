@@ -1,4 +1,3 @@
-import { COLORS, SPACING } from '../../utils/constants.js';
 import { createUsageNote } from '../../utils/financial-planning-helpers.js';
 
 /**
@@ -50,6 +49,50 @@ export function generateHistoricalData(transactions, months = 3) {
   return { monthlyData };
 }
 
+const formatMonth = period =>
+  period.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+
+const createCell = (className, text) => {
+  const cell = document.createElement('div');
+  cell.className = className;
+  cell.textContent = text;
+  return cell;
+};
+
+/**
+ * Append one table row: month label plus income/expense/net/model cells.
+ */
+const appendRow = (
+  table,
+  { monthText, monthClass, income, expenses, model }
+) => {
+  const net = income - expenses;
+  table.appendChild(
+    createCell(`forecast-table-month ${monthClass}`, monthText)
+  );
+  table.appendChild(
+    createCell(
+      'forecast-table-value forecast-table-income',
+      `€${income.toFixed(2)}`
+    )
+  );
+  table.appendChild(
+    createCell(
+      'forecast-table-value forecast-table-expense',
+      `€${expenses.toFixed(2)}`
+    )
+  );
+  table.appendChild(
+    createCell(
+      `forecast-table-value forecast-table-net ${net >= 0 ? 'forecast-table-net--positive' : 'forecast-table-net--negative'}`,
+      `€${net.toFixed(2)}`
+    )
+  );
+  table.appendChild(
+    createCell(`forecast-table-model ${model.className}`, model.text)
+  );
+};
+
 /**
  * Create a monthly table that separates historical actuals from statistical estimates.
  */
@@ -60,86 +103,33 @@ export function createForecastTable(
 ) {
   const container = document.createElement('div');
   container.className = 'forecast-table-container';
-  container.style.background = COLORS.SURFACE;
-  container.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
-  container.style.borderRadius = 'var(--radius-lg)';
-  container.style.padding = SPACING.LG;
 
   const title = document.createElement('h3');
   title.textContent = 'Monthly Statistical Trend Breakdown';
-  title.style.margin = '0';
-  title.style.marginBottom = SPACING.MD;
-  title.style.fontSize = '1.125rem';
-  title.style.fontWeight = '600';
-  title.style.color = COLORS.TEXT_MAIN;
 
   const usageNote = createUsageNote(
     'The current month shows logged actuals, but is excluded from forecast training until the month is complete.'
   );
-  usageNote.style.fontSize = '0.8rem';
-  usageNote.style.marginBottom = SPACING.SM;
 
   const table = document.createElement('div');
   table.className = 'forecast-table';
-  table.style.display = 'grid';
-  table.style.gridTemplateColumns = '1fr auto auto auto auto';
-  table.style.gap = `${SPACING.SM} ${SPACING.MD}`;
-  table.style.fontSize = '0.875rem';
 
   ['Month', 'Income', 'Expenses', 'Net', 'Model'].forEach(header => {
-    const cell = document.createElement('div');
-    cell.textContent = header;
-    cell.style.fontWeight = '600';
-    cell.style.color = COLORS.TEXT_MUTED;
-    cell.style.paddingBottom = SPACING.SM;
-    cell.style.borderBottom = `var(--border-width) solid ${COLORS.BORDER}`;
-    table.appendChild(cell);
+    table.appendChild(createCell('forecast-table-head', header));
   });
 
   if (historicalData?.monthlyData) {
     historicalData.monthlyData.forEach(month => {
-      const monthCell = document.createElement('div');
-      monthCell.textContent = month.period.toLocaleDateString('en-US', {
-        month: 'short',
-        year: 'numeric',
+      appendRow(table, {
+        monthText: formatMonth(month.period),
+        monthClass: 'forecast-table-month--actual',
+        income: month.income,
+        expenses: month.expenses,
+        model: {
+          className: 'forecast-table-model--actual',
+          text: 'Actual',
+        },
       });
-      monthCell.style.paddingTop = SPACING.SM;
-      monthCell.style.fontWeight = '600';
-      table.appendChild(monthCell);
-
-      const incomeCell = document.createElement('div');
-      incomeCell.textContent = `€${month.income.toFixed(2)}`;
-      incomeCell.style.color = COLORS.SUCCESS;
-      incomeCell.style.fontWeight = '500';
-      incomeCell.style.paddingTop = SPACING.SM;
-      incomeCell.style.textAlign = 'right';
-      table.appendChild(incomeCell);
-
-      const expenseCell = document.createElement('div');
-      expenseCell.textContent = `€${month.expenses.toFixed(2)}`;
-      expenseCell.style.color = COLORS.ERROR;
-      expenseCell.style.fontWeight = '500';
-      expenseCell.style.paddingTop = SPACING.SM;
-      expenseCell.style.textAlign = 'right';
-      table.appendChild(expenseCell);
-
-      const net = month.income - month.expenses;
-      const netCell = document.createElement('div');
-      netCell.textContent = `€${net.toFixed(2)}`;
-      netCell.style.color = net >= 0 ? COLORS.SUCCESS : COLORS.ERROR;
-      netCell.style.fontWeight = '600';
-      netCell.style.paddingTop = SPACING.SM;
-      netCell.style.textAlign = 'right';
-      table.appendChild(netCell);
-
-      const modelCell = document.createElement('div');
-      modelCell.textContent = 'Actual';
-      modelCell.style.color = COLORS.PRIMARY;
-      modelCell.style.fontWeight = '600';
-      modelCell.style.paddingTop = SPACING.SM;
-      modelCell.style.textAlign = 'right';
-      modelCell.style.fontSize = '0.875rem';
-      table.appendChild(modelCell);
     });
   }
 
@@ -150,50 +140,17 @@ export function createForecastTable(
   for (let i = 0; i < maxForecastRows; i++) {
     const income = incomeForecasts[i] || { predictedAmount: 0 };
     const expense = expenseForecasts[i] || { predictedAmount: 0 };
-    const net = income.predictedAmount - expense.predictedAmount;
 
-    const monthCell = document.createElement('div');
-    monthCell.textContent = income.period
-      ? income.period.toLocaleDateString('en-US', {
-          month: 'short',
-          year: 'numeric',
-        })
-      : `Month ${i + 1}`;
-    monthCell.style.paddingTop = SPACING.SM;
-    table.appendChild(monthCell);
-
-    const incomeCell = document.createElement('div');
-    incomeCell.textContent = `€${income.predictedAmount.toFixed(2)}`;
-    incomeCell.style.color = COLORS.SUCCESS;
-    incomeCell.style.fontWeight = '500';
-    incomeCell.style.paddingTop = SPACING.SM;
-    incomeCell.style.textAlign = 'right';
-    table.appendChild(incomeCell);
-
-    const expenseCell = document.createElement('div');
-    expenseCell.textContent = `€${expense.predictedAmount.toFixed(2)}`;
-    expenseCell.style.color = COLORS.ERROR;
-    expenseCell.style.fontWeight = '500';
-    expenseCell.style.paddingTop = SPACING.SM;
-    expenseCell.style.textAlign = 'right';
-    table.appendChild(expenseCell);
-
-    const netCell = document.createElement('div');
-    netCell.textContent = `€${net.toFixed(2)}`;
-    netCell.style.color = net >= 0 ? COLORS.SUCCESS : COLORS.ERROR;
-    netCell.style.fontWeight = '600';
-    netCell.style.paddingTop = SPACING.SM;
-    netCell.style.textAlign = 'right';
-    table.appendChild(netCell);
-
-    const modelCell = document.createElement('div');
-    modelCell.textContent = 'Forecast';
-    modelCell.style.color = COLORS.TEXT_MUTED;
-    modelCell.style.fontWeight = '500';
-    modelCell.style.paddingTop = SPACING.SM;
-    modelCell.style.textAlign = 'right';
-    modelCell.style.fontSize = '0.875rem';
-    table.appendChild(modelCell);
+    appendRow(table, {
+      monthText: income.period ? formatMonth(income.period) : `Month ${i + 1}`,
+      monthClass: '',
+      income: income.predictedAmount,
+      expenses: expense.predictedAmount,
+      model: {
+        className: 'forecast-table-model--forecast',
+        text: 'Forecast',
+      },
+    });
   }
 
   container.appendChild(title);

@@ -18,7 +18,7 @@ import { ChartRenderer } from '../components/ChartRenderer.js';
 import { AuthService } from '../core/auth-service.js';
 import { SyncService } from '../core/sync-service.js';
 
-import { COLORS, SPACING, STORAGE_KEYS } from '../utils/constants.js';
+import { STORAGE_KEYS } from '../utils/constants.js';
 
 import { createNavigationButtons } from '../utils/navigation-helper.js';
 import { createPlaceholder } from '../utils/financial-planning-helpers.js';
@@ -185,13 +185,7 @@ export const FinancialPlanningView = (params = {}) => {
     nav.setAttribute('role', 'tablist');
 
     // Apply exact 3-per-row grid layout as TimePeriodSelector
-    Object.assign(nav.style, {
-      display: 'grid',
-      gridTemplateColumns: 'repeat(3, 1fr)',
-      gap: SPACING.SM,
-      width: '100%',
-      maxWidth: '100%',
-    });
+    nav.className = 'fp-nav-tabs';
 
     const sections = [
       { id: 'overview', label: 'Overview', icon: '📊' },
@@ -249,8 +243,7 @@ export const FinancialPlanningView = (params = {}) => {
     tabs.forEach(tab => {
       const isActive = tab.id === `${sectionId}-tab`;
       tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
-      tab.style.background = isActive ? COLORS.PRIMARY : COLORS.SURFACE;
-      tab.style.color = isActive ? 'white' : COLORS.TEXT_MAIN;
+      // Active/inactive colors come from .view-tab[aria-selected] in CSS
     });
 
     // Render the selected section
@@ -556,16 +549,14 @@ export const FinancialPlanningView = (params = {}) => {
     if (!right) return;
     if (detail.state === 'syncing') {
       right.textContent = `Syncing ${detail.dataType}...`;
-      right.style.background = COLORS.SURFACE_HOVER;
-      right.style.color = COLORS.TEXT_MAIN;
+      right.classList.add('sync-status--active');
     } else if (detail.state === 'synced') {
       right.textContent = `Synced ${detail.dataType} ${new Date(detail.timestamp).toLocaleTimeString()}`;
-      right.style.background = COLORS.SURFACE;
-      right.style.color = COLORS.TEXT_MUTED;
+      right.classList.remove('sync-status--active', 'sync-status--error');
     } else if (detail.state === 'error') {
       right.textContent = `Sync error (${detail.dataType})`;
-      right.style.background = COLORS.ERROR;
-      right.style.color = 'var(--color-text-on-primary)';
+      right.classList.remove('sync-status--active');
+      right.classList.add('sync-status--error');
     }
   };
 

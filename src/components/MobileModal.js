@@ -128,14 +128,14 @@ export const MobileModal = ({
 
   // Prevent body scroll while a modal is open (ref-counted for nested modals)
   openModalCount++;
-  document.body.style.overflow = 'hidden';
+  document.body.classList.add('modal-open');
 
   // Restore body scroll when the last modal closes
   const originalCloseModal = closeModal;
   const closeModalWithScrollRestore = () => {
     openModalCount = Math.max(0, openModalCount - 1);
     if (openModalCount === 0) {
-      document.body.style.overflow = '';
+      document.body.classList.remove('modal-open');
     }
     document.removeEventListener('keydown', handleEscape);
     originalCloseModal();
@@ -149,7 +149,6 @@ export const MobileModal = ({
 
   // Trigger animation - Use CSS transitions for better performance
   // Force reflow before adding visible class to ensure transition runs
-  overlay.style.transition = 'opacity 0.3s ease';
   void overlay.offsetHeight; // Force reflow
   overlay.classList.add('visible');
 
@@ -180,7 +179,6 @@ export const MobileAlert = ({
 
   const okBtn = document.createElement('button');
   okBtn.className = 'btn btn-primary mobile-confirm-btn';
-  okBtn.style.width = '100%';
   okBtn.textContent = buttonText;
 
   okBtn.addEventListener('click', e => {
@@ -402,7 +400,7 @@ export const MobileBottomSheet = ({
       if (overlay.parentNode) {
         overlay.parentNode.removeChild(overlay);
       }
-      document.body.style.overflow = '';
+      document.body.classList.remove('modal-open');
       if (onClose) {
         onClose();
       }
@@ -424,7 +422,7 @@ export const MobileBottomSheet = ({
   const handleTouchStart = e => {
     startY = e.touches[0].clientY;
     isDragging = true;
-    sheet.style.transition = 'none';
+    sheet.classList.add('is-dragging');
   };
 
   const handleTouchMove = e => {
@@ -443,7 +441,7 @@ export const MobileBottomSheet = ({
     if (!isDragging) return;
 
     isDragging = false;
-    sheet.style.transition = '';
+    sheet.classList.remove('is-dragging');
 
     const deltaY = currentY - startY;
 
@@ -461,14 +459,13 @@ export const MobileBottomSheet = ({
   sheet.addEventListener('touchend', handleTouchEnd, { passive: true });
 
   // Prevent body scroll
-  document.body.style.overflow = 'hidden';
+  document.body.classList.add('modal-open');
 
   // Add to DOM
   document.body.appendChild(overlay);
 
   // Trigger animation - Use CSS transitions for better performance
   // Force reflow before adding visible class to ensure transition runs
-  overlay.style.transition = 'opacity 0.3s ease';
   void overlay.offsetHeight; // Force reflow
   overlay.classList.add('visible');
 

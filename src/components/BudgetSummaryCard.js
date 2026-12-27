@@ -4,7 +4,6 @@
  * Displays a high-level overview of budget health.
  */
 
-import { COLORS, SPACING, FONT_SIZES } from '../utils/constants.js';
 import { formatCurrency } from '../utils/financial-planning-helpers.js';
 import { BudgetProgress } from './BudgetProgress.js';
 import { Router } from '../core/router.js';
@@ -18,17 +17,6 @@ import { Router } from '../core/router.js';
 export const BudgetSummaryCard = (summary, timePeriod = null) => {
   const card = document.createElement('div');
   card.className = 'budget-summary-card';
-  Object.assign(card.style, {
-    background: COLORS.SURFACE,
-    borderRadius: 'var(--radius-lg)',
-    padding: SPACING.MD,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: SPACING.MD,
-    width: '100%',
-    cursor: 'pointer',
-    transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-  });
 
   // Add accessibility attributes
   card.setAttribute('role', 'button');
@@ -59,40 +47,26 @@ export const BudgetSummaryCard = (summary, timePeriod = null) => {
     }
   });
 
-  // Hover effect removed per user request
-
   const header = document.createElement('div');
-  header.style.display = 'flex';
-  header.style.justifyContent = 'space-between';
-  header.style.alignItems = 'center';
+  header.className = 'budget-summary-header';
 
   const title = document.createElement('h3');
+  title.className = 'budget-summary-title';
   title.textContent = timePeriod?.label || 'Monthly Budget';
-  title.style.margin = '0';
-  title.style.fontSize = FONT_SIZES.LG;
   header.appendChild(title);
 
   const statusBadge = document.createElement('span');
-  statusBadge.style.padding = `${SPACING.XS} ${SPACING.SM}`;
-  statusBadge.style.borderRadius = 'var(--radius-sm)';
-  statusBadge.style.fontSize = FONT_SIZES.SM;
-  statusBadge.style.fontWeight = '600';
+  statusBadge.className = 'budget-summary-badge';
 
   if (summary.exceededCount > 0) {
     statusBadge.textContent = `${summary.exceededCount} Over`;
-    statusBadge.style.background =
-      'color-mix(in srgb, var(--color-error) 10%, transparent)';
-    statusBadge.style.color = COLORS.ERROR;
+    statusBadge.classList.add('budget-summary-badge--exceeded');
   } else if (summary.warningCount > 0) {
     statusBadge.textContent = 'At Risk';
-    statusBadge.style.background =
-      'color-mix(in srgb, var(--color-warning) 10%, transparent)';
-    statusBadge.style.color = COLORS.WARNING;
+    statusBadge.classList.add('budget-summary-badge--warning');
   } else {
     statusBadge.textContent = 'On Track';
-    statusBadge.style.background =
-      'color-mix(in srgb, var(--color-success) 10%, transparent)';
-    statusBadge.style.color = COLORS.SUCCESS;
+    statusBadge.classList.add('budget-summary-badge--ok');
   }
   header.appendChild(statusBadge);
   card.appendChild(header);
@@ -114,31 +88,24 @@ export const BudgetSummaryCard = (summary, timePeriod = null) => {
   // looks arbitrary compared to the monthly amount they set.
   if (summary.periodMonths > 1) {
     const scaleNote = document.createElement('div');
+    scaleNote.className = 'budget-summary-scale-note';
     scaleNote.textContent = `Monthly budgets scaled to this period (×${summary.periodMonths})`;
-    scaleNote.style.fontSize = FONT_SIZES.SM;
-    scaleNote.style.color = COLORS.TEXT_MUTED;
     card.appendChild(scaleNote);
   }
 
   // Details
   const details = document.createElement('div');
-  details.style.display = 'grid';
-  details.style.gridTemplateColumns = '1fr 1fr 1fr';
-  details.style.gap = SPACING.XS;
-  details.style.marginTop = SPACING.XS;
+  details.className = 'budget-summary-details';
 
-  const createDetail = (label, value, color) => {
+  const createDetail = (label, value, stateClass = '') => {
     const item = document.createElement('div');
     const labelEl = document.createElement('div');
+    labelEl.className = 'budget-summary-detail-label';
     labelEl.textContent = label;
-    labelEl.style.fontSize = FONT_SIZES.SM;
-    labelEl.style.color = COLORS.TEXT_MUTED;
 
     const valueEl = document.createElement('div');
+    valueEl.className = `budget-summary-detail-value${stateClass ? ` ${stateClass}` : ''}`;
     valueEl.textContent = value;
-    valueEl.style.fontSize = FONT_SIZES.MD;
-    valueEl.style.fontWeight = 'bold';
-    if (color) valueEl.style.color = color;
 
     item.appendChild(labelEl);
     item.appendChild(valueEl);
@@ -150,7 +117,7 @@ export const BudgetSummaryCard = (summary, timePeriod = null) => {
     createDetail(
       'Available',
       formatCurrency(summary.totalAvailable),
-      COLORS.SUCCESS
+      'budget-summary-detail-value--success'
     )
   );
 
@@ -159,7 +126,7 @@ export const BudgetSummaryCard = (summary, timePeriod = null) => {
       createDetail(
         'Overspent',
         formatCurrency(summary.totalOverspent),
-        COLORS.ERROR
+        'budget-summary-detail-value--error'
       )
     );
   }

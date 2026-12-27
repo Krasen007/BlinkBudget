@@ -3,20 +3,13 @@
  * Displays basic security and privacy information
  */
 
-import { SPACING, TOUCH_TARGETS, FONT_SIZES } from '../utils/constants.js';
-
 export const SecuritySection = () => {
   const section = document.createElement('div');
   section.className = 'card mobile-settings-card';
-  section.style.marginBottom = SPACING.LG;
 
   const title = document.createElement('h3');
   title.textContent = 'Security & Privacy';
   title.className = 'mobile-settings-title';
-  Object.assign(title.style, {
-    marginBottom: SPACING.MD,
-    fontSize: FONT_SIZES.XL,
-  });
   section.appendChild(title);
 
   // Basic notice — accurate about what is and is not encrypted. Local data is
@@ -24,23 +17,12 @@ export const SecuritySection = () => {
   const notice = document.createElement('p');
   notice.textContent =
     'Your data is stored locally on this device by default. The app does not encrypt locally stored data; data synced to the cloud is encrypted in transit (HTTPS). You control your information and can export or delete it at any time.';
-  Object.assign(notice.style, {
-    fontSize: FONT_SIZES.SM,
-    color: 'var(--color-text-muted)',
-    marginBottom: SPACING.MD,
-    lineHeight: '1.5',
-  });
+  notice.className = 'security-notice';
   section.appendChild(notice);
 
   // Simple features list
   const featuresList = document.createElement('ul');
-  featuresList.style.cssText = `
-    margin: 0;
-    padding-left: ${SPACING.LG};
-    color: var(--color-text-muted);
-    font-size: ${FONT_SIZES.SM};
-    line-height: 1.4;
-  `;
+  featuresList.className = 'security-features-list';
 
   const features = [
     'Local-first storage - data stays on your device by default',
@@ -54,9 +36,6 @@ export const SecuritySection = () => {
   features.forEach(feature => {
     const li = document.createElement('li');
     li.textContent = feature;
-    li.style.cssText = `
-      margin-bottom: ${SPACING.SM};
-    `;
     featuresList.appendChild(li);
   });
 
@@ -67,12 +46,6 @@ export const SecuritySection = () => {
   // needing to visit the marketing landing page.
   const legalLinks = document.createElement('div');
   legalLinks.className = 'security-legal-links';
-  legalLinks.style.cssText = `
-    display: flex;
-    flex-wrap: wrap;
-    gap: ${SPACING.MD};
-    margin-top: ${SPACING.LG};
-  `;
 
   const legalLinkData = [
     { text: 'Privacy Policy', href: '/privacy-policy.html' },
@@ -83,20 +56,10 @@ export const SecuritySection = () => {
     const link = document.createElement('a');
     link.textContent = text;
     link.href = href;
-    link.className = 'btn btn-ghost';
+    link.className = 'btn btn-ghost security-legal-link';
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.setAttribute('aria-label', `${text} (opens in new tab)`);
-    Object.assign(link.style, {
-      display: 'inline-flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      minHeight: TOUCH_TARGETS.MIN_HEIGHT,
-      padding: `${SPACING.SM} ${SPACING.MD}`,
-      fontSize: FONT_SIZES.SM,
-      color: 'var(--color-primary)',
-      textDecoration: 'none',
-    });
     legalLinks.appendChild(link);
   });
 

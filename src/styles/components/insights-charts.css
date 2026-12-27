@@ -400,3 +400,46 @@
     width: 100%;
   }
 }
+
+/* TrendBarChartCard averages bar */
+.trend-averages-bar {
+  display: none;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+  align-items: center;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  margin-bottom: var(--spacing-xs);
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.trend-averages-bar.is-visible {
+  display: flex;
+}
+
+.trend-avg-label {
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.trend-avg-income {
+  color: var(--color-success);
+  font-weight: 500;
+}
+
+.trend-avg-expense {
+  color: var(--color-error);
+  font-weight: 500;
+}
+
+.trend-avg-net {
+  font-weight: 600;
+}
+
+.trend-avg-net--positive {
+  color: var(--color-success);
+}
+
+.trend-avg-net--negative {
+  color: var(--color-error);
+}

@@ -1,5 +1,3 @@
-import { COLORS, SPACING } from '../../utils/constants.js';
-
 /**
  * ForecastCard Component - Enhanced forecast statistics display card
  * @param {Object} props - Card properties
@@ -20,57 +18,41 @@ export const ForecastCard = ({
   range,
 }) => {
   const card = document.createElement('div');
-  card.className = 'forecast-card';
-  card.style.padding = SPACING.LG;
-  card.style.background = COLORS.SURFACE;
-  card.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
-  card.style.borderRadius = 'var(--radius-lg)';
-  card.style.display = 'flex';
-  card.style.flexDirection = 'column';
-  card.style.gap = SPACING.SM;
+  card.className = 'stats-card forecast-card';
 
   const header = document.createElement('div');
-  header.style.display = 'flex';
-  header.style.alignItems = 'center';
-  header.style.gap = SPACING.SM;
+  header.className = 'stats-card-header';
 
   const iconSpan = document.createElement('span');
+  iconSpan.className = 'stats-card-icon';
   iconSpan.textContent = icon;
-  iconSpan.style.fontSize = '1.25rem';
 
   const labelSpan = document.createElement('span');
+  labelSpan.className = 'stats-card-label';
   labelSpan.textContent = label;
-  labelSpan.style.fontSize = '0.875rem';
-  labelSpan.style.color = COLORS.TEXT_MUTED;
-  labelSpan.style.fontWeight = '500';
 
   header.appendChild(iconSpan);
   header.appendChild(labelSpan);
 
   const valueSpan = document.createElement('span');
+  valueSpan.className = 'stats-card-value';
   valueSpan.textContent = value;
-  valueSpan.style.fontSize = '1.75rem';
-  valueSpan.style.fontWeight = 'bold';
-  valueSpan.style.color = color;
+  valueSpan.style.setProperty('--stats-card-value-color', color);
 
   card.appendChild(header);
   card.appendChild(valueSpan);
 
   if (subtitle) {
     const subtitleSpan = document.createElement('span');
+    subtitleSpan.className = 'stats-card-subtitle';
     subtitleSpan.textContent = subtitle;
-    subtitleSpan.style.fontSize = '0.75rem';
-    subtitleSpan.style.color = COLORS.TEXT_MUTED;
     card.appendChild(subtitleSpan);
   }
 
   if (range) {
     const rangeSpan = document.createElement('span');
+    rangeSpan.className = 'forecast-card-range';
     rangeSpan.textContent = range;
-    rangeSpan.style.fontSize = '0.7rem';
-    rangeSpan.style.color = COLORS.TEXT_MUTED;
-    rangeSpan.style.fontStyle = 'italic';
-    rangeSpan.style.marginTop = SPACING.XXS;
     card.appendChild(rangeSpan);
   }
 

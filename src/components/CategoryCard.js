@@ -3,7 +3,7 @@
  * Provides a detailed card for a single spending category.
  */
 
-import { COLORS, SPACING, FONT_SIZES } from '../utils/constants.js';
+import { COLORS } from '../utils/constants.js';
 import { formatCurrency } from '../utils/financial-planning-helpers.js';
 import { sanitizeColor } from '../utils/security-utils.js';
 
@@ -29,21 +29,6 @@ export const CategoryCard = (
   const card = document.createElement('button');
   card.className = 'category-card';
   card.setAttribute('data-category', category.name);
-  card.style.background = COLORS.SURFACE;
-  card.style.border = `var(--border-width-thick) solid ${COLORS.BORDER}`;
-
-  card.style.borderLeft = 'none';
-  card.style.borderRadius = 'var(--radius-md)';
-  card.style.padding = SPACING.MD;
-  card.style.cursor = 'pointer';
-  card.style.transition = 'all 0.2s ease';
-  card.style.textAlign = 'left';
-  card.style.width = '100%';
-  card.style.display = 'flex';
-  card.style.flexDirection = 'column';
-  card.style.gap = SPACING.XS;
-  card.style.minWidth = '0';
-  card.style.overflow = 'hidden';
 
   const categoryColor = sanitizeColor(
     categoryColorMap.get(category.name),
@@ -51,54 +36,28 @@ export const CategoryCard = (
   );
   card.style.setProperty('--category-color', categoryColor);
 
-  card.addEventListener('mouseenter', () => {
-    // eslint-disable-next-line local/no-raw-style-values -- -2px lift has no design token; snapping to --hover-lift (-1px) would be a design change
-    card.style.transform = 'translateY(-2px)';
-    // eslint-disable-next-line local/no-raw-style-values -- hover glow shadow alpha has no token; snapping to --shadow-md would change the lift effect
-    card.style.boxShadow = `0 ${SPACING.XS} ${SPACING.MD} rgba(0, 0, 0, 0.1)`;
-  });
-
-  card.addEventListener('mouseleave', () => {
-    card.style.transform = 'translateY(0)';
-    card.style.boxShadow = 'none';
-  });
-
   card.addEventListener('click', () => onClick(category));
 
   // Content
   const name = document.createElement('div');
   name.className = 'category-name';
   name.textContent = category.name;
-  name.style.fontSize = FONT_SIZES.SM;
-  name.style.fontWeight = 'bold';
-  name.style.color = COLORS.TEXT_MAIN;
-  name.style.textAlign = 'center';
   card.appendChild(name);
 
   const isNetCredit = !category.isIncome && category.amount <= 0;
+  const isPositive = category.isIncome || isNetCredit;
 
   const amount = document.createElement('div');
-  amount.className = 'category-amount';
+  amount.className = isPositive
+    ? 'category-amount category-amount--credit'
+    : 'category-amount';
   amount.textContent = formatCurrency(Math.abs(category.amount));
-  amount.style.fontSize = FONT_SIZES.LG;
-  amount.style.fontWeight = 'bold';
-  // Green for net refund/credit categories and income, default text otherwise
-  amount.style.color =
-    category.isIncome || isNetCredit
-      ? COLORS.SUCCESS
-      : 'var(--color-text-main)';
-  amount.style.textAlign = 'center';
   card.appendChild(amount);
 
   // Label net-credit categories so the user understands it's a credit balance
   if (isNetCredit && !category.isIncome) {
     const creditLabel = document.createElement('div');
-    creditLabel.style.fontSize = '0.7rem';
-    creditLabel.style.color = COLORS.SUCCESS;
-    creditLabel.style.textAlign = 'center';
-    creditLabel.style.fontWeight = 'bold';
-    creditLabel.style.textTransform = 'uppercase';
-    creditLabel.style.letterSpacing = '0.05em';
+    creditLabel.className = 'category-credit-label';
     creditLabel.textContent = 'Net Refund';
     card.appendChild(creditLabel);
   }
@@ -112,16 +71,11 @@ export const CategoryCard = (
     const percentage = document.createElement('div');
     percentage.className = 'category-percentage';
     percentage.textContent = `${category.percentage.toFixed(1)}% of ${category.isIncome ? 'income' : 'expenses'}`;
-    percentage.style.fontSize = '0.75rem';
-    percentage.style.color = COLORS.TEXT_MUTED;
-    percentage.style.textAlign = 'center';
     card.appendChild(percentage);
   }
 
   const freq = document.createElement('div');
-  freq.style.fontSize = '0.75rem';
-  freq.style.color = COLORS.TEXT_MUTED;
-  freq.style.textAlign = 'center';
+  freq.className = 'category-meta';
   const transactionCount = category.transactionCount ?? 0;
   if (transactionCount > 0) {
     freq.textContent = `${transactionCount} transaction${transactionCount > 1 ? 's' : ''}`;
@@ -140,9 +94,7 @@ export const CategoryCard = (
       frequency.averageVisitsPerWeek !== null
     ) {
       const freqDisplay = document.createElement('div');
-      freqDisplay.style.fontSize = '0.75rem';
-      freqDisplay.style.color = COLORS.TEXT_MUTED;
-      freqDisplay.style.textAlign = 'center';
+      freqDisplay.className = 'category-meta';
       freqDisplay.textContent = `${frequency.averageVisitsPerWeek.toFixed(1)} visits per week`;
       card.appendChild(freqDisplay);
     }
@@ -152,17 +104,10 @@ export const CategoryCard = (
   if (budgetStatus && Object.hasOwn(budgetStatus, category.name)) {
     const budget = budgetStatus[category.name];
     const budgetEl = document.createElement('div');
-    budgetEl.style.fontSize = '0.75rem';
-    budgetEl.style.marginTop = SPACING.XS;
-    budgetEl.style.textAlign = 'center';
-    // eslint-disable-next-line local/no-raw-style-values -- 6px horizontal padding has no exact token (scale 4/8); snapping would be a design change
-    budgetEl.style.padding = '2px 6px';
-    budgetEl.style.borderRadius = 'var(--radius-sm)';
+    budgetEl.className = 'category-budget';
 
     if (budget.isExceeded) {
-      budgetEl.style.background =
-        'color-mix(in srgb, var(--color-error) 10%, transparent)';
-      budgetEl.style.color = COLORS.ERROR;
+      budgetEl.classList.add('category-budget--exceeded');
       const actual = typeof budget?.actual === 'number' ? budget.actual : 0;
       // periodLimit is the budget scaled to the selected report period
       // (equals the monthly amountLimit for single-month periods)
@@ -174,16 +119,12 @@ export const CategoryCard = (
             : 0;
       budgetEl.textContent = `Over budget by ${formatCurrency(actual - limit)}`;
     } else if (budget.isWarning) {
-      budgetEl.style.background =
-        'color-mix(in srgb, var(--color-warning) 10%, transparent)';
-      budgetEl.style.color = COLORS.WARNING;
+      budgetEl.classList.add('category-budget--warning');
       const utilization =
         typeof budget?.utilization === 'number' ? budget.utilization : 0;
       budgetEl.textContent = `${utilization.toFixed(0)}% used`;
     } else {
-      budgetEl.style.background =
-        'color-mix(in srgb, var(--color-success) 10%, transparent)';
-      budgetEl.style.color = COLORS.SUCCESS;
+      budgetEl.classList.add('category-budget--ok');
       const remaining =
         typeof budget?.remaining === 'number' ? budget.remaining : 0;
       budgetEl.textContent = `${formatCurrency(remaining)} left`;
@@ -209,13 +150,11 @@ export const CategoryCard = (
     });
     if (relevantInsight) {
       const insightEl = document.createElement('div');
-      insightEl.className = 'category-card-insight';
-      insightEl.style.fontSize = '0.75rem';
-      insightEl.style.color =
-        relevantInsight.type === 'warning' ? COLORS.WARNING : COLORS.SUCCESS;
-      insightEl.style.marginTop = SPACING.XS;
-      insightEl.style.fontStyle = 'italic';
-      insightEl.style.textAlign = 'center';
+      const insightTone =
+        relevantInsight.type === 'warning'
+          ? 'category-card-insight--warning'
+          : 'category-card-insight--success';
+      insightEl.className = `category-card-insight ${insightTone}`;
       insightEl.textContent = `${relevantInsight.message.split('.')[0]}`;
       insightEl.title = relevantInsight.message;
       card.appendChild(insightEl);

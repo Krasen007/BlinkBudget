@@ -1066,8 +1066,6 @@ export class ChartRenderer {
     titleElement.className = 'chart-title';
     titleElement.textContent = title;
     titleElement.setAttribute('id', `chart-title-${canvasElement.id}`);
-    titleElement.style.marginTop = '0';
-    titleElement.style.marginBottom = 'var(--spacing-md)';
 
     // Insert title before canvas
     canvasElement.parentElement.insertBefore(titleElement, canvasElement);

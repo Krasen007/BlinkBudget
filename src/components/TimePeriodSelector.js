@@ -6,7 +6,6 @@
  *
  */
 
-import { COLORS, SPACING, FONT_SIZES, Z_INDEX } from '../utils/constants.js';
 import { DateInput } from './DateInput.js';
 import {
   formatDate,
@@ -139,11 +138,6 @@ export const TimePeriodSelector = (options = {}) => {
 
   const container = document.createElement('div');
   container.className = `time-period-selector ${className}`;
-  container.style.display = 'flex';
-  container.style.flexDirection = 'column';
-  container.style.gap = SPACING.XS;
-  container.style.width = '100%';
-  container.style.flexShrink = '0';
 
   let currentPeriod = initialPeriod;
   let customStartDate = null;
@@ -151,22 +145,8 @@ export const TimePeriodSelector = (options = {}) => {
 
   const buttonsContainer = document.createElement('nav');
 
+  buttonsContainer.className = 'time-period-buttons';
   buttonsContainer.setAttribute('role', 'tablist');
-  buttonsContainer.style.display = 'grid';
-  buttonsContainer.style.gridTemplateColumns = 'repeat(3, 1fr)';
-
-  buttonsContainer.style.gap = SPACING.SM;
-  buttonsContainer.style.flexWrap = 'wrap'; // Allow wrapping
-  buttonsContainer.style.maxWidth = '100%';
-
-  // Hide scrollbar for webkit browsers
-  const style = document.createElement('style');
-  style.textContent = `
-    .time-period-selector::-webkit-scrollbar {
-      display: none;
-    }
-  `;
-  document.head.appendChild(style);
 
   const periods = [
     { key: 'month', label: 'This Month', getValue: getCurrentMonthPeriod },
@@ -191,26 +171,8 @@ export const TimePeriodSelector = (options = {}) => {
   function createArrow(direction) {
     const arrow = document.createElement('span');
     arrow.textContent = direction === 'left' ? '←' : '→';
-    arrow.style.fontSize = '1em';
-    arrow.style.position = 'absolute';
-    arrow.style[direction === 'left' ? 'left' : 'right'] = '0';
-    arrow.style.top = '0';
-    arrow.style.bottom = '0';
-    arrow.style.display = 'flex';
-    arrow.style.alignItems = 'center';
-    arrow.style.padding = `0 ${SPACING.SM}`;
-    arrow.style.cursor = 'pointer';
-    arrow.style[
-      direction === 'left' ? 'borderTopLeftRadius' : 'borderTopRightRadius'
-    ] = 'var(--radius-md)';
-    arrow.style[
-      direction === 'left'
-        ? 'borderBottomLeftRadius'
-        : 'borderBottomRightRadius'
-    ] = 'var(--radius-md)';
-    arrow.style.transition = 'background 0.2s ease';
-    arrow.style.zIndex = Z_INDEX.DEFAULT;
-    arrow.className = `arrow-${direction}`;
+    // Keep arrow-left/right: JS queries .arrow-right for visibility updates
+    arrow.className = `arrow-${direction} period-arrow ${direction === 'left' ? 'period-arrow--left' : 'period-arrow--right'}`;
 
     // ARIA and keyboard support
     arrow.tabIndex = 0;
@@ -219,14 +181,6 @@ export const TimePeriodSelector = (options = {}) => {
       'aria-label',
       direction === 'left' ? 'Previous period' : 'Next period'
     );
-
-    arrow.addEventListener('mouseenter', () => {
-      // eslint-disable-next-line local/no-raw-style-values -- hover wash alpha has no token; --color-surface-hover is opaque and would change the arrow hover
-      arrow.style.background = 'rgba(255, 255, 255, 0.1)';
-    });
-    arrow.addEventListener('mouseleave', () => {
-      arrow.style.background = 'transparent';
-    });
 
     // Keyboard support
     arrow.addEventListener('keydown', e => {
@@ -268,9 +222,6 @@ export const TimePeriodSelector = (options = {}) => {
   navigationMessage.className = 'navigation-message';
   navigationMessage.setAttribute('role', 'alert');
   navigationMessage.style.display = 'none';
-  navigationMessage.style.fontSize = FONT_SIZES.SM;
-  navigationMessage.style.textAlign = 'center';
-  navigationMessage.style.marginTop = SPACING.XS;
 
   container.appendChild(buttonsContainer);
   container.appendChild(navigationMessage);
@@ -312,7 +263,7 @@ export const TimePeriodSelector = (options = {}) => {
     }
 
     const button = document.createElement('button');
-    button.className = 'view-tab'; // Standardized class
+    button.className = 'view-tab time-period-btn'; // Standardized class
     button.dataset.period = period.key;
 
     if (period.key === 'lastMonth') {
@@ -377,14 +328,8 @@ export const TimePeriodSelector = (options = {}) => {
       period.key === 'year' ||
       period.key === 'today'
     ) {
-      // Add relative position to the parent button so the absolute arrow docks cleanly to the button's bounds
-      button.style.position = 'relative';
-
       const arrowContainer = document.createElement('div');
-      arrowContainer.style.display = 'flex';
-      arrowContainer.style.alignItems = 'center';
-      arrowContainer.style.justifyContent = 'center'; // Center the text
-      arrowContainer.style.width = '100%';
+      arrowContainer.className = 'period-arrow-container';
 
       const leftArrow = createArrow('left');
       const rightArrow = createArrow('right');
@@ -504,7 +449,7 @@ export const TimePeriodSelector = (options = {}) => {
       });
 
       const textContainer = document.createElement('span');
-      textContainer.style.display = 'block';
+      textContainer.className = 'period-tab-text';
       textContainer.appendChild(labelSpan);
 
       arrowContainer.appendChild(leftArrow);
@@ -515,9 +460,6 @@ export const TimePeriodSelector = (options = {}) => {
       button.appendChild(labelSpan);
     }
 
-    // Use global .view-tab styling instead of inline styles
-    button.style.flex = '1 0 auto'; // Just keep the flex property
-
     button.addEventListener('click', () => {
       if (period.key === 'custom') {
         handleCustomPeriodSelection();
@@ -526,10 +468,8 @@ export const TimePeriodSelector = (options = {}) => {
       }
     });
 
-    // Standardize hover/active in CSS, but handle active state here for JS logic
+    // Active/inactive colors come from .view-tab[aria-selected] in CSS
     if (period.key === initialKey) {
-      button.style.background = COLORS.PRIMARY;
-      button.style.color = 'var(--color-text-on-primary)';
       button.classList.add('active');
       button.setAttribute('aria-selected', 'true');
     } else {
@@ -545,40 +485,21 @@ export const TimePeriodSelector = (options = {}) => {
   function createCustomRangeSelector() {
     const customContainer = document.createElement('div');
     customContainer.className = 'custom-range-selector';
+    // display toggles between none/flex with the open/close animation below
     customContainer.style.display = 'none';
-    customContainer.style.flexDirection = 'column';
-    customContainer.style.gap = SPACING.MD;
-    customContainer.style.padding = SPACING.MD;
-    customContainer.style.background = COLORS.SURFACE;
-    customContainer.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
-    customContainer.style.borderRadius = 'var(--radius-lg)';
-    customContainer.style.marginTop = SPACING.SM;
 
     const title = document.createElement('h4');
     title.textContent = 'Select Custom Date Range';
-    title.style.margin = '0';
-    title.style.fontSize = FONT_SIZES.BASE;
-    title.style.color = COLORS.TEXT_MAIN;
-    title.style.textAlign = 'center';
+    title.className = 'custom-range-title';
 
     const dateInputsContainer = document.createElement('div');
-    dateInputsContainer.style.display = 'flex';
-    dateInputsContainer.style.gap = SPACING.MD;
-    dateInputsContainer.style.alignItems = 'center';
-    dateInputsContainer.style.justifyContent = 'center';
-    dateInputsContainer.style.flexWrap = 'wrap';
+    dateInputsContainer.className = 'custom-range-inputs';
 
     const startDateContainer = document.createElement('div');
-    startDateContainer.style.display = 'flex';
-    startDateContainer.style.flexDirection = 'column';
-    startDateContainer.style.alignItems = 'center';
-    startDateContainer.style.gap = SPACING.XS;
+    startDateContainer.className = 'custom-range-field';
 
     const startLabel = document.createElement('label');
     startLabel.textContent = 'From';
-    startLabel.style.fontSize = FONT_SIZES.SM;
-    startLabel.style.color = COLORS.TEXT_MUTED;
-    startLabel.style.fontWeight = '500';
 
     const startDateInput = DateInput({
       value: null,
@@ -598,21 +519,13 @@ export const TimePeriodSelector = (options = {}) => {
 
     const separator = document.createElement('div');
     separator.textContent = '—';
-    separator.style.color = COLORS.TEXT_MUTED;
-    separator.style.fontSize = FONT_SIZES.LG;
-    separator.style.margin = `0 ${SPACING.SM}`;
+    separator.className = 'custom-range-separator';
 
     const endDateContainer = document.createElement('div');
-    endDateContainer.style.display = 'flex';
-    endDateContainer.style.flexDirection = 'column';
-    endDateContainer.style.alignItems = 'center';
-    endDateContainer.style.gap = SPACING.XS;
+    endDateContainer.className = 'custom-range-field';
 
     const endLabel = document.createElement('label');
     endLabel.textContent = 'To';
-    endLabel.style.fontSize = FONT_SIZES.SM;
-    endLabel.style.color = COLORS.TEXT_MUTED;
-    endLabel.style.fontWeight = '500';
 
     const endDateInput = DateInput({
       value: null,
@@ -630,42 +543,22 @@ export const TimePeriodSelector = (options = {}) => {
     endDateContainer.appendChild(endDateInput);
 
     const actionsContainer = document.createElement('div');
-    actionsContainer.style.display = 'flex';
-    actionsContainer.style.gap = SPACING.SM;
-    actionsContainer.style.justifyContent = 'center';
-    actionsContainer.style.marginTop = SPACING.SM;
+    actionsContainer.className = 'custom-range-actions';
 
     const applyButton = document.createElement('button');
     applyButton.textContent = 'Apply Range';
     applyButton.className = 'btn btn-primary';
-    applyButton.style.padding = `${SPACING.SM} ${SPACING.MD}`;
-    applyButton.style.background = COLORS.PRIMARY;
-    applyButton.style.color = 'var(--color-text-on-primary)';
-    applyButton.style.border = 'none';
-    applyButton.style.borderRadius = 'var(--radius-md)';
-    applyButton.style.cursor = 'pointer';
-    applyButton.style.fontSize = FONT_SIZES.SM;
     applyButton.disabled = true;
     applyButton.addEventListener('click', applyCustomRange);
 
     const cancelButton = document.createElement('button');
     cancelButton.textContent = 'Cancel';
-    cancelButton.className = 'btn btn-outline';
-    cancelButton.style.padding = `${SPACING.SM} ${SPACING.MD}`;
-    cancelButton.style.background = 'transparent';
-    cancelButton.style.color = COLORS.TEXT_MUTED;
-    cancelButton.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
-    cancelButton.style.borderRadius = 'var(--radius-md)';
-    cancelButton.style.cursor = 'pointer';
-    cancelButton.style.fontSize = FONT_SIZES.SM;
+    cancelButton.className = 'btn btn-ghost';
     cancelButton.addEventListener('click', cancelCustomRange);
 
     const validationMessage = document.createElement('div');
     validationMessage.className = 'validation-message';
     validationMessage.style.display = 'none';
-    validationMessage.style.fontSize = FONT_SIZES.SM;
-    validationMessage.style.textAlign = 'center';
-    validationMessage.style.marginTop = SPACING.XS;
 
     dateInputsContainer.appendChild(startDateContainer);
     dateInputsContainer.appendChild(separator);
@@ -1000,16 +893,9 @@ export const TimePeriodSelector = (options = {}) => {
    * Show custom range selector
    */
   function showCustomRangeSelector() {
-    customRangeContainer.style.display = 'flex';
-
-    customRangeContainer.style.opacity = '0';
-    // eslint-disable-next-line local/no-raw-style-values -- -10px translate has no design token; snapping would be a design change
-    customRangeContainer.style.transform = 'translateY(-10px)';
-
+    customRangeContainer.classList.add('is-open');
     setTimeout(() => {
-      customRangeContainer.style.transition = 'all 0.3s ease';
-      customRangeContainer.style.opacity = '1';
-      customRangeContainer.style.transform = 'translateY(0)';
+      customRangeContainer.classList.add('is-visible');
     }, 10);
   }
 
@@ -1017,13 +903,10 @@ export const TimePeriodSelector = (options = {}) => {
    * Hide custom range selector
    */
   function hideCustomRangeSelector() {
-    customRangeContainer.style.transition = 'all 0.3s ease';
-    customRangeContainer.style.opacity = '0';
-    // eslint-disable-next-line local/no-raw-style-values -- -10px translate has no design token; snapping would be a design change
-    customRangeContainer.style.transform = 'translateY(-10px)';
+    customRangeContainer.classList.remove('is-visible');
 
     setTimeout(() => {
-      customRangeContainer.style.display = 'none';
+      customRangeContainer.classList.remove('is-open');
     }, 300);
   }
 
@@ -1034,14 +917,10 @@ export const TimePeriodSelector = (options = {}) => {
     navigationMessage.textContent = '';
     navigationMessage.style.display = 'none';
     periodButtons.forEach(button => {
-      button.style.background = COLORS.SURFACE;
-      button.style.color = COLORS.TEXT_MAIN;
       button.setAttribute('aria-selected', 'false');
       button.classList.remove('active');
     });
 
-    activeButton.style.background = COLORS.PRIMARY;
-    activeButton.style.color = 'var(--color-text-on-primary)';
     activeButton.setAttribute('aria-selected', 'true');
     activeButton.classList.add('active');
   }
@@ -1052,7 +931,6 @@ export const TimePeriodSelector = (options = {}) => {
   function showValidationError(message) {
     const validationMessage = customRangeContainer._validationMessage;
     validationMessage.textContent = message;
-    validationMessage.style.color = COLORS.ERROR;
     validationMessage.style.display = 'block';
   }
 

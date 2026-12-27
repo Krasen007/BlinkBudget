@@ -3,7 +3,7 @@
  * Creates mobile-optimized amount input with validation
  */
 
-import { FONT_SIZES, TIMING } from '../constants.js';
+import { TIMING } from '../constants.js';
 import { ClickTracker } from '../../core/click-tracking-service.js';
 import { parseAmount } from './validation.js';
 
@@ -31,9 +31,7 @@ export const createAmountInput = (options = {}) => {
   input.autocomplete = 'off';
 
   input.placeholder = '0.00';
-  input.className = 'mobile-form-input';
-  input.style.width = '100%';
-  input.style.fontSize = FONT_SIZES.AMOUNT_INPUT; // 1.5rem
+  input.className = 'mobile-form-input amount-input-field';
 
   // Mobile-specific optimizations
   input.inputMode = 'decimal'; // Show numeric keypad on mobile

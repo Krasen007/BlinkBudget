@@ -3,8 +3,6 @@
  * Provides loading and progress indicators for async operations
  */
 
-import { SPACING, FONT_SIZES, Z_INDEX, DIMENSIONS } from './constants.js';
-
 const activeIndicators = new Map();
 
 /**
@@ -33,58 +31,22 @@ export const showProgressIndicator = (
 
   // Create progress indicator container
   const indicatorContainer = document.createElement('div');
-  indicatorContainer.className = 'progress-indicator';
-  // eslint-disable-next-line local/no-raw-style-values -- modal scrim alpha 0.8 has no token (--color-overlay is 0.5); lightening would change the dimming
-  indicatorContainer.style.cssText = `
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: ${Z_INDEX.PROGRESS_INDICATOR};
-    background: rgba(0, 0, 0, 0.8);
-    border-radius: var(--radius-md);
-    padding: ${SPACING.LG};
-    min-width: ${DIMENSIONS.PROGRESS_INDICATOR_MIN_WIDTH};
-    box-shadow: var(--shadow-lg);
-  `;
+  indicatorContainer.className = 'progress-indicator-modal';
 
   const spinner = document.createElement('div');
   spinner.className = 'progress-spinner';
-  spinner.style.cssText = `
-    width: var(--spacing-2xl);
-    height: var(--spacing-2xl);
-    border: var(--border-width-accent) solid var(--color-border);
-    border-radius: 50%;
-    border-top-color: var(--color-primary);
-    animation: spin 1s linear infinite;
-    margin: 0 auto ${SPACING.MD} 0;
-  `;
 
   const messageEl = document.createElement('div');
   messageEl.className = 'progress-message';
   messageEl.textContent = message;
-  messageEl.style.cssText = `
-    color: var(--color-text-main);
-    font-size: ${FONT_SIZES.SM};
-    text-align: center;
-    margin-bottom: ${SPACING.SM};
-  `;
 
   // Create cancel button (if enabled)
   let cancelButton = null;
   if (options.onCancel !== undefined) {
     cancelButton = document.createElement('button');
+    cancelButton.className = 'progress-cancel-btn';
+    cancelButton.type = 'button';
     cancelButton.textContent = 'Cancel';
-    cancelButton.style.cssText = `
-      background: transparent;
-      border: var(--border-width) solid var(--color-text-main);
-      color: var(--color-text-main);
-      padding: ${SPACING.XS} ${SPACING.SM};
-      border-radius: ${SPACING.XS};
-      cursor: pointer;
-      font-size: ${FONT_SIZES.SM};
-      margin-top: ${SPACING.SM};
-    `;
 
     cancelButton.addEventListener('click', () => {
       if (options.onCancel) {

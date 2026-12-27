@@ -9,7 +9,6 @@
  */
 
 import { SettingsService } from '../core/settings-service.js';
-import { SPACING, COLORS, FONT_SIZES } from '../utils/constants.js';
 import { showErrorToast } from '../utils/toast-notifications.js';
 
 const DEFAULT_THRESHOLD = 3;
@@ -17,27 +16,16 @@ const DEFAULT_THRESHOLD = 3;
 export const AnomalyThresholdSection = () => {
   const section = document.createElement('div');
   section.className = 'card mobile-settings-card';
-  section.style.marginBottom = SPACING.LG;
 
   const title = document.createElement('h3');
   title.textContent = '⚠️ Unusual Spending Warnings';
   title.className = 'mobile-settings-title';
-  Object.assign(title.style, {
-    marginBottom: SPACING.MD,
-    fontSize: FONT_SIZES.XL,
-  });
   section.appendChild(title);
 
   const description = document.createElement('p');
   description.textContent =
     'A purchase is flagged as unusual when it exceeds your category average by this many standard deviations. Raise the threshold if small, normal purchases (for example cafés) are being flagged.';
   description.className = 'anomaly-threshold-note';
-  Object.assign(description.style, {
-    marginBottom: SPACING.MD,
-    fontSize: FONT_SIZES.SM,
-    color: 'var(--color-text-muted)',
-    lineHeight: 'var(--line-height-normal)',
-  });
   section.appendChild(description);
 
   let currentThreshold =
@@ -47,9 +35,7 @@ export const AnomalyThresholdSection = () => {
   const label = document.createElement('label');
   label.textContent = 'Warning sensitivity (standard deviations above average)';
   label.setAttribute('for', 'anomaly-warning-threshold');
-  label.style.display = 'block';
-  label.style.marginBottom = SPACING.SM;
-  label.style.fontWeight = '500';
+  label.className = 'anomaly-threshold-label';
   section.appendChild(label);
 
   const input = document.createElement('input');
@@ -59,25 +45,12 @@ export const AnomalyThresholdSection = () => {
   input.min = '1';
   input.step = '0.5';
   input.value = currentThreshold;
-  Object.assign(input.style, {
-    width: '100%',
-    padding: SPACING.SM,
-    borderRadius: 'var(--radius-md)',
-    border: `var(--border-width) solid ${COLORS.BORDER}`,
-    background: 'var(--color-surface)',
-    color: 'var(--color-text-main)',
-    fontSize: FONT_SIZES.BASE,
-  });
+  input.className = 'anomaly-threshold-input';
   section.appendChild(input);
 
   const hint = document.createElement('p');
   hint.textContent = `Higher = fewer warnings. Current: ${currentThreshold}σ.`;
   hint.className = 'anomaly-threshold-hint';
-  Object.assign(hint.style, {
-    marginTop: SPACING.SM,
-    fontSize: FONT_SIZES.XS,
-    color: 'var(--color-text-muted)',
-  });
   section.appendChild(hint);
 
   const saveThreshold = () => {

@@ -4,12 +4,7 @@
  */
 
 import { SettingsService } from '../core/settings-service.js';
-import {
-  SPACING,
-  COLORS,
-  FONT_SIZES,
-  DATE_FORMATS,
-} from '../utils/constants.js';
+import { DATE_FORMATS } from '../utils/constants.js';
 import { showErrorToast } from '../utils/toast-notifications.js';
 
 // Auto-detect date format from device locale
@@ -45,15 +40,10 @@ export const DateFormatSection = ({
 } = {}) => {
   const section = document.createElement('div');
   section.className = 'card mobile-settings-card';
-  section.style.marginBottom = SPACING.LG;
 
   const title = document.createElement('h3');
   title.textContent = 'Date Format';
   title.className = 'mobile-settings-title';
-  Object.assign(title.style, {
-    marginBottom: SPACING.MD,
-    fontSize: FONT_SIZES.XL,
-  });
   section.appendChild(title);
 
   // Auto-detect and save format if not already set or invalid
@@ -105,38 +95,23 @@ export const DateFormatSection = ({
     browserNote.textContent =
       'Note: The date picker in the transaction form follows your browser or OS date format, not this setting. To change how it appears there, update your browser or device language settings.';
     browserNote.className = 'date-format-note';
-    browserNote.style.marginTop = SPACING.SM;
     section.appendChild(browserNote);
   }
 
   // Add manual selection option
   if (allowManualChange) {
     const manualSection = document.createElement('div');
-    manualSection.style.marginTop = SPACING.MD;
-    manualSection.style.paddingTop = SPACING.MD;
-    manualSection.style.borderTop = `var(--border-width) solid ${COLORS.BORDER}`;
+    manualSection.className = 'date-format-manual';
 
     const manualLabel = document.createElement('label');
     manualLabel.textContent = 'Manually select date format:';
     manualLabel.setAttribute('for', 'date-format-select');
-    manualLabel.style.display = 'block';
-    manualLabel.style.marginBottom = SPACING.SM;
-    manualLabel.style.fontWeight = '500';
+    manualLabel.className = 'date-format-manual-label';
 
     const select = document.createElement('select');
     select.id = 'date-format-select';
     select.name = 'dateFormat';
     select.className = 'date-format-select';
-    Object.assign(select.style, {
-      width: '100%',
-      padding: SPACING.SM,
-      borderRadius: 'var(--radius-md)',
-      border: 'var(--border-width) solid var(--color-border)',
-      background: 'var(--color-surface)',
-      color: 'var(--color-text-main)',
-      fontSize: FONT_SIZES.BASE,
-      cursor: 'pointer',
-    });
 
     const formats = [
       { value: DATE_FORMATS.US, label: 'MM/DD/YYYY' },

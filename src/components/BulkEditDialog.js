@@ -2,7 +2,6 @@ import { ButtonComponent } from './Button.js';
 import { CustomCategoryService } from '../core/custom-category-service.js';
 import { AccountService } from '../core/Account/account-service.js';
 import { TransactionService } from '../core/transaction-service.js';
-import { SPACING, COLORS } from '../utils/constants.js';
 import { markTransactionForHighlight } from '../utils/success-feedback.js';
 
 export const BulkEditDialog = ({ selectedIds, onClose }) => {
@@ -10,17 +9,10 @@ export const BulkEditDialog = ({ selectedIds, onClose }) => {
   overlay.className = 'dialog-overlay';
   const card = document.createElement('div');
   card.className = 'dialog-card';
-  card.style.maxWidth = 'var(--modal-max-width)';
-  card.style.width = '90%';
 
   const title = document.createElement('h3');
+  title.className = 'bulk-edit-title';
   title.textContent = `Edit ${selectedIds.size} Selected Transaction${selectedIds.size > 1 ? 's' : ''}`;
-  title.style.marginBottom = SPACING.MD;
-  title.style.textAlign = 'center';
-  title.style.color = COLORS.TEXT_MAIN;
-  title.style.fontFamily = 'var(--font-heading)';
-  title.style.fontSize = 'var(--font-size-lg)';
-  title.style.lineHeight = 'var(--line-height-tight)';
   title.id = 'bulk-edit-dialog-title';
   card.appendChild(title);
 
@@ -29,19 +21,13 @@ export const BulkEditDialog = ({ selectedIds, onClose }) => {
   card.setAttribute('aria-labelledby', 'bulk-edit-dialog-title');
 
   const form = document.createElement('div');
-  form.style.display = 'flex';
-  form.style.flexDirection = 'column';
-  form.style.gap = SPACING.MD;
+  form.className = 'bulk-edit-form';
 
   const mkLabel = (text, htmlFor) => {
     const l = document.createElement('label');
+    l.className = 'bulk-edit-label';
     l.textContent = text;
     l.htmlFor = htmlFor;
-    l.style.fontWeight = '500';
-    l.style.fontSize = 'var(--font-size-sm)';
-    l.style.color = COLORS.TEXT_MUTED;
-    l.style.display = 'block';
-    l.style.marginBottom = `${SPACING.XS}`;
     return l;
   };
 
@@ -96,13 +82,6 @@ export const BulkEditDialog = ({ selectedIds, onClose }) => {
   dateInput.className = 'mobile-form-input date-input-field';
   dateInput.value = '';
   dateInput.setAttribute('aria-label', 'Change date of selected transactions');
-  dateInput.style.width = '100%';
-  dateInput.style.padding = `${SPACING.SM} ${SPACING.MD}`;
-  dateInput.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
-  dateInput.style.borderRadius = 'var(--radius-md)';
-  dateInput.style.background = COLORS.SURFACE;
-  dateInput.style.color = COLORS.TEXT_MAIN;
-  dateInput.style.fontSize = 'var(--font-size-base)';
   form.appendChild(dateInput);
 
   // Helper to preserve the time-of-day from an existing timestamp when changing the date
@@ -125,17 +104,13 @@ export const BulkEditDialog = ({ selectedIds, onClose }) => {
   card.appendChild(form);
 
   const btnGroup = document.createElement('div');
-  btnGroup.style.display = 'flex';
-  btnGroup.style.gap = SPACING.SM;
-  btnGroup.style.justifyContent = 'flex-end';
-  btnGroup.style.marginTop = SPACING.MD;
+  btnGroup.className = 'bulk-edit-actions';
 
   const cancelBtn = ButtonComponent({
     text: 'Cancel',
     variant: 'secondary',
     onClick: close,
   });
-  cancelBtn.style.flex = '1';
   btnGroup.appendChild(cancelBtn);
 
   const applyBtn = ButtonComponent({
@@ -184,7 +159,6 @@ export const BulkEditDialog = ({ selectedIds, onClose }) => {
       close(appliedAccountId);
     },
   });
-  applyBtn.style.flex = '1';
   btnGroup.appendChild(applyBtn);
 
   card.appendChild(btnGroup);

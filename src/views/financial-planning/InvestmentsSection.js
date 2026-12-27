@@ -5,7 +5,7 @@
  * No charts. No allocation analysis. No type-specific fields.
  */
 
-import { COLORS, SPACING, CURRENCY_SYMBOL } from '../../utils/constants.js';
+import { CURRENCY_SYMBOL } from '../../utils/constants.js';
 import {
   createUsageNote,
   createSectionContainer,
@@ -76,20 +76,10 @@ function formatPurchaseDate(value) {
 function createInvestmentFormControls(onSaved) {
   const controls = document.createElement('div');
   controls.className = 'investment-form-controls';
-  controls.style.display = 'flex';
-  controls.style.flexDirection = 'column';
-  // Gap only appears when the form is open (hidden children are not flex items)
-  controls.style.gap = SPACING.MD;
-  controls.style.margin = '0';
 
   // Top action row: Add Investment XOR Save + Cancel
   const actionRow = document.createElement('div');
   actionRow.className = 'investment-form-actions';
-  actionRow.style.display = 'flex';
-  actionRow.style.gap = SPACING.SM;
-  actionRow.style.alignItems = 'center';
-  actionRow.style.flexWrap = 'wrap';
-  actionRow.style.margin = '0';
 
   const addInvBtn = document.createElement('button');
   addInvBtn.textContent = 'Add Investment';
@@ -116,10 +106,8 @@ function createInvestmentFormControls(onSaved) {
 
   const invForm = document.createElement('div');
   invForm.className = 'investment-form';
+  // Use display (not hidden/class) — JS toggles it to show/hide the form
   invForm.style.display = 'none';
-  invForm.style.gap = SPACING.SM;
-  invForm.style.flexWrap = 'wrap';
-  invForm.style.width = '100%';
 
   // Simple fields: symbol, shares, purchase price, date, notes
   const fields = [
@@ -162,17 +150,10 @@ function createInvestmentFormControls(onSaved) {
   fields.forEach(f => {
     const fieldWrapper = document.createElement('div');
     fieldWrapper.className = 'investment-form-field';
-    fieldWrapper.style.display = 'flex';
-    fieldWrapper.style.flexDirection = 'column';
-    fieldWrapper.style.gap = SPACING.XXS;
-    fieldWrapper.style.flex = '1 1 9rem';
 
     const label = document.createElement('label');
     label.setAttribute('for', f.id);
     label.textContent = f.label;
-    label.style.fontSize = 'var(--font-size-xs)';
-    label.style.fontWeight = '500';
-    label.style.color = COLORS.TEXT_MUTED;
 
     const input = document.createElement('input');
     input.id = f.id;
@@ -190,26 +171,18 @@ function createInvestmentFormControls(onSaved) {
   });
 
   const notesWrapper = document.createElement('div');
-  notesWrapper.className = 'investment-form-field';
-  notesWrapper.style.display = 'flex';
-  notesWrapper.style.flexDirection = 'column';
-  notesWrapper.style.gap = SPACING.XXS;
-  notesWrapper.style.width = '100%';
+  notesWrapper.className = 'investment-form-field investment-form-field--full';
 
   const notesLabel = document.createElement('label');
   notesLabel.setAttribute('for', 'inv-notes');
   notesLabel.textContent = 'Notes (optional)';
-  notesLabel.style.fontSize = 'var(--font-size-xs)';
-  notesLabel.style.fontWeight = '500';
-  notesLabel.style.color = COLORS.TEXT_MUTED;
 
   const notesInput = document.createElement('textarea');
   notesInput.id = 'inv-notes';
   notesInput.name = 'notes';
   notesInput.placeholder = 'Notes (optional)';
   notesInput.rows = 2;
-  notesInput.style.width = '100%';
-  notesInput.style.resize = 'vertical';
+  notesInput.className = 'investment-notes-input';
   notesInput.setAttribute('aria-label', 'Notes (optional)');
 
   notesWrapper.appendChild(notesLabel);
@@ -324,7 +297,6 @@ function createInvestmentFormControls(onSaved) {
 function createInvestmentsList(onAddHolding) {
   const investmentsList = document.createElement('div');
   investmentsList.className = 'investment-list';
-  investmentsList.style.margin = '0';
 
   const formatShares = shares => {
     const s = Number(shares) || 0;
@@ -346,67 +318,38 @@ function createInvestmentsList(onAddHolding) {
           compact: true,
         });
         // Keep the empty state compact so it does not leave a large blank band
-        // under the Add Investment button.
-        empty.style.minHeight = '0';
-        empty.style.padding = SPACING.LG;
+        // under the Add Investment button (see .investment-list > .empty-state).
         investmentsList.appendChild(empty);
         return;
       }
 
       const ul = document.createElement('ul');
       ul.className = 'investment-holdings';
-      ul.style.listStyle = 'none';
-      ul.style.padding = '0';
-      ul.style.margin = '0';
-      ul.style.display = 'grid';
-      ul.style.gap = SPACING.XL;
 
       holdings.forEach(holding => {
         const group = document.createElement('li');
         group.className = 'investment-group';
-        group.style.background = COLORS.SURFACE;
-        group.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
-        group.style.borderRadius = 'var(--radius-lg)';
-        group.style.overflow = 'hidden';
-        group.style.display = 'flex';
-        group.style.flexDirection = 'column';
 
         // ---- Holding summary: always visible (average cost etc.) ----
         const summary = document.createElement('div');
         summary.className = 'investment-summary';
-        summary.style.display = 'flex';
-        summary.style.alignItems = 'center';
-        summary.style.justifyContent = 'space-between';
-        summary.style.gap = SPACING.SM;
-        summary.style.padding = `${SPACING.SM} ${SPACING.MD}`;
-        summary.style.borderBottom = `var(--border-width) solid ${COLORS.BORDER}`;
 
         const summaryLeft = document.createElement('div');
-        summaryLeft.style.display = 'flex';
-        summaryLeft.style.flexDirection = 'column';
-        summaryLeft.style.gap = SPACING.XXS;
-        summaryLeft.style.minWidth = '0';
+        summaryLeft.className = 'investment-summary-left';
 
         const symbolRow = document.createElement('div');
-        symbolRow.style.display = 'flex';
-        symbolRow.style.alignItems = 'center';
-        symbolRow.style.gap = SPACING.SM;
-        symbolRow.style.flexWrap = 'wrap';
+        symbolRow.className = 'investment-symbol-row';
 
         const symbolEl = document.createElement('strong');
         symbolEl.textContent = holding.symbol;
-        symbolEl.style.fontSize = '0.95rem';
+        symbolEl.className = 'investment-symbol';
         symbolRow.appendChild(symbolEl);
 
         const lotsBadge = document.createElement('span');
         lotsBadge.textContent = `${holding.lots.length} purchase${
           holding.lots.length !== 1 ? 's' : ''
         }`;
-        lotsBadge.style.fontSize = '0.7rem';
-        lotsBadge.style.color = COLORS.TEXT_MUTED;
-        lotsBadge.style.background = 'var(--color-surface-hover)';
-        lotsBadge.style.padding = `${SPACING.XXS} ${SPACING.SM}`;
-        lotsBadge.style.borderRadius = 'var(--radius-md)';
+        lotsBadge.className = 'investment-lots-badge';
         symbolRow.appendChild(lotsBadge);
 
         summaryLeft.appendChild(symbolRow);
@@ -421,42 +364,27 @@ function createInvestmentsList(onAddHolding) {
           const nameEl = document.createElement('div');
           nameEl.className = 'investment-holding-name';
           nameEl.textContent = displayName;
-          nameEl.style.fontSize = '0.75rem';
-          nameEl.style.color = COLORS.TEXT_MUTED;
           summaryLeft.appendChild(nameEl);
         }
 
         const summaryCenter = document.createElement('div');
         summaryCenter.className = 'investment-summary-center';
-        summaryCenter.style.display = 'flex';
-        summaryCenter.style.flexDirection = 'column';
-        summaryCenter.style.gap = SPACING.XXS;
-        summaryCenter.style.flex = '1';
-        summaryCenter.style.minWidth = '0';
 
         const costLine = document.createElement('div');
         costLine.className = 'investment-summary-cost';
         costLine.textContent = `${formatShares(
           holding.totalShares
         )} shares @ ${CURRENCY_SYMBOL}${holding.averageCost.toFixed(2)} average cost`;
-        costLine.style.fontWeight = '600';
-        costLine.style.fontSize = '0.85rem';
-        costLine.style.overflowWrap = 'anywhere';
 
         const valueLine = document.createElement('div');
         valueLine.className = 'investment-summary-total';
         valueLine.textContent = `Total: ${CURRENCY_SYMBOL}${holding.totalInvested.toFixed(2)}`;
-        valueLine.style.fontSize = '0.75rem';
-        valueLine.style.color = COLORS.TEXT_MUTED;
 
         summaryCenter.appendChild(costLine);
         summaryCenter.appendChild(valueLine);
 
         const summaryRight = document.createElement('div');
-        summaryRight.style.display = 'flex';
-        summaryRight.style.alignItems = 'center';
-        summaryRight.style.gap = SPACING.SM;
-        summaryRight.style.flexShrink = '0';
+        summaryRight.className = 'investment-summary-right';
 
         const addHoldingBtn = document.createElement('button');
         addHoldingBtn.textContent = 'Add';
@@ -479,14 +407,13 @@ function createInvestmentsList(onAddHolding) {
         const deleteHoldingBtn = document.createElement('button');
         deleteHoldingBtn.textContent = 'Delete';
         deleteHoldingBtn.className =
-          'btn btn-ghost btn-small investment-lot-btn investment-delete-holding';
+          'btn btn-ghost btn-small investment-lot-btn investment-btn-danger investment-delete-holding';
         deleteHoldingBtn.type = 'button';
         deleteHoldingBtn.title = `Delete all ${holding.symbol} purchases`;
         deleteHoldingBtn.setAttribute(
           'aria-label',
           `Delete all ${holding.symbol} purchases`
         );
-        deleteHoldingBtn.style.color = COLORS.ERROR;
         deleteHoldingBtn.addEventListener('click', e => {
           e.stopPropagation();
           const purchaseCount = holding.lots.length;
@@ -530,36 +457,18 @@ function createInvestmentsList(onAddHolding) {
           'aria-label',
           `${holding.symbol} purchase history`
         );
-        lotsContainer.style.display = 'grid';
-        lotsContainer.style.gap = '0';
-        lotsContainer.style.overflowX = 'auto';
-
-        const lotAlignments = ['left', 'right', 'right', 'right', 'right'];
 
         const lotsHeader = document.createElement('div');
         lotsHeader.className = 'investment-lot-header';
         lotsHeader.setAttribute('role', 'row');
-        lotsHeader.style.display = 'grid';
-        lotsHeader.style.gap = SPACING.XS;
-        lotsHeader.style.alignItems = 'center';
-        lotsHeader.style.padding = `${SPACING.XS} ${SPACING.MD}`;
-        lotsHeader.style.background = 'var(--color-surface-hover)';
-        lotsHeader.style.fontSize = '0.65rem';
-        lotsHeader.style.fontWeight = '600';
-        lotsHeader.style.color = COLORS.TEXT_MUTED;
-        lotsHeader.style.textTransform = 'uppercase';
-        lotsHeader.style.letterSpacing = '0.04em';
-        lotsHeader.style.borderBottom = `var(--border-width) solid ${COLORS.BORDER}`;
-        ['Date', 'Shares', 'Price', 'Total', 'Actions'].forEach(
-          (label, index) => {
-            const cell = document.createElement('div');
-            cell.textContent = label;
-            cell.setAttribute('role', 'columnheader');
-            cell.style.textAlign = lotAlignments[index];
-            cell.style.whiteSpace = 'nowrap';
-            lotsHeader.appendChild(cell);
-          }
-        );
+        // Column alignment (Date left, rest right) lives in
+        // .investment-lot-header > div:nth-child() rules in financial-planning.css.
+        ['Date', 'Shares', 'Price', 'Total', 'Actions'].forEach(label => {
+          const cell = document.createElement('div');
+          cell.textContent = label;
+          cell.setAttribute('role', 'columnheader');
+          lotsHeader.appendChild(cell);
+        });
         lotsContainer.appendChild(lotsHeader);
 
         holding.lots.forEach(lot => {
@@ -574,19 +483,11 @@ function createInvestmentsList(onAddHolding) {
           const row = document.createElement('div');
           row.className = 'investment-lot';
           row.setAttribute('role', 'row');
-          row.style.display = 'grid';
-          row.style.gap = SPACING.XS;
-          row.style.alignItems = 'center';
-          row.style.padding = `${SPACING.XS} ${SPACING.MD}`;
-          row.style.borderBottom = `var(--border-width) solid ${COLORS.BORDER}`;
-          row.style.minHeight = '2.25rem';
 
           const dateCell = document.createElement('div');
           dateCell.className = 'investment-lot-date';
           dateCell.setAttribute('role', 'cell');
           dateCell.setAttribute('data-label', 'Date');
-          dateCell.style.textAlign = 'left';
-          dateCell.style.minWidth = '0';
 
           const dateLabel = document.createElement('span');
           dateLabel.className = 'investment-lot-cell-label';
@@ -595,8 +496,7 @@ function createInvestmentsList(onAddHolding) {
 
           const dateText = document.createElement('span');
           dateText.textContent = lotDate;
-          dateText.style.fontSize = '0.75rem';
-          dateText.style.color = COLORS.TEXT_MUTED;
+          dateText.className = 'investment-lot-date-text';
           dateCell.appendChild(dateText);
 
           if (lotNotes) {
@@ -604,25 +504,13 @@ function createInvestmentsList(onAddHolding) {
             notesText.className = 'investment-lot-notes';
             notesText.textContent = lotNotes;
             notesText.title = lotNotes;
-            notesText.style.fontSize = '0.7rem';
-            notesText.style.color = COLORS.TEXT_MUTED;
-            notesText.style.fontStyle = 'italic';
-            notesText.style.marginTop = SPACING.XXS;
-            notesText.style.overflow = 'hidden';
-            notesText.style.textOverflow = 'ellipsis';
-            notesText.style.whiteSpace = 'nowrap';
             dateCell.appendChild(notesText);
           }
 
-          const cellFont = '0.8rem';
           const sharesCell = document.createElement('div');
           sharesCell.className = 'investment-lot-shares';
           sharesCell.setAttribute('role', 'cell');
           sharesCell.setAttribute('data-label', 'Shares');
-          sharesCell.style.fontSize = cellFont;
-          sharesCell.style.textAlign = 'right';
-          sharesCell.style.fontVariantNumeric = 'tabular-nums';
-          sharesCell.style.whiteSpace = 'nowrap';
 
           const sharesLabel = document.createElement('span');
           sharesLabel.className = 'investment-lot-cell-label';
@@ -638,10 +526,6 @@ function createInvestmentsList(onAddHolding) {
           priceCell.className = 'investment-lot-price';
           priceCell.setAttribute('role', 'cell');
           priceCell.setAttribute('data-label', 'Price');
-          priceCell.style.fontSize = cellFont;
-          priceCell.style.textAlign = 'right';
-          priceCell.style.fontVariantNumeric = 'tabular-nums';
-          priceCell.style.whiteSpace = 'nowrap';
 
           const priceLabel = document.createElement('span');
           priceLabel.className = 'investment-lot-cell-label';
@@ -657,10 +541,6 @@ function createInvestmentsList(onAddHolding) {
           totalCell.className = 'investment-lot-total';
           totalCell.setAttribute('role', 'cell');
           totalCell.setAttribute('data-label', 'Total');
-          totalCell.style.fontSize = cellFont;
-          totalCell.style.textAlign = 'right';
-          totalCell.style.fontVariantNumeric = 'tabular-nums';
-          totalCell.style.whiteSpace = 'nowrap';
 
           const totalLabel = document.createElement('span');
           totalLabel.className = 'investment-lot-cell-label';
@@ -676,11 +556,6 @@ function createInvestmentsList(onAddHolding) {
           actions.className = 'investment-lot-actions';
           actions.setAttribute('role', 'cell');
           actions.setAttribute('data-label', 'Actions');
-          actions.style.display = 'flex';
-          actions.style.gap = SPACING.XXS;
-          actions.style.justifyContent = 'flex-end';
-          actions.style.alignItems = 'center';
-          actions.style.flexWrap = 'nowrap';
 
           const actionsLabel = document.createElement('span');
           actionsLabel.className =
@@ -699,9 +574,9 @@ function createInvestmentsList(onAddHolding) {
 
           const delBtn = document.createElement('button');
           delBtn.textContent = 'Delete';
-          delBtn.className = 'btn btn-ghost btn-small investment-lot-btn';
+          delBtn.className =
+            'btn btn-ghost btn-small investment-lot-btn investment-btn-danger';
           delBtn.type = 'button';
-          delBtn.style.color = COLORS.ERROR;
           delBtn.setAttribute(
             'aria-label',
             `Delete ${lot.symbol} purchase from ${lotDate}`
@@ -770,7 +645,7 @@ function createInvestmentsList(onAddHolding) {
       console.warn('Error loading investments for list:', err);
       const empty = document.createElement('div');
       empty.textContent = 'Error loading investments. Please try again later.';
-      empty.style.color = COLORS.ERROR;
+      empty.className = 'investment-list-error';
       investmentsList.appendChild(empty);
     }
   }
@@ -781,15 +656,7 @@ function createInvestmentsList(onAddHolding) {
   function createLotEditForm(lot, onSave, onCancel) {
     const form = document.createElement('div');
     form.className = 'investment-edit-form';
-    form.style.display = 'flex';
-    form.style.flexDirection = 'column';
-    form.style.gap = SPACING.SM;
-    form.style.padding = `${SPACING.SM} ${SPACING.MD} ${SPACING.MD}`;
-    form.style.background = 'var(--color-surface-hover)';
-    form.style.borderBottom = `var(--border-width) solid ${COLORS.BORDER}`;
 
-    const inputStyle = `width:100%;padding:${SPACING.SM};border:var(--border-width) solid ${COLORS.BORDER};border-radius:var(--radius-md);font-size:var(--font-size-sm);background:${COLORS.BACKGROUND};color:var(--color-text-main);box-sizing:border-box;`;
-    const labelStyle = `font-size:var(--font-size-xs);font-weight:500;color:${COLORS.TEXT_MUTED};margin-bottom:2px;`;
     const fieldPrefix = `edit-lot-${String(lot.id || 'investment').replace(/[^a-zA-Z0-9_-]+/g, '-')}-`;
 
     const field = (labelText, input, idSuffix) => {
@@ -798,12 +665,9 @@ function createInvestmentsList(onAddHolding) {
         (idSuffix || labelText.toLowerCase().replace(/\s+/g, '-'));
       input.id = fieldId;
       const wrapper = document.createElement('div');
-      wrapper.style.display = 'flex';
-      wrapper.style.flexDirection = 'column';
-      wrapper.style.gap = SPACING.XXS;
+      wrapper.className = 'investment-edit-field';
       const label = document.createElement('label');
       label.textContent = labelText;
-      label.style.cssText = labelStyle;
       label.setAttribute('for', fieldId);
       wrapper.appendChild(label);
       wrapper.appendChild(input);
@@ -818,7 +682,6 @@ function createInvestmentsList(onAddHolding) {
         i.type = 'text';
         i.value = lot.symbol;
         i.placeholder = 'e.g. BTC';
-        i.style.cssText = inputStyle;
         return i;
       })()
     );
@@ -830,7 +693,6 @@ function createInvestmentsList(onAddHolding) {
         i.value = lot.shares;
         i.step = 'any';
         i.placeholder = 'Number of shares';
-        i.style.cssText = inputStyle;
         return i;
       })()
     );
@@ -842,7 +704,6 @@ function createInvestmentsList(onAddHolding) {
         i.value = lot.purchasePrice;
         i.step = '0.01';
         i.placeholder = 'Price per share';
-        i.style.cssText = inputStyle;
         return i;
       })()
     );
@@ -855,7 +716,6 @@ function createInvestmentsList(onAddHolding) {
           i.value = dateInputValue(lot.purchaseDate);
         }
         if (!i.value) i.value = todayLocalDate();
-        i.style.cssText = inputStyle;
         return i;
       })()
     );
@@ -866,24 +726,20 @@ function createInvestmentsList(onAddHolding) {
         i.value = lot.notes || '';
         i.rows = 2;
         i.placeholder = 'Optional notes';
-        i.style.cssText = `${inputStyle}resize:vertical;`;
         return i;
       })()
     );
 
     const btnRow = document.createElement('div');
-    btnRow.style.display = 'flex';
-    btnRow.style.gap = SPACING.SM;
+    btnRow.className = 'investment-edit-actions';
 
     const saveBtn = document.createElement('button');
     saveBtn.textContent = 'Save';
     saveBtn.className = 'btn btn-primary';
-    saveBtn.style.flex = '1';
 
     const cancelBtn = document.createElement('button');
     cancelBtn.textContent = 'Cancel';
     cancelBtn.className = 'btn btn-ghost';
-    cancelBtn.style.flex = '1';
 
     btnRow.appendChild(saveBtn);
     btnRow.appendChild(cancelBtn);
@@ -974,9 +830,6 @@ export const InvestmentsSection = async (_chartRenderer, _activeCharts) => {
   // does not change a large empty gap above the list.
   const workArea = document.createElement('div');
   workArea.className = 'investments-work-area';
-  workArea.style.display = 'flex';
-  workArea.style.flexDirection = 'column';
-  workArea.style.gap = SPACING.MD;
 
   let onAddHoldingCallback = null;
   const { investmentsList, refreshInvestmentsList } = createInvestmentsList(
@@ -1012,10 +865,6 @@ export const InvestmentsSection = async (_chartRenderer, _activeCharts) => {
 
   const stats = document.createElement('div');
   stats.className = 'portfolio-stats';
-  stats.style.display = 'flex';
-  stats.style.gap = SPACING.MD;
-  stats.style.margin = '0';
-  stats.style.flexWrap = 'wrap';
 
   if (portfolioSummaryFailed) {
     // A failure must not read as "Total: €0.00" — that is a plausible-looking
@@ -1025,7 +874,6 @@ export const InvestmentsSection = async (_chartRenderer, _activeCharts) => {
     summaryError.className = 'portfolio-stats-error';
     summaryError.textContent =
       'Portfolio totals are unavailable. Your holdings are unaffected — try refreshing to see the summary.';
-    summaryError.style.color = COLORS.ERROR;
     stats.appendChild(summaryError);
     section.insertBefore(stats, workArea);
   } else {

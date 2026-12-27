@@ -3,7 +3,7 @@
  * Centralized validation logic for transaction forms
  */
 
-import { COLORS, TIMING } from '../constants.js';
+import { TIMING } from '../constants.js';
 
 /**
  * Parse an amount containing digits and at most one decimal separator.
@@ -109,11 +109,11 @@ export const validateLength = (value, maxLength, fieldName = 'Field') => {
 };
 
 const flashErrorBorder = element => {
-  element.style.border = `var(--border-width) solid ${COLORS.ERROR}`;
+  element.classList.add('field-error');
 
   // Auto-clear error after timeout
   setTimeout(() => {
-    element.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
+    element.classList.remove('field-error');
   }, TIMING.ANIMATION_NORMAL * 10); // 2 seconds
 };
 

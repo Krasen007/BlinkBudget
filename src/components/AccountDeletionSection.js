@@ -4,39 +4,25 @@
  */
 
 import { ButtonComponent } from './Button.js';
-import {
-  SPACING,
-  TOUCH_TARGETS,
-  FONT_SIZES,
-  COLORS,
-} from '../utils/constants.js';
 import { AuthService } from '../core/auth-service.js';
 import { loadMobileAlert } from '../utils/mobile-alert.js';
 
 export const AccountDeletionSection = () => {
   const section = document.createElement('div');
-  section.className = 'settings-section';
-  section.style.marginBottom = SPACING.LG;
+  section.className = 'settings-section account-deletion';
 
   // Section header
   const header = document.createElement('div');
-  header.style.marginBottom = SPACING.MD;
+  header.className = 'account-deletion-header';
 
   const title = document.createElement('h3');
+  title.className = 'account-deletion-title';
   title.textContent = 'Account Deletion';
-  title.style.fontSize = FONT_SIZES.LG;
-  title.style.fontWeight = '600';
-  title.style.marginTop = SPACING.LG;
-  title.style.marginBottom = SPACING.XS;
-  title.style.color = 'var(--color-error)';
 
   const description = document.createElement('p');
+  description.className = 'account-deletion-description';
   description.textContent =
     'Permanently delete your account and all associated data. This action cannot be undone.';
-  description.style.fontSize = FONT_SIZES.SM;
-  description.style.color = 'var(--color-text-secondary)';
-  description.style.marginBottom = SPACING.SM;
-  description.style.lineHeight = '1.5';
 
   header.appendChild(title);
   header.appendChild(description);
@@ -44,30 +30,24 @@ export const AccountDeletionSection = () => {
 
   // Warning box
   const warningBox = document.createElement('div');
-  warningBox.style.backgroundColor =
-    'color-mix(in srgb, var(--color-error) 10%, transparent)';
-  warningBox.style.border = `var(--border-width) solid ${COLORS.ERROR}`;
-  warningBox.style.borderRadius = 'var(--radius-md)';
-  warningBox.style.padding = SPACING.MD;
-  warningBox.style.marginBottom = SPACING.MD;
+  warningBox.className = 'account-deletion-warning';
 
   const warningTitle = document.createElement('div');
+  warningTitle.className = 'account-deletion-warning-title';
   warningTitle.textContent = '⚠️ Warning: Irreversible Action';
-  warningTitle.style.fontWeight = '600';
-  warningTitle.style.color = 'var(--color-error)';
-  warningTitle.style.marginBottom = SPACING.XS;
 
   const warningText = document.createElement('div');
-  // safe-anything:ignore
-  // eslint-disable-next-line local/no-html-sinks -- static markup; only CSS-var interpolations
-  warningText.innerHTML = `
-    <div style="font-size: ${FONT_SIZES.SM}; line-height: 1.6; color: var(--color-text-secondary);">
-      <p style="margin-bottom: ${SPACING.XS};">• All your transactions, accounts, goals, and settings will be permanently deleted</p>
-      <p style="margin-bottom: ${SPACING.XS};">• You will be automatically logged out</p>
-      <p style="margin-bottom: ${SPACING.XS};">• A final data export will be provided for your records</p>
-      <p style="margin-bottom: 0;">• This action complies with GDPR "right to be forgotten"</p>
-    </div>
-  `;
+  warningText.className = 'account-deletion-warning-text';
+  [
+    '• All your transactions, accounts, goals, and settings will be permanently deleted',
+    '• You will be automatically logged out',
+    '• A final data export will be provided for your records',
+    '• This action complies with GDPR "right to be forgotten"',
+  ].forEach(text => {
+    const p = document.createElement('p');
+    p.textContent = text;
+    warningText.appendChild(p);
+  });
 
   warningBox.appendChild(warningTitle);
   warningBox.appendChild(warningText);
@@ -75,20 +55,15 @@ export const AccountDeletionSection = () => {
 
   // Data summary (loaded dynamically)
   const dataSummaryBox = document.createElement('div');
-  dataSummaryBox.style.backgroundColor = 'var(--color-surface-hover)';
-  dataSummaryBox.style.borderRadius = 'var(--radius-md)';
-  dataSummaryBox.style.padding = SPACING.MD;
-  dataSummaryBox.style.marginBottom = SPACING.MD;
-  dataSummaryBox.style.display = 'none'; // Hidden initially
+  dataSummaryBox.className = 'account-deletion-summary';
+  dataSummaryBox.hidden = true;
 
   const summaryTitle = document.createElement('div');
+  summaryTitle.className = 'account-deletion-summary-title';
   summaryTitle.textContent = '📊 Your Data Summary:';
-  summaryTitle.style.fontWeight = '600';
-  summaryTitle.style.marginBottom = SPACING.XS;
 
   const summaryContent = document.createElement('div');
-  summaryContent.style.fontSize = FONT_SIZES.SM;
-  summaryContent.style.color = 'var(--color-text-secondary)';
+  summaryContent.className = 'account-deletion-summary-content';
 
   dataSummaryBox.appendChild(summaryTitle);
   dataSummaryBox.appendChild(summaryContent);
@@ -124,12 +99,7 @@ export const AccountDeletionSection = () => {
         summaryContent.innerHTML = '';
 
         const grid = document.createElement('div');
-        Object.assign(grid.style, {
-          display: 'grid',
-          gridTemplateColumns: 'auto 1fr',
-          gap: SPACING.XS,
-          fontSize: FONT_SIZES.SM,
-        });
+        grid.className = 'account-deletion-grid';
 
         const items = [
           ['Transactions', dataSummary.transactions],
@@ -156,7 +126,7 @@ export const AccountDeletionSection = () => {
         });
 
         summaryContent.appendChild(grid);
-        dataSummaryBox.style.display = 'block';
+        dataSummaryBox.hidden = false;
 
         deleteBtn.textContent = '⚠️ Confirm Deletion';
         deleteBtn.disabled = false;
@@ -235,31 +205,23 @@ export const AccountDeletionSection = () => {
     },
   });
 
-  deleteBtn.className += ' touch-target mobile-form-button';
-  Object.assign(deleteBtn.style, {
-    width: '100%',
-    minHeight: TOUCH_TARGETS.MIN_HEIGHT,
-    padding: SPACING.MD,
-    fontSize: FONT_SIZES.BASE,
-    borderColor: 'var(--color-error)',
-    color: 'var(--color-error-light)',
-    background: 'color-mix(in srgb, var(--color-error) 10%, transparent)',
-    fontWeight: '600',
-  });
+  deleteBtn.className += ' account-deletion-delete-btn';
 
   section.appendChild(deleteBtn);
 
   // Help text
   const helpText = document.createElement('div');
-  // safe-anything:ignore
-  // eslint-disable-next-line local/no-html-sinks -- static markup; only CSS-var interpolations
-  helpText.innerHTML = `
-    <div style="margin-top: ${SPACING.MD}; padding-top: ${SPACING.MD}; border-top: var(--border-width) solid var(--color-border);">
-      <p style="font-size: ${FONT_SIZES.XS}; color: var(--color-text-muted); line-height: 1.5; margin: 0;">
-        <strong>Need help?</strong> Open GitHub issue for assistance with account deletion or data export requests.
-      </p>
-    </div>
-  `;
+  helpText.className = 'account-deletion-help';
+  const helpParagraph = document.createElement('p');
+  const helpStrong = document.createElement('strong');
+  helpStrong.textContent = 'Need help?';
+  helpParagraph.appendChild(helpStrong);
+  helpParagraph.appendChild(
+    document.createTextNode(
+      ' Open GitHub issue for assistance with account deletion or data export requests.'
+    )
+  );
+  helpText.appendChild(helpParagraph);
   section.appendChild(helpText);
 
   return section;

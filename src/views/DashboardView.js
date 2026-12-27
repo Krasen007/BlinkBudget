@@ -12,7 +12,6 @@ import { analyticsCache } from '../core/analytics/AnalyticsCache.js';
 import {
   COLORS,
   CURRENCY_SYMBOL,
-  SPACING,
   STORAGE_KEYS,
   getAccountTypeLabel,
 } from '../utils/constants.js';
@@ -393,12 +392,8 @@ export const DashboardView = (params = {}) => {
         selectedTransactionIds.size > 0
           ? `${sign}${CURRENCY_SYMBOL}${Math.abs(selectedSum).toFixed(2)}`
           : '';
-      sumLabel.style.color =
-        selectedSum < 0
-          ? 'var(--color-primary)'
-          : selectedSum > 0
-            ? 'var(--color-success)'
-            : COLORS.TEXT_MUTED;
+      sumLabel.classList.toggle('bulk-sum-label--negative', selectedSum < 0);
+      sumLabel.classList.toggle('bulk-sum-label--positive', selectedSum > 0);
     }
 
     // Update button disabled states
@@ -1397,22 +1392,13 @@ export const DashboardView = (params = {}) => {
     if (isSelectionMode) {
       const bulkToolbar = document.createElement('div');
       bulkToolbar.className = 'bulk-actions-toolbar flex-between flex-gap-sm';
-      bulkToolbar.style.padding = `${SPACING.SM} 0 ${SPACING.SM} 0`;
-      bulkToolbar.style.borderBottom = `var(--border-width) solid ${COLORS.SURFACE_HOVER}`;
-      bulkToolbar.style.marginBottom = SPACING.SM;
 
       const selectionInfo = document.createElement('div');
-      selectionInfo.style.display = 'flex';
-      selectionInfo.style.flexDirection = 'column';
-      selectionInfo.style.marginLeft = SPACING.MD;
+      selectionInfo.className = 'bulk-selection-info';
 
       const countLabel = document.createElement('span');
       countLabel.className = 'bulk-count-label';
       countLabel.textContent = `${selectedTransactionIds.size} selected`;
-      countLabel.style.fontWeight = '600';
-      countLabel.style.color = COLORS.TEXT_MAIN;
-      countLabel.style.fontSize = 'var(--font-size-sm)';
-      countLabel.style.letterSpacing = '0.02em';
       selectionInfo.appendChild(countLabel);
 
       {
@@ -1433,14 +1419,8 @@ export const DashboardView = (params = {}) => {
           selectedTransactionIds.size > 0
             ? `${sign}${CURRENCY_SYMBOL}${Math.abs(selectedSum).toFixed(2)}`
             : '';
-        sumLabel.style.fontSize = 'var(--font-size-xs, 0.75rem)';
-        sumLabel.style.color =
-          selectedSum < 0
-            ? 'var(--color-primary)'
-            : selectedSum > 0
-              ? 'var(--color-success)'
-              : COLORS.TEXT_MUTED;
-        sumLabel.style.fontVariantNumeric = 'tabular-nums';
+        sumLabel.classList.toggle('bulk-sum-label--negative', selectedSum < 0);
+        sumLabel.classList.toggle('bulk-sum-label--positive', selectedSum > 0);
         selectionInfo.appendChild(sumLabel);
       }
 

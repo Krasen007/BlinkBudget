@@ -3,12 +3,7 @@ import { DateInput } from '../components/DateInput.js';
 import { TransactionService } from '../core/transaction-service.js';
 import { Router } from '../core/router.js';
 import { ClickTracker } from '../core/click-tracking-service.js';
-import {
-  SPACING,
-  TOUCH_TARGETS,
-  FONT_SIZES,
-  STORAGE_KEYS,
-} from '../utils/constants.js';
+import { STORAGE_KEYS } from '../utils/constants.js';
 import { createButton } from '../utils/dom-factory.js';
 import { markTransactionForHighlight } from '../utils/success-feedback.js';
 import { showErrorToast } from '../utils/toast-notifications.js';
@@ -21,46 +16,25 @@ export const AddView = ({ accountId, amount } = {}) => {
   container.className = 'view-add view-container';
 
   const header = document.createElement('div');
-  header.style.position = 'sticky';
-  header.style.top = '0';
-  // eslint-disable-next-line local/no-raw-style-values -- sticky header sits above scrolling content but below modals; no token for 10
-  header.style.zIndex = '10';
-  header.style.background = 'var(--color-background)'; // Use CSS variable
-  header.style.padding = `${SPACING.XS} 0`;
-  header.style.flexDirection = 'column';
-  header.style.alignItems = 'stretch';
-  header.style.gap = SPACING.SM;
+  header.className = 'view-add-header';
 
   const topRow = document.createElement('div');
-  topRow.style.display = 'flex';
-  topRow.style.justifyContent = 'space-between';
-  topRow.style.alignItems = 'center';
+  topRow.className = 'view-add-header-row';
 
   const title = document.createElement('h2');
   title.textContent = 'Add Transaction';
-  title.style.margin = '0';
-  title.style.marginRight = SPACING.MD;
+  title.className = 'view-add-title';
 
   // Date Input with enhanced context
   const dateInput = DateInput({ showLabel: false });
 
   // Back button
   const rightControls = document.createElement('div');
-  rightControls.style.display = 'flex';
-  rightControls.style.alignItems = 'center';
-  rightControls.style.gap = SPACING.SM;
+  rightControls.className = 'view-add-controls';
 
   const smallBackBtn = createButton({
     text: 'Back',
-    className: 'btn btn-ghost',
-    style: {
-      height: TOUCH_TARGETS.MIN_HEIGHT,
-      minHeight: TOUCH_TARGETS.MIN_HEIGHT,
-      padding: `${SPACING.SM} ${SPACING.MD}`,
-      fontSize: FONT_SIZES.SM,
-      width: 'auto',
-      flexShrink: '0',
-    },
+    className: 'btn btn-ghost view-add-back-btn',
     onClick: () => Router.navigate('dashboard'),
   });
 

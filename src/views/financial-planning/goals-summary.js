@@ -1,5 +1,3 @@
-import { COLORS, SPACING } from '../../utils/constants.js';
-
 /**
  * Create summary card with aggregate manually reported metrics.
  * @param {Array} goals - Array of goals
@@ -8,17 +6,6 @@ import { COLORS, SPACING } from '../../utils/constants.js';
 export function createGoalsSummaryCard(goals) {
   const card = document.createElement('div');
   card.className = 'goals-summary-card';
-  // eslint-disable-next-line local/no-raw-style-values -- 150px grid minmax has no design token; snapping would be a design change
-  card.style.cssText = `
-    background: ${COLORS.SURFACE};
-    border: var(--border-width) solid ${COLORS.BORDER};
-    border-radius: var(--radius-md);
-    padding: ${SPACING.MD};
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: ${SPACING.MD};
-    margin-bottom: ${SPACING.MD};
-  `;
 
   const totalTarget = goals.reduce(
     (sum, goal) => sum + Number(goal.targetAmount || 0),
@@ -57,18 +44,15 @@ export function createGoalsSummaryCard(goals) {
 
   metrics.forEach(metric => {
     const metricDiv = document.createElement('div');
-    metricDiv.style.textAlign = 'center';
+    metricDiv.className = 'goals-summary-metric';
 
     const value = document.createElement('div');
+    value.className = 'goals-summary-metric-value';
     value.textContent = metric.value;
-    value.style.fontSize = '1.5rem';
-    value.style.fontWeight = '600';
-    value.style.color = COLORS.PRIMARY;
 
     const label = document.createElement('div');
+    label.className = 'goals-summary-metric-label';
     label.textContent = metric.label;
-    label.style.fontSize = '0.85rem';
-    label.style.color = COLORS.TEXT_MUTED;
 
     metricDiv.appendChild(value);
     metricDiv.appendChild(label);

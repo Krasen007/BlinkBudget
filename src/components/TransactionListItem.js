@@ -8,15 +8,7 @@ import { TransactionService } from '../core/transaction-service.js';
 import { CustomCategoryService } from '../core/custom-category-service.js';
 import { getTransactionTagName } from '../utils/form-utils/transaction-tags.js';
 import { formatDateForDisplay } from '../utils/date-utils.js';
-import {
-  COLORS,
-  FONT_SIZES,
-  SPACING,
-  TOUCH_TARGETS,
-  BREAKPOINTS,
-  CURRENCY_SYMBOL,
-  STORAGE_KEYS,
-} from '../utils/constants.js';
+import { COLORS, CURRENCY_SYMBOL, STORAGE_KEYS } from '../utils/constants.js';
 import { setSelectedStyle } from '../utils/transaction-selection.js';
 import { highlightTransactionSuccess } from '../utils/success-feedback.js';
 import { sanitizeColor } from '../utils/security-utils.js';
@@ -41,20 +33,9 @@ export const TransactionListItem = ({
   onSelectMultiple = null,
 }) => {
   const item = document.createElement('li');
-  item.className = 'transaction-item transaction-list-item';
+  item.className = `transaction-item transaction-list-item${transaction.isGhost ? ' transaction-item--ghost' : ''}`;
   item.setAttribute('role', 'listitem');
   item.dataset.transactionId = transaction.id;
-
-  Object.assign(item.style, {
-    display: 'flex',
-    justifyContent: 'space-between',
-    padding: SPACING.MD,
-    borderBottom: `var(--border-width) solid ${COLORS.SURFACE_HOVER}`,
-    cursor: 'pointer',
-    minHeight: TOUCH_TARGETS.MIN_HEIGHT,
-    alignItems: 'center',
-    opacity: transaction.isGhost ? '0.6' : '1',
-  });
 
   // Long press shows action menu; instant click navigates to edit or toggles selection
   let pressTimer = null;
@@ -68,39 +49,26 @@ export const TransactionListItem = ({
     overlay.className = 'dialog-overlay';
 
     const card = document.createElement('div');
-    card.className = 'dialog-card';
-    card.style.maxWidth = 'var(--modal-max-width)';
-    card.style.width = '92%';
+    card.className = 'dialog-card tx-options-card';
 
     const title = document.createElement('h3');
+    title.className = 'tx-options-title';
     title.textContent = 'Transaction Options';
     title.id = 'split-dialog-title';
-    title.style.margin = '0 0 var(--spacing-xs) 0';
-    title.style.textAlign = 'center';
-    title.style.fontFamily = 'var(--font-heading)';
-    title.style.fontSize = 'var(--font-size-lg)';
-    title.style.lineHeight = 'var(--line-height-tight)';
-    title.style.color = 'var(--color-text-main)';
     card.appendChild(title);
 
     const message = document.createElement('p');
+    message.className = 'tx-options-message';
     message.textContent = `Split this transaction of ${CURRENCY_SYMBOL}${(Number(transaction.amount) || 0).toFixed(2)}?`;
-    message.style.margin = '0 0 var(--spacing-md) 0';
-    message.style.textAlign = 'center';
-    message.style.color = 'var(--color-text-muted)';
-    message.style.fontSize = 'var(--font-size-base)';
     card.appendChild(message);
 
     const btnGroup = document.createElement('div');
-    btnGroup.style.display = 'flex';
-    btnGroup.style.flexDirection = 'column';
-    btnGroup.style.gap = 'var(--spacing-sm)';
+    btnGroup.className = 'tx-options-actions';
 
     const splitBtn = document.createElement('button');
     splitBtn.textContent = 'Split';
     splitBtn.type = 'button';
     splitBtn.className = 'btn btn-primary';
-    splitBtn.style.width = '100%';
     splitBtn.addEventListener('click', () => {
       close();
       let result;
@@ -136,7 +104,6 @@ export const TransactionListItem = ({
     copyBtn.textContent = 'Copy Transaction';
     copyBtn.type = 'button';
     copyBtn.className = 'btn btn-secondary';
-    copyBtn.style.width = '100%';
     copyBtn.addEventListener('click', () => {
       close();
       let copied;
@@ -166,7 +133,6 @@ export const TransactionListItem = ({
     multiBtn.textContent = 'Select Multiple Transactions';
     multiBtn.type = 'button';
     multiBtn.className = 'btn btn-secondary';
-    multiBtn.style.width = '100%';
     multiBtn.addEventListener('click', () => {
       close();
       if (typeof onSelectMultiple === 'function') {
@@ -179,7 +145,6 @@ export const TransactionListItem = ({
     cancelBtn.textContent = 'Cancel';
     cancelBtn.type = 'button';
     cancelBtn.className = 'btn btn-secondary';
-    cancelBtn.style.width = '100%';
     cancelBtn.addEventListener('click', () => {
       close();
     });
@@ -243,16 +208,6 @@ export const TransactionListItem = ({
 
   const info = document.createElement('div');
   info.className = 'transaction-item-info';
-  const isMobile = window.innerWidth < BREAKPOINTS.MOBILE;
-  Object.assign(info.style, {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    gap: isMobile ? SPACING.XS : '2px',
-    textAlign: 'left',
-    flex: '1',
-    minWidth: '0',
-  });
 
   const catRow = document.createElement('div');
   catRow.className = 'transaction-item-category-row';
@@ -268,23 +223,11 @@ export const TransactionListItem = ({
   }
 
   cat.className = 'transaction-item-category';
-  Object.assign(cat.style, {
-    fontSize: isMobile ? FONT_SIZES.BASE : FONT_SIZES.SM,
-    lineHeight: 'var(--line-height-normal)',
-    whiteSpace: 'nowrap',
-    cursor: 'pointer',
-    color:
-      transaction.type === 'transfer'
-        ? COLORS.TEXT_MUTED
-        : currentCategoryFilter === transaction.category
-          ? COLORS.PRIMARY
-          : COLORS.TEXT_MAIN,
-    fontWeight:
-      currentCategoryFilter === transaction.category ||
-      transaction.type === 'transfer'
-        ? '700'
-        : '500',
-  });
+  if (transaction.type === 'transfer') {
+    cat.classList.add('transaction-item-category--transfer');
+  } else if (currentCategoryFilter === transaction.category) {
+    cat.classList.add('transaction-item-category--filtered');
+  }
 
   if (transaction.type !== 'transfer') {
     cat.addEventListener('click', e => {
@@ -325,18 +268,13 @@ export const TransactionListItem = ({
       tagBadge.classList.add('transaction-item-tag--excluded');
       tagBadge.title = `Clear filter for ${tagName}`;
     } else if (isIncluded) {
+      tagBadge.classList.add('transaction-item-tag--included');
       tagBadge.title = `Exclude ${tagName}`;
     } else {
       tagBadge.title = `Filter by ${tagName}`;
     }
 
-    Object.assign(tagBadge.style, {
-      color: tagColor,
-      background: isExcluded ? `${tagColor}11` : `${tagColor}22`,
-      borderColor: isIncluded || isExcluded ? tagColor : 'transparent',
-      outline: isIncluded ? `var(--border-width) solid ${tagColor}` : 'none',
-      textDecoration: isExcluded ? 'line-through' : 'none',
-    });
+    tagBadge.style.setProperty('--tag-color', tagColor);
 
     tagBadge.addEventListener('click', e => {
       e.stopPropagation();
@@ -355,19 +293,9 @@ export const TransactionListItem = ({
   const date = document.createElement('div');
   date.textContent = formatDateForDisplay(transaction.timestamp);
   date.className = 'transaction-item-date';
-  Object.assign(date.style, {
-    fontSize: isMobile ? FONT_SIZES.SM : '0.75rem',
-    color:
-      currentDateFilter === transaction.timestamp.split('T')[0]
-        ? COLORS.PRIMARY_LIGHT
-        : COLORS.TEXT_MUTED,
-    display: 'flex',
-    gap: SPACING.SM,
-    lineHeight: 'var(--line-height-normal)',
-    alignItems: 'center',
-    cursor: 'pointer', // Add pointer to indicate clickable
-    flexWrap: 'wrap', // Allow wrapping for long metadata (moved/original info)
-  });
+  if (currentDateFilter === transaction.timestamp.split('T')[0]) {
+    date.classList.add('transaction-item-date--filtered');
+  }
 
   // Date click handler
   date.addEventListener('click', e => {
@@ -392,15 +320,13 @@ export const TransactionListItem = ({
   // Ghost/Moved Indicator (Inline with date)
   if (transaction.isGhost && transaction.movedToDate) {
     const movedSpan = document.createElement('span');
+    movedSpan.className = 'transaction-item-date-note';
     movedSpan.textContent = ` • Moved to ${formatDateForDisplay(transaction.movedToDate)}`;
-    movedSpan.style.fontStyle = 'italic';
-    movedSpan.style.whiteSpace = 'nowrap';
     date.appendChild(movedSpan);
   } else if (!transaction.isGhost && transaction.originalDate) {
     const originalSpan = document.createElement('span');
+    originalSpan.className = 'transaction-item-date-note';
     originalSpan.textContent = ` • Original: ${formatDateForDisplay(transaction.originalDate)}`;
-    originalSpan.style.fontStyle = 'italic';
-    originalSpan.style.whiteSpace = 'nowrap';
     date.appendChild(originalSpan);
   }
 
@@ -413,17 +339,6 @@ export const TransactionListItem = ({
     description.textContent = transaction.description;
     description.className = 'transaction-item-description';
     description.title = transaction.description; // Reveal full text on hover/touch
-    Object.assign(description.style, {
-      fontSize: isMobile ? FONT_SIZES.XS : '0.7rem',
-      color: COLORS.TEXT_MUTED,
-      fontStyle: 'italic',
-      marginTop: SPACING.XXS,
-      // eslint-disable-next-line local/no-raw-style-values -- 200px description cap has no token; snapping would change truncation width
-      maxWidth: '200px',
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-    });
     info.appendChild(description);
   }
 
@@ -443,8 +358,6 @@ export const TransactionListItem = ({
 
         // Remove anomaly styling
         item.classList.remove('transaction-item-anomaly');
-        item.style.background = '';
-        item.style.borderLeft = '';
 
         // Dispatch event to update transaction status
         window.dispatchEvent(
@@ -469,13 +382,10 @@ export const TransactionListItem = ({
 
   // Color Logic
   let isPositive = false;
-  let color = 'inherit';
 
   if (transaction.type === 'income' || transaction.type === 'refund') {
     isPositive = true;
-    color = COLORS.SUCCESS;
   } else if (transaction.type === 'transfer') {
-    color = COLORS.TEXT_MUTED;
     if (currentFilter !== 'all') {
       if (transaction.toAccountId === currentFilter) {
         isPositive = true;
@@ -497,14 +407,11 @@ export const TransactionListItem = ({
 
   val.textContent = `${sign}${CURRENCY_SYMBOL}${Math.abs(transaction.amount).toFixed(2)}`;
   val.className = 'transaction-item-value';
-  Object.assign(val.style, {
-    fontWeight: '600',
-    color,
-    fontSize: isMobile ? FONT_SIZES.LG : FONT_SIZES.BASE,
-    lineHeight: 'var(--line-height-tight)',
-    textAlign: 'right',
-    flexShrink: '0',
-  });
+  if (isPositive) {
+    val.classList.add('transaction-item-value--positive');
+  } else if (transaction.type === 'transfer') {
+    val.classList.add('transaction-item-value--muted');
+  }
 
   item.appendChild(info);
   item.appendChild(val);

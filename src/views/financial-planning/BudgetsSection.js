@@ -5,12 +5,7 @@
  * Supports budget suggestions for users with 30+ transactions.
  */
 
-import {
-  COLORS,
-  SPACING,
-  FONT_SIZES,
-  STORAGE_KEYS,
-} from '../../utils/constants.js';
+import { STORAGE_KEYS } from '../../utils/constants.js';
 import { formatCurrency } from '../../utils/financial-planning-helpers.js';
 import { MetricsService } from '../../core/analytics/MetricsService.js';
 import { getCurrentMonthPeriod } from '../../utils/reports-utils.js';
@@ -54,9 +49,6 @@ export const BudgetsSection = async planningData => {
   const { StorageService } = await import('../../core/storage.js');
   const container = document.createElement('section');
   container.className = 'budgets-section';
-  container.style.display = 'flex';
-  container.style.flexDirection = 'column';
-  container.style.gap = SPACING.LG;
 
   const currentPeriod = getCurrentMonthPeriod();
 
@@ -229,13 +221,10 @@ export const BudgetsSection = async planningData => {
 
     // Categories List
     const listSection = document.createElement('div');
-    listSection.style.display = 'flex';
-    listSection.style.flexDirection = 'column';
-    listSection.style.gap = SPACING.MD;
+    listSection.className = 'budgets-list';
 
     const listTitle = document.createElement('h3');
     listTitle.textContent = 'Category Budgets';
-    listTitle.style.margin = '0';
     listSection.appendChild(listTitle);
 
     const categoryBreakdown = MetricsService.calculateCategoryBreakdown(
@@ -247,11 +236,9 @@ export const BudgetsSection = async planningData => {
     // Show message if no budgets exist and no suggestions available
     if (budgets.length === 0 && suggestions.length === 0) {
       const emptyMsg = document.createElement('div');
+      emptyMsg.className = 'budgets-empty';
       emptyMsg.textContent =
         'No budgets set yet. Set a budget for a category below.';
-      emptyMsg.style.padding = SPACING.MD;
-      emptyMsg.style.textAlign = 'center';
-      emptyMsg.style.color = COLORS.TEXT_MUTED;
       listSection.appendChild(emptyMsg);
     }
 
@@ -295,44 +282,27 @@ export const BudgetsSection = async planningData => {
       const card = document.createElement('div');
       card.className = 'budget-category-card';
       card.dataset.category = cat.name;
-      Object.assign(card.style, {
-        background: COLORS.SURFACE,
-        borderRadius: 'var(--radius-md)',
-        border: `var(--border-width) solid ${COLORS.BORDER}`,
-        padding: SPACING.MD,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: SPACING.SM,
-      });
 
       const header = document.createElement('div');
-      header.style.display = 'flex';
-      header.style.justifyContent = 'space-between';
-      header.style.alignItems = 'center';
+      header.className = 'budget-category-header';
 
       const name = document.createElement('span');
+      name.className = 'budget-category-name';
       name.textContent = cat.name;
-      name.style.fontWeight = 'bold';
       header.appendChild(name);
 
       const actions = document.createElement('div');
-      actions.style.display = 'flex';
-      actions.style.gap = SPACING.XS;
+      actions.className = 'budget-category-actions';
 
       if (cat.budget) {
         // Edit and Delete buttons
         const editBtn = document.createElement('button');
         editBtn.textContent = 'Edit';
         editBtn.className = 'btn btn-ghost';
-        editBtn.style.padding = `${SPACING.XS} ${SPACING.SM}`;
-        editBtn.style.fontSize = FONT_SIZES.SM;
 
         const deleteBtn = document.createElement('button');
         deleteBtn.textContent = 'Delete';
-        deleteBtn.className = 'btn btn-ghost';
-        deleteBtn.style.padding = `${SPACING.XS} ${SPACING.SM}`;
-        deleteBtn.style.fontSize = FONT_SIZES.SM;
-        deleteBtn.style.color = COLORS.ERROR;
+        deleteBtn.className = 'btn btn-ghost budget-category-delete-btn';
 
         editBtn.addEventListener('click', () => {
           card.innerHTML = '';
@@ -391,8 +361,6 @@ export const BudgetsSection = async planningData => {
         const setBtn = document.createElement('button');
         setBtn.textContent = 'Set Budget';
         setBtn.className = 'btn btn-ghost';
-        setBtn.style.padding = `${SPACING.XS} ${SPACING.SM}`;
-        setBtn.style.fontSize = FONT_SIZES.SM;
 
         setBtn.addEventListener('click', () => {
           card.innerHTML = '';
@@ -446,9 +414,8 @@ export const BudgetsSection = async planningData => {
         card.appendChild(progress);
       } else {
         const hint = document.createElement('div');
+        hint.className = 'budget-category-hint';
         hint.textContent = `Current spending: ${formatCurrency(cat.amount)}`;
-        hint.style.fontSize = FONT_SIZES.SM;
-        hint.style.color = COLORS.TEXT_MUTED;
         card.appendChild(hint);
       }
 

@@ -14,14 +14,7 @@ import { TimePeriodSelector } from '../components/TimePeriodSelector.js';
 import { TransactionService } from '../core/transaction-service.js';
 import { Router } from '../core/router.js';
 import { NavigationState } from '../core/navigation-state.js';
-import {
-  COLORS,
-  SPACING,
-  BREAKPOINTS,
-  TIMING,
-  STORAGE_KEYS,
-  FONT_SIZES,
-} from '../utils/constants.js';
+import { BREAKPOINTS, TIMING, STORAGE_KEYS } from '../utils/constants.js';
 import { debounce } from '../utils/touch-utils.js';
 import { createNavigationButtons } from '../utils/navigation-helper.js';
 import { UnusualSpendingCard } from '../components/ui/ActionCard.js';
@@ -52,8 +45,6 @@ import {
   showBrowserWarning,
   showPerformanceWarning,
   showChartRenderingWarning,
-  WARNING_TINT,
-  WARNING_BORDER,
 } from '../utils/reports-ui.js';
 
 import {
@@ -225,19 +216,11 @@ export const ReportsView = (params = {}) => {
 
   // Helper function to highlight a category card
   function highlightCategoryCard(categoryCard, duration = 1500) {
-    const originalBorder = categoryCard.style.borderColor;
-    const originalShadow = categoryCard.style.boxShadow;
+    categoryCard.classList.add('is-highlighted');
 
-    categoryCard.style.borderColor = COLORS.PRIMARY;
-    // eslint-disable-next-line local/no-raw-style-values -- selection glow uses a dynamic primary alpha; 15px blur has no token and snapping changes the highlight
-    categoryCard.style.boxShadow = `0 0 15px ${COLORS.PRIMARY}44`;
-
-    const timeoutId = setTimeout(() => {
-      categoryCard.style.borderColor = originalBorder;
-      categoryCard.style.boxShadow = originalShadow;
+    return setTimeout(() => {
+      categoryCard.classList.remove('is-highlighted');
     }, duration);
-
-    return timeoutId;
   }
 
   const headerContainer = createHeader();
@@ -895,13 +878,6 @@ export const ReportsView = (params = {}) => {
       ) {
         const fallbackWarning = document.createElement('div');
         fallbackWarning.className = 'fallback-warning';
-        fallbackWarning.style.padding = SPACING.SM;
-        fallbackWarning.style.background = WARNING_TINT;
-        fallbackWarning.style.border = `var(--border-width) solid ${WARNING_BORDER}`;
-        fallbackWarning.style.borderRadius = 'var(--radius-sm)';
-        fallbackWarning.style.color = 'var(--color-warning-dark)';
-        fallbackWarning.style.fontSize = 'var(--font-size-sm)';
-        fallbackWarning.style.marginBottom = SPACING.XS;
         // Static string — textContent keeps it out of the HTML parser.
         fallbackWarning.textContent =
           '⚠️ Using simplified calculations due to data processing issues. Some advanced insights may not be available.';
@@ -1028,7 +1004,7 @@ export const ReportsView = (params = {}) => {
           budgetsSummary,
           currentTimePeriod
         );
-        summaryCard.style.marginBottom = SPACING.XS;
+        summaryCard.classList.add('reports-budget-summary');
         section.appendChild(summaryCard);
       }
       // Hide skeleton loader when content is loaded
@@ -1187,7 +1163,7 @@ export const ReportsView = (params = {}) => {
 
       if (currentData.insights && currentData.insights.length > 0) {
         const insightsSection = InsightsSection(currentData);
-        insightsSection.style.setProperty('margin-top', '0', 'important');
+        insightsSection.classList.add('budget-insights-section--flush');
         section.appendChild(insightsSection);
       }
 
@@ -1207,21 +1183,10 @@ export const ReportsView = (params = {}) => {
         if (unusualTransactions.length > 0) {
           const alertsSection = document.createElement('div');
           alertsSection.className = 'unusual-spending-alerts';
-          alertsSection.style.cssText = `
-            margin-top: ${SPACING.LG};
-            display: flex;
-            flex-direction: column;
-            gap: ${SPACING.SM};
-          `;
 
           const alertsTitle = document.createElement('h4');
           alertsTitle.textContent = 'Unusual Spending Detected';
-          alertsTitle.style.cssText = `
-            font-size: ${FONT_SIZES.SM};
-            font-weight: 600;
-            margin: 0 0 ${SPACING.XS} 0;
-            color: ${COLORS.TEXT_MAIN};
-          `;
+          alertsTitle.className = 'unusual-spending-alerts-title';
           alertsSection.appendChild(alertsTitle);
 
           unusualTransactions.slice(0, 3).forEach(transaction => {
@@ -1367,38 +1332,12 @@ export const ReportsView = (params = {}) => {
    */
   const updateResponsiveLayout = debounce(() => {
     const isMobile = window.innerWidth < BREAKPOINTS.MOBILE;
-    const isTablet =
-      window.innerWidth >= BREAKPOINTS.MOBILE && window.innerWidth < 1024;
-    const isLandscape = window.innerHeight < window.innerWidth;
-    const isShortLandscape = isLandscape && window.innerHeight < 500;
 
     // Target the Reports page heading directly to avoid selecting the first H2 inside content
     const title = document.querySelector('#reports-title');
     if (title) {
       title.classList.add('reports-title-responsive');
     }
-
-    // Layout updates for mobile
-
-    content.style.maxWidth = '100%';
-    content.style.boxSizing = 'border-box';
-    content.style.gap = SPACING.XS;
-
-    // Sync charts-section horizontal padding with header
-    const chartsSections = content.querySelectorAll('.charts-section');
-    chartsSections.forEach(cs => {
-      if (isMobile) {
-        cs.style.padding = isShortLandscape
-          ? `${SPACING.XS} ${SPACING.SM}`
-          : `${SPACING.SM} ${SPACING.SM}`;
-      } else if (isTablet) {
-        // Vertical and horizontal padding removed to rely on container gaps and match app width
-        cs.style.padding = '0';
-      } else {
-        // Vertical and horizontal padding removed to rely on container gaps and match app width
-        cs.style.padding = '0';
-      }
-    });
 
     activeCharts.forEach(chart => {
       if (chart && typeof chart.resize === 'function') {

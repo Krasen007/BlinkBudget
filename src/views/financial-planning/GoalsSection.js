@@ -5,7 +5,6 @@
  */
 
 import { ProgressiveEmptyState } from '../../components/ProgressiveEmptyState.js';
-import { COLORS, SPACING } from '../../utils/constants.js';
 import { createGoalProgressChart } from '../../utils/financial-planning-charts.js';
 import {
   createSectionContainer,
@@ -58,18 +57,12 @@ export const GoalsSection = async (chartRenderer, activeCharts) => {
   const hasRealGoals = goalsToRender.length > 0;
   const insights = document.createElement('div');
   insights.className = 'goal-insights';
-  insights.style.marginTop = SPACING.MD;
-  insights.style.padding = SPACING.MD;
-  insights.style.background = COLORS.SURFACE;
-  insights.style.borderRadius = 'var(--radius-md)';
-  insights.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
 
   const heading = document.createElement('h4');
   heading.textContent = 'Goal Insights';
-  heading.style.marginTop = '0';
 
   const insightText = document.createElement('p');
-  insightText.style.fontSize = '0.9rem';
+  insightText.className = 'goal-insight-text';
   const updateGoalInsights = goals => {
     const currentGoals = Array.isArray(goals) ? goals : [];
     const behindSchedule = currentGoals.filter(goal => {
@@ -88,22 +81,23 @@ export const GoalsSection = async (chartRenderer, activeCharts) => {
     recommendation.textContent = 'Recommendation:';
     insightText.replaceChildren(recommendation);
 
+    insightText.className = 'goal-insight-text';
     if (currentGoals.length === 0) {
-      insightText.style.color = COLORS.TEXT_MUTED;
+      insightText.classList.add('goal-insight-text--empty');
       insightText.appendChild(
         document.createTextNode(
           ' Set your first goal above to track your savings pace.'
         )
       );
     } else if (behindSchedule.length > 0) {
-      insightText.style.color = COLORS.ERROR;
+      insightText.classList.add('goal-insight-text--behind');
       insightText.appendChild(
         document.createTextNode(
           ` You have ${behindSchedule.length.toString()} goals that may need more aggressive savings to stay on track.`
         )
       );
     } else {
-      insightText.style.color = COLORS.SUCCESS;
+      insightText.classList.add('goal-insight-text--on-track');
       insightText.appendChild(
         document.createTextNode(
           ' Your goals look well-paced. Keep up the consistent saving!'
@@ -208,53 +202,31 @@ export const GoalsSection = async (chartRenderer, activeCharts) => {
     if (recommendations.length > 0) {
       const recommendationsSection = document.createElement('div');
       recommendationsSection.className = 'goal-recommendations';
-      recommendationsSection.style.marginTop = SPACING.MD;
-      recommendationsSection.style.padding = SPACING.MD;
-      recommendationsSection.style.background = COLORS.SURFACE;
-      recommendationsSection.style.borderRadius = 'var(--radius-md)';
-      recommendationsSection.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
 
       const recommendationsTitle = document.createElement('h4');
       recommendationsTitle.textContent = 'Recommended Goals';
-      recommendationsTitle.style.marginTop = '0';
-      recommendationsTitle.style.marginBottom = SPACING.SM;
       recommendationsSection.appendChild(recommendationsTitle);
 
       recommendations.slice(0, 3).forEach(recommendation => {
         const recommendationCard = document.createElement('div');
-        recommendationCard.style.cssText = `
-          background: ${COLORS.SURFACE};
-          border: var(--border-width) solid ${COLORS.BORDER};
-          border-radius: var(--radius-sm);
-          padding: ${SPACING.SM};
-          margin-bottom: ${SPACING.SM};
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: ${SPACING.SM};
-        `;
+        recommendationCard.className = 'goal-recommendation-card';
 
         const content = document.createElement('div');
-        content.style.flex = '1';
+        content.className = 'goal-recommendation-content';
 
         const title = document.createElement('div');
+        title.className = 'goal-recommendation-title';
         title.textContent = recommendation.title;
-        title.style.fontWeight = '600';
-        title.style.color = COLORS.TEXT_MAIN;
         content.appendChild(title);
 
         const description = document.createElement('div');
+        description.className = 'goal-recommendation-description';
         description.textContent = recommendation.description;
-        description.style.fontSize = '0.85rem';
-        description.style.color = COLORS.TEXT_MUTED;
-        description.style.marginTop = SPACING.XXS;
         content.appendChild(description);
 
         const createButton = document.createElement('button');
         createButton.textContent = 'Create Goal';
-        createButton.className = 'btn btn-primary';
-        createButton.style.padding = `${SPACING.XS} ${SPACING.SM}`;
-        createButton.style.fontSize = '0.85rem';
+        createButton.className = 'btn btn-primary goal-recommendation-btn';
         createButton.addEventListener('click', async () => {
           try {
             const targetDate = new Date();

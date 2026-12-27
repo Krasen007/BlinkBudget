@@ -8,7 +8,6 @@ import { CustomCategoryService } from '../core/custom-category-service.js';
 import { ButtonComponent } from './Button.js';
 import { Router } from '../core/router.js';
 import { showErrorToast } from '../utils/toast-notifications.js';
-import { COLORS } from '../utils/constants.js';
 import { sanitizeColor } from '../utils/security-utils.js';
 import { buildReorderFromDrop } from '../utils/drag-reorder-utils.js';
 
@@ -19,22 +18,6 @@ export const CustomCategoryManager = ({
   // Main container
   const container = document.createElement('div');
   container.className = 'custom-category-manager';
-  container.style.cssText = `
-    background: var(--color-surface);
-    border: var(--border-width) solid ${COLORS.BORDER};
-    border-radius: var(--radius-lg);
-    padding: var(--spacing-lg);
-    width: 100%;
-    max-width: var(--container-max-width);
-    padding: 0 var(--spacing-sm);
-    height: 100%;
-    overflow-x: hidden;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
-  `;
 
   // Current state
   let currentType = initialType;
@@ -46,35 +29,23 @@ export const CustomCategoryManager = ({
 
   // Header
   const header = document.createElement('div');
-  header.style.cssText = `
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: var(--spacing-lg);
-  `;
+  header.className = 'ccm-header';
 
   // Left side: Back + Title
   const leftSide = document.createElement('div');
-  leftSide.style.display = 'flex';
-  leftSide.style.alignItems = 'center';
-  leftSide.style.gap = 'var(--spacing-md)';
+  leftSide.className = 'ccm-header-left';
 
   const backButton = ButtonComponent({
     text: '← Back',
     variant: 'ghost',
     onClick: () => Router.navigate('settings'),
   });
-  backButton.style.padding = 'var(--spacing-xs) var(--spacing-sm)';
+  backButton.classList.add('ccm-back-btn');
   leftSide.appendChild(backButton);
 
   const title = document.createElement('h2');
   title.textContent = 'Categories';
-  title.style.cssText = `
-    margin: 0;
-    color: var(--color-text-main);
-    font-size: var(--font-size-xl);
-    font-weight: 600;
-  `;
+  title.className = 'ccm-title';
   leftSide.appendChild(title);
 
   const addButton = ButtonComponent({
@@ -83,7 +54,7 @@ export const CustomCategoryManager = ({
     onClick: () => showCategoryForm(),
   });
   addButton.setAttribute('aria-label', 'Add new category');
-  addButton.style.padding = 'var(--spacing-xs) var(--spacing-md)';
+  addButton.classList.add('ccm-add-btn');
 
   header.appendChild(leftSide);
   header.appendChild(addButton);
@@ -91,15 +62,8 @@ export const CustomCategoryManager = ({
 
   // Type selector
   const typeSelector = document.createElement('div');
+  typeSelector.className = 'ccm-type-selector';
   typeSelector.setAttribute('role', 'tablist');
-  typeSelector.style.cssText = `
-    display: flex;
-    gap: var(--spacing-sm);
-    margin-bottom: var(--spacing-lg);
-    padding: var(--spacing-xs);
-    background: var(--color-background);
-    border-radius: var(--radius-md);
-  `;
 
   const expenseButton = createTypeButton(
     'Expense',
@@ -121,17 +85,6 @@ export const CustomCategoryManager = ({
     'aria-labelledby',
     'expense-button' // Start with expense button as active
   );
-  // eslint-disable-next-line local/no-raw-style-values -- 250px grid minmax has no design token; snapping would be a design change
-  categoriesList.style.cssText = `
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: var(--spacing-md);
-    flex: 1;
-    overflow-y: auto;
-    padding: var(--spacing-sm);
-    padding-bottom: var(--spacing-lg);
-    align-content: start;
-  `;
 
   container.appendChild(categoriesList);
 
@@ -147,17 +100,6 @@ export const CustomCategoryManager = ({
       type === currentType ? 'true' : 'false'
     );
     button.setAttribute('aria-controls', 'categories-panel');
-    button.style.cssText = `
-      padding: var(--spacing-sm) var(--spacing-md);
-      border: none;
-      border-radius: var(--radius-sm);
-      background: ${type === currentType ? 'var(--color-primary)' : 'transparent'};
-      color: ${type === currentType ? 'white' : 'var(--color-text-muted)'};
-      font-weight: 500;
-      cursor: pointer;
-      transition: all var(--transition-fast);
-      flex: 1;
-    `;
 
     button.addEventListener('click', () => {
       currentType = type;
@@ -181,10 +123,6 @@ export const CustomCategoryManager = ({
       const type = index === 0 ? 'expense' : 'income';
       const isSelected = type === currentType;
 
-      button.style.background = isSelected
-        ? 'var(--color-primary)'
-        : 'transparent';
-      button.style.color = isSelected ? 'white' : 'var(--color-text-muted)';
       button.setAttribute('aria-selected', isSelected ? 'true' : 'false');
     });
 
@@ -196,7 +134,7 @@ export const CustomCategoryManager = ({
 
   function createCategoryCard(category, index, totalCount) {
     const card = document.createElement('div');
-    card.className = 'category-card';
+    card.className = 'ccm-category-card';
     card.setAttribute('tabindex', '0');
     card.setAttribute('role', 'article');
     card.setAttribute(
@@ -204,80 +142,37 @@ export const CustomCategoryManager = ({
       `${category.name} category, ${category.type}`
     );
     card.setAttribute('data-category-id', category.id);
-    // eslint-disable-next-line local/no-raw-style-values -- 160px min-height has no token; snapping would change the card layout
-    card.style.cssText = `
-      display: flex;
-      flex-direction: column;
-      gap: var(--spacing-sm);
-      padding: var(--spacing-md);
-      border: var(--border-width) solid ${COLORS.BORDER};
-      border-radius: var(--radius-md);
-      background: var(--color-background);
-      transition: all var(--transition-fast);
-      position: relative;
-      min-height: 160px;
-      justify-content: space-between;
-      align-items: flex-start;
-      text-align: left;
-    `;
 
     // Info section (top)
     const infoArea = document.createElement('div');
-    infoArea.style.cssText = `
-      display: flex;
-      flex-direction: column;
-      gap: var(--spacing-xs);
-      width: 100%;
-    `;
+    infoArea.className = 'ccm-card-info';
 
     // Header within card (color + name + reorder buttons)
     const cardHeader = document.createElement('div');
-    cardHeader.style.cssText = `
-      display: flex;
-      align-items: center;
-      gap: var(--spacing-sm);
-      margin-bottom: var(--spacing-xs);
-      justify-content: space-between;
-    `;
+    cardHeader.className = 'ccm-card-header';
 
     // Left side: color + name
     const leftHeader = document.createElement('div');
-    leftHeader.style.cssText = `
-      display: flex;
-      align-items: center;
-      gap: var(--spacing-sm);
-      flex: 1;
-    `;
+    leftHeader.className = 'ccm-card-header-left';
 
     // Category color indicator
     const colorIndicator = document.createElement('div');
-    // eslint-disable-next-line local/no-raw-style-values -- 14px swatch and #6b7280 fallback gray have no tokens; snapping would change the indicator
-    colorIndicator.style.cssText = `
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: ${sanitizeColor(category.color, '#6b7280')};
-      flex-shrink: 0;
-    `;
+    colorIndicator.className = 'ccm-color-indicator';
+    colorIndicator.style.setProperty(
+      '--ccm-category-color',
+      sanitizeColor(category.color, '#6b7280')
+    );
 
     const name = document.createElement('div');
+    name.className = 'ccm-card-name';
     name.textContent = category.name;
-    name.style.cssText = `
-      font-weight: 600;
-      color: var(--color-text-main);
-      font-size: var(--font-size-base);
-    `;
 
     leftHeader.appendChild(colorIndicator);
     leftHeader.appendChild(name);
 
     // Right side: drag handle + reorder buttons
     const reorderButtons = document.createElement('div');
-    reorderButtons.style.cssText = `
-      display: flex;
-      gap: var(--spacing-xs);
-      flex-shrink: 0;
-    `;
+    reorderButtons.className = 'ccm-reorder-buttons';
 
     // Drag handle — initiates HTML5 drag-to-reorder. Decorative only: the
     // ↑/↓ buttons below stay for keyboard and touch users, since native
@@ -318,33 +213,12 @@ export const CustomCategoryManager = ({
     upButton.title = 'Move up';
     upButton.setAttribute('aria-label', 'Move category up');
     upButton.disabled = index === 0;
-    upButton.style.cssText = `
-      width: var(--spacing-xl);
-      height: var(--spacing-xl);
-      padding: 0;
-      border: var(--border-width) solid var(--color-border);
-      border-radius: var(--radius-sm);
-      background: var(--color-surface);
-      color: var(--color-text-main);
-      font-size: var(--font-size-sm);
-      cursor: ${index === 0 ? 'not-allowed' : 'pointer'};
-      opacity: ${index === 0 ? '0.3' : '1'};
-      transition: all var(--transition-fast);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    `;
+    upButton.className = 'ccm-reorder-btn';
 
     if (index > 0) {
       upButton.addEventListener('click', e => {
         e.stopPropagation();
         moveCategory(category.id, 'up');
-      });
-      upButton.addEventListener('mouseenter', () => {
-        upButton.style.backgroundColor = 'var(--color-surface-hover)';
-      });
-      upButton.addEventListener('mouseleave', () => {
-        upButton.style.backgroundColor = 'var(--color-surface)';
       });
     }
 
@@ -355,33 +229,12 @@ export const CustomCategoryManager = ({
     downButton.title = 'Move down';
     downButton.setAttribute('aria-label', 'Move category down');
     downButton.disabled = index === totalCount - 1;
-    downButton.style.cssText = `
-      width: var(--spacing-xl);
-      height: var(--spacing-xl);
-      padding: 0;
-      border: var(--border-width) solid var(--color-border);
-      border-radius: var(--radius-sm);
-      background: var(--color-surface);
-      color: var(--color-text-main);
-      font-size: var(--font-size-sm);
-      cursor: ${index === totalCount - 1 ? 'not-allowed' : 'pointer'};
-      opacity: ${index === totalCount - 1 ? '0.3' : '1'};
-      transition: all var(--transition-fast);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    `;
+    downButton.className = 'ccm-reorder-btn';
 
     if (index < totalCount - 1) {
       downButton.addEventListener('click', e => {
         e.stopPropagation();
         moveCategory(category.id, 'down');
-      });
-      downButton.addEventListener('mouseenter', () => {
-        downButton.style.backgroundColor = 'var(--color-surface-hover)';
-      });
-      downButton.addEventListener('mouseleave', () => {
-        downButton.style.backgroundColor = 'var(--color-surface)';
       });
     }
 
@@ -393,34 +246,17 @@ export const CustomCategoryManager = ({
     infoArea.appendChild(cardHeader);
 
     const meta = document.createElement('div');
-    meta.style.cssText = `
-      font-size: var(--font-size-xs);
-      color: var(--color-text-muted);
-      display: flex;
-      flex-direction: column;
-      gap: var(--spacing-xs);
-    `;
+    meta.className = 'ccm-card-meta';
 
     const type = document.createElement('span');
+    type.className = 'ccm-card-type';
     type.textContent = category.type;
-    type.style.cssText = `
-      text-transform: capitalize;
-      opacity: 0.8;
-    `;
     meta.appendChild(type);
 
     if (category.description) {
       const description = document.createElement('div');
+      description.className = 'ccm-card-desc';
       description.textContent = category.description;
-      description.style.cssText = `
-        font-size: var(--font-size-xs);
-        color: var(--color-text-muted);
-        line-height: 1.4;
-        display: -webkit-box;
-        -webkit-line-clamp: 3;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-      `;
       meta.appendChild(description);
     }
     infoArea.appendChild(meta);
@@ -428,12 +264,7 @@ export const CustomCategoryManager = ({
 
     // Actions (bottom)
     const actions = document.createElement('div');
-    actions.style.cssText = `
-      display: flex;
-      gap: var(--spacing-xs);
-      margin-top: var(--spacing-sm);
-      width: 100%;
-    `;
+    actions.className = 'ccm-card-actions';
 
     // Only show actions for custom categories
     if (!category.isSystem) {
@@ -449,13 +280,8 @@ export const CustomCategoryManager = ({
     } else {
       // Optional: Add a visual indicator or placeholder for system categories
       const systemLabel = document.createElement('div');
+      systemLabel.className = 'ccm-system-label';
       systemLabel.textContent = 'System Category (Read-only)';
-      systemLabel.style.cssText = `
-        font-size: var(--font-size-xs);
-        color: var(--color-text-muted);
-        font-style: italic;
-        padding: var(--spacing-xs) 0;
-      `;
       actions.appendChild(systemLabel);
     }
     card.appendChild(actions);
@@ -495,48 +321,16 @@ export const CustomCategoryManager = ({
       dropCategoryOn(draggedId, category.id);
     });
 
-    // Hover effects
-    card.addEventListener('mouseenter', () => {
-      card.style.backgroundColor = 'var(--color-surface-hover)';
-      card.style.transform = 'var(--hover-lift)';
-    });
-
-    card.addEventListener('mouseleave', () => {
-      card.style.backgroundColor = 'var(--color-background)';
-      card.style.transform = 'translateY(0)';
-    });
-
     return card;
   }
 
   function createActionButton(text, onClick) {
     const button = document.createElement('button');
     button.textContent = text;
-    button.className = 'action-button';
+    button.className = 'ccm-action-btn';
     button.setAttribute('aria-label', `${text} category`);
-    // eslint-disable-next-line local/no-raw-style-values -- 30px button height has no token (scale 24/32); snapping would change the action row layout
-    button.style.cssText = `
-      padding: var(--spacing-xs) var(--spacing-sm);
-      border: var(--border-width) solid ${COLORS.BORDER};
-      border-radius: var(--radius-sm);
-      background: var(--color-surface);
-      color: var(--color-text-main);
-      font-size: var(--font-size-xs);
-      cursor: pointer;
-      transition: all var(--transition-fast);
-      flex: 1;
-      height: 30px;
-    `;
 
     button.addEventListener('click', onClick);
-
-    button.addEventListener('mouseenter', () => {
-      button.style.backgroundColor = 'var(--color-surface-hover)';
-    });
-
-    button.addEventListener('mouseleave', () => {
-      button.style.backgroundColor = 'var(--color-surface)';
-    });
 
     return button;
   }
@@ -547,19 +341,6 @@ export const CustomCategoryManager = ({
     // Create modal overlay
     const overlay = document.createElement('div');
     overlay.className = 'modal-overlay active';
-    overlay.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: var(--color-overlay);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: var(--z-index-modal);
-      opacity: 1;
-    `;
 
     // Create form modal
     const modal = document.createElement('div');
@@ -567,36 +348,16 @@ export const CustomCategoryManager = ({
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
     modal.setAttribute('aria-labelledby', 'category-form-title');
-    // eslint-disable-next-line local/no-raw-style-values -- 500px max-width has no token (--modal-max-width is 400px); snapping would change the form width
-    modal.style.cssText = `
-      background: var(--color-surface);
-      border: var(--border-width) solid ${COLORS.BORDER};
-      border-radius: var(--radius-lg);
-      padding: var(--spacing-lg);
-      width: 90%;
-      max-width: 500px;
-      max-height: 90vh;
-      overflow-y: auto;
-    `;
 
     // Form title
     const title = document.createElement('h3');
     title.id = 'category-form-title';
+    title.className = 'ccm-form-title';
     title.textContent = isEdit ? 'Edit Category' : 'Add New Category';
-    title.style.cssText = `
-      margin: 0 0 var(--spacing-lg) 0;
-      color: var(--color-text-main);
-      font-size: var(--font-size-lg);
-      font-weight: 600;
-    `;
 
     // Form fields
     const form = document.createElement('form');
-    form.style.cssText = `
-      display: flex;
-      flex-direction: column;
-      gap: var(--spacing-md);
-    `;
+    form.className = 'ccm-form';
 
     // Name field
     const nameGroup = createFormField(
@@ -609,32 +370,17 @@ export const CustomCategoryManager = ({
 
     // Type field
     const typeGroup = document.createElement('div');
-    typeGroup.style.cssText = `
-      display: flex;
-      flex-direction: column;
-      gap: var(--spacing-xs);
-    `;
+    typeGroup.className = 'ccm-field';
 
     const typeLabel = document.createElement('label');
     typeLabel.textContent = 'Type';
+    typeLabel.className = 'ccm-field-label';
     typeLabel.setAttribute('for', 'category-type');
-    typeLabel.style.cssText = `
-      font-weight: 500;
-      color: var(--color-text-main);
-    `;
 
     const typeSelect = document.createElement('select');
     typeSelect.id = 'category-type';
     typeSelect.name = 'categoryType';
     typeSelect.className = 'input-select';
-    typeSelect.style.cssText = `
-      padding: var(--spacing-sm);
-      border: var(--border-width) solid ${COLORS.BORDER};
-      border-radius: var(--radius-md);
-      background: var(--color-background);
-      color: var(--color-text-main);
-      font-size: var(--font-size-base);
-    `;
 
     const optExpense = document.createElement('option');
     optExpense.value = 'expense';
@@ -715,7 +461,7 @@ export const CustomCategoryManager = ({
 
     const syncCheckboxFlagVisibility = () => {
       const isExpense = typeSelect.value === 'expense';
-      checkboxFlagGroup.style.display = isExpense ? 'flex' : 'none';
+      checkboxFlagGroup.hidden = !isExpense;
       if (!isExpense) {
         showAsCheckboxInput.checked = false;
         syncToggleVisual();
@@ -735,12 +481,7 @@ export const CustomCategoryManager = ({
 
     // Form buttons
     const buttonGroup = document.createElement('div');
-    buttonGroup.style.cssText = `
-      display: flex;
-      gap: var(--spacing-sm);
-      justify-content: flex-end;
-      margin-top: var(--spacing-md);
-    `;
+    buttonGroup.className = 'ccm-form-actions';
 
     const cancelButton = ButtonComponent({
       text: 'Cancel',
@@ -843,19 +584,12 @@ export const CustomCategoryManager = ({
 
   function createFormField(label, type, value, id, required = false, rows = 1) {
     const group = document.createElement('div');
-    group.style.cssText = `
-      display: flex;
-      flex-direction: column;
-      gap: var(--spacing-xs);
-    `;
+    group.className = 'ccm-field';
 
     const labelElement = document.createElement('label');
     labelElement.textContent = label;
+    labelElement.className = 'ccm-field-label';
     labelElement.setAttribute('for', id);
-    labelElement.style.cssText = `
-      font-weight: 500;
-      color: var(--color-text-main);
-    `;
 
     const input = document.createElement(
       type === 'textarea' ? 'textarea' : 'input'
@@ -865,14 +599,6 @@ export const CustomCategoryManager = ({
     input.className = `input-${type}`;
     input.required = required;
     input.setAttribute('aria-label', label);
-    input.style.cssText = `
-      padding: var(--spacing-sm);
-      border: var(--border-width) solid ${COLORS.BORDER};
-      border-radius: var(--radius-md);
-      background: var(--color-background);
-      color: var(--color-text-main);
-      font-size: var(--font-size-base);
-    `;
 
     if (type === 'textarea') {
       input.rows = rows;
@@ -1001,15 +727,11 @@ export const CustomCategoryManager = ({
 
     if (categories.length === 0) {
       const emptyState = document.createElement('div');
-      emptyState.style.cssText = `
-        text-align: center;
-        padding: var(--spacing-2xl);
-        color: var(--color-text-muted);
-      `;
+      emptyState.className = 'ccm-empty';
       // safe-anything:ignore
       // eslint-disable-next-line local/no-html-sinks -- static empty-state markup
       emptyState.innerHTML = `
-        <div style="font-size: var(--font-size-lg); margin-bottom: var(--spacing-sm);">No categories found</div>
+        <div class="ccm-empty-title">No categories found</div>
         <div>Create your first custom category to get started</div>
       `;
       categoriesList.appendChild(emptyState);

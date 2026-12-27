@@ -138,7 +138,7 @@
   font-size: var(--font-size-xl);
   font-weight: 600;
   color: var(--color-text-main);
-  margin-bottom: var(--spacing-lg);
+  margin: 0 0 var(--spacing-md);
   text-align: center;
   position: relative;
 }
@@ -388,27 +388,145 @@
 
 .category-card {
   background: var(--color-surface);
-  border: 2px solid var(--color-border);
+  border: var(--border-width-thick) solid var(--color-border);
   border-radius: var(--radius-md);
   padding: var(--spacing-md);
   cursor: pointer;
-  transition:
-    color 0.2s var(--ease-out),
-    background-color 0.2s var(--ease-out);
+  transition: all 0.2s ease;
   text-align: left;
   width: 100%;
   position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 0;
+  overflow: hidden;
 }
 
 .category-card:hover {
   border-color: var(--color-primary);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgb(0, 0, 0, 0.1);
+  box-shadow: 0 var(--spacing-xs) var(--spacing-md) rgb(0 0 0 / 0.1);
 }
 
 .category-card:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+/* Stat-card children shared by CategoryCard and AccountTypeCard */
+.category-name {
+  font-size: var(--font-size-sm);
+  font-weight: bold;
+  color: var(--color-text-main);
+  text-align: center;
+}
+
+.category-amount {
+  font-size: var(--font-size-lg);
+  font-weight: bold;
+  color: var(--color-text-main);
+  text-align: center;
+}
+
+.category-amount--credit {
+  color: var(--color-success);
+}
+
+.category-credit-label {
+  font-size: 0.7rem;
+  color: var(--color-success);
+  text-align: center;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.category-percentage,
+.category-meta {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.category-meta--spaced {
+  margin-top: var(--spacing-xs);
+}
+
+.category-budget {
+  font-size: 0.75rem;
+  margin-top: var(--spacing-xs);
+  text-align: center;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+}
+
+.category-budget--exceeded {
+  background: color-mix(in srgb, var(--color-error) 10%, transparent);
+  color: var(--color-error);
+}
+
+.category-budget--warning {
+  background: color-mix(in srgb, var(--color-warning) 10%, transparent);
+  color: var(--color-warning);
+}
+
+.category-budget--ok {
+  background: color-mix(in srgb, var(--color-success) 10%, transparent);
+  color: var(--color-success);
+}
+
+.category-card-insight {
+  font-size: 0.75rem;
+  margin-top: var(--spacing-xs);
+  font-style: italic;
+  text-align: center;
+}
+
+.category-card-insight--warning {
+  color: var(--color-warning);
+}
+
+.category-card-insight--success {
+  color: var(--color-success);
+}
+
+/* CategorySelector section scaffolding (Explore Categories/Tags/Accounts/Income) */
+.category-selector-section {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md);
+  margin-top: var(--spacing-xs);
+  margin-bottom: var(--spacing-xs);
+}
+
+.category-selector-section > h3 {
+  margin: 0 0 var(--spacing-xs) 0;
+  color: var(--color-text-main);
+}
+
+.category-selector-section > p {
+  margin: 0 0 var(--spacing-xs) 0;
+  color: var(--color-text-muted);
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-md);
+}
+
+.category-selector-divider {
+  border: none;
+  border-top: var(--border-width) solid var(--color-border);
+  margin: var(--spacing-lg) 0;
+}
+
+.category-selector-empty {
+  color: var(--color-text-muted);
+  font-style: italic;
+  padding: var(--spacing-sm) 0;
 }
 
 /* Add a subtle left border that matches the category color */
@@ -619,4 +737,522 @@
   animation: skeleton-loading 1.5s ease-in-out infinite;
   border-radius: var(--radius-md);
   margin-bottom: var(--spacing-xs);
+}
+
+/* =============================================
+   Reports UI states — src/utils/reports-ui.js
+   Loading / error / unsupported-browser / warning
+   surfaces were hand-built with inline styles;
+   these classes are the single source of truth.
+   ============================================= */
+
+/* Loading state (createLoadingState) */
+.reports-loading-state {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-md);
+  color: var(--color-text-muted);
+}
+
+.reports-loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: var(--border-width-accent) solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reports-loading-spinner {
+    animation: none;
+  }
+}
+
+.reports-loading-text {
+  margin: 0;
+  font-size: var(--font-size-base);
+}
+
+.reports-progress-track {
+  display: none;
+  width: 200px;
+  height: 4px;
+  background: var(--color-border);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.reports-progress-bar {
+  width: 0%;
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
+  transition: width var(--transition-slow);
+}
+
+.reports-progress-text {
+  display: none;
+  margin-top: var(--spacing-xs);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* Error state (createErrorState / showErrorState) */
+/* Layout props live here; .error-state above still supplies the gradient. */
+.reports-error-state {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-lg);
+  color: var(--color-error);
+  text-align: center;
+  padding: var(--spacing-xl);
+}
+
+.reports-error-icon {
+  font-size: 3rem;
+}
+
+.reports-error-title {
+  margin: 0 0 var(--spacing-xs) 0;
+  color: var(--color-error);
+}
+
+.reports-error-text {
+  margin: 0;
+  max-width: var(--modal-max-width);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.reports-error-actions {
+  display: flex;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-xs);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Scoped under .reports-error-actions so these beat .btn's own
+   padding/background regardless of stylesheet order. */
+.reports-error-actions .btn {
+  padding: var(--spacing-md) var(--spacing-xl);
+}
+
+.reports-error-actions .reports-error-btn--primary {
+  background: transparent;
+  color: var(--color-primary);
+  border: var(--border-width) solid var(--color-primary);
+}
+
+.reports-error-actions .reports-error-btn--ghost {
+  border: none;
+}
+
+/* Unsupported browser error (showUnsupportedBrowserError) */
+.reports-browser-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  padding: var(--spacing-xl);
+  text-align: center;
+  background: var(--color-surface);
+}
+
+.reports-browser-error-icon {
+  font-size: 4rem;
+  margin-bottom: var(--spacing-xs);
+}
+
+.reports-browser-error-title {
+  color: var(--color-error);
+  margin-bottom: var(--spacing-xs);
+}
+
+.reports-browser-error-text {
+  color: var(--color-text-muted);
+  line-height: 1.6;
+  margin-bottom: var(--spacing-xs);
+}
+
+.reports-browser-error-note {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin-bottom: var(--spacing-xs);
+}
+
+.reports-browser-error-note:last-child {
+  margin-bottom: 0;
+}
+
+/* Inline warning banners (showBrowserWarning / showPerformanceWarning /
+   showChartRenderingWarning) and the chart fallback notice in ReportsView */
+.reports-warning {
+  background: color-mix(in srgb, var(--color-warning) 10%, transparent);
+  border: var(--border-width) solid
+    color-mix(in srgb, var(--color-warning) 30%, transparent);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  margin: var(--spacing-xs) 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-warning-dark);
+}
+
+.reports-warning--error {
+  background: color-mix(in srgb, var(--color-error) 10%, transparent);
+  border-color: color-mix(in srgb, var(--color-error) 30%, transparent);
+  color: var(--color-error);
+}
+
+.reports-warning-close {
+  float: right;
+  background: none;
+  border: none;
+  font-size: var(--font-size-xl);
+  cursor: pointer;
+  color: inherit;
+}
+
+.fallback-warning {
+  padding: var(--spacing-sm);
+  background: color-mix(in srgb, var(--color-warning) 10%, transparent);
+  border: var(--border-width) solid
+    color-mix(in srgb, var(--color-warning) 30%, transparent);
+  border-radius: var(--radius-sm);
+  color: var(--color-warning-dark);
+  font-size: var(--font-size-sm);
+  margin-bottom: var(--spacing-xs);
+}
+
+/* Unusual spending alerts section (ReportsView) */
+.unusual-spending-alerts {
+  margin-top: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.unusual-spending-alerts-title {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  margin: 0 0 var(--spacing-xs) 0;
+  color: var(--color-text-main);
+}
+
+/* =============================================
+   Chart builders — src/utils/reports-charts.js
+   Tooltip detail rows, clickable stat cards,
+   legend items, and chart section scaffolding.
+   ============================================= */
+
+/* Category-details message (setCategoryDetailsMessage) */
+.chart-details-message {
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 0.9em;
+}
+
+.chart-details-message--sm {
+  font-size: 0.85em;
+}
+
+.chart-details-highlight {
+  color: var(--color-primary);
+}
+
+/* Tooltip detail rows (createCategoryTooltipConfig + legend recalc) */
+.chart-tip-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chart-tip-label {
+  font-weight: 600;
+  color: var(--color-text-main);
+}
+
+.chart-tip-value {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.chart-tip-subrow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--spacing-xs);
+  font-size: 0.85em;
+  color: var(--color-text-muted);
+}
+
+.chart-tip-dim {
+  opacity: 0.7;
+}
+
+.chart-tip-sep {
+  margin: 0 var(--spacing-xs);
+}
+
+.chart-tip-strong {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+/* Clickable stat cards (createClickableStat) */
+.chart-stat {
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.chart-stat:hover,
+.chart-stat:focus-visible {
+  opacity: 0.7;
+}
+
+.chart-stat--align-start {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.chart-stat--align-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.chart-stat-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin-bottom: var(--spacing-xxs);
+}
+
+.chart-stat--md .chart-stat-label {
+  margin-bottom: var(--spacing-xs);
+}
+
+.chart-stat-value {
+  font-weight: 700;
+  font-size: var(--font-size-xl);
+}
+
+.chart-stat--md .chart-stat-value {
+  font-size: var(--font-size-lg);
+}
+
+.chart-stat-value--income {
+  color: var(--color-success);
+}
+
+.chart-stat-value--primary {
+  color: var(--color-primary);
+}
+
+.chart-stat-value--error {
+  color: var(--color-error);
+}
+
+/* Category-breakdown section scaffolding */
+.chart-section.category-breakdown-section {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md);
+}
+
+.chart-breakdown-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-xs);
+}
+
+.chart-breakdown-title {
+  margin: 0;
+  color: var(--color-text-main);
+}
+
+.chart-totals-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  text-align: right;
+}
+
+.category-chart-plot {
+  position: relative;
+  width: 100%;
+  /* Chart height constants live in utils/constants.js DIMENSIONS;
+     no spacing token applies to fixed canvas heights */
+  height: 300px;
+  margin-bottom: var(--spacing-xs);
+}
+
+.category-chart-plot canvas {
+  max-height: 100%;
+}
+
+.chart-mobile-details--compact {
+  padding: var(--spacing-xs) var(--spacing-md);
+  margin-top: var(--spacing-xs);
+}
+
+/* Custom HTML legend (div-based; .charts-section .chartjs-legend ul/li
+   rules target Chart.js' own legend and do not apply here) */
+.charts-section .chartjs-legend.chart-legend {
+  margin-top: var(--spacing-xs);
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing-xs);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  /* 6px 14px mirrors DIMENSIONS.LEGEND_ITEM_PADDING; no spacing token */
+  padding: 6px 14px;
+  background: color-mix(in srgb, var(--color-text-main) 5%, transparent);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 0.8125rem;
+  transition: all 0.2s ease;
+}
+
+.legend-swatch {
+  /* 10px mirrors DIMENSIONS.LEGEND_SWATCH_SIZE */
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-cat {
+  color: var(--color-text-main);
+  font-weight: 500;
+}
+
+.legend-pct {
+  color: var(--color-text-muted);
+  opacity: 0.8;
+}
+
+.legend-item--hidden {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+/* Income vs Expenses section — merges the former inline override layer.
+   .chart-section.income-expense-section beats .view-reports .chart-section
+   and .view-reports .income-expense-section on source order (same
+   specificity, later in this file). */
+.chart-section.income-expense-section {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md);
+  margin-bottom: 0 !important; /* beats .chart-section:not(:last-child) */
+  position: relative;
+  /* Local stacking above sibling chart sections; no layer token fits —
+     reusing --z-index-modal would change chart overlap order */
+  z-index: 2;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  contain: layout;
+  overflow: visible;
+}
+
+.income-expense-title {
+  margin: 0 0 var(--spacing-md) 0;
+  color: var(--color-text-main);
+}
+
+.income-expense-details {
+  display: grid;
+  /* 150px minmax mirrors the former inline value; no design token */
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--spacing-xs);
+  text-align: center;
+  margin-bottom: var(--spacing-xs);
+}
+
+.income-expense-net-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin-bottom: var(--spacing-xs);
+}
+
+.income-expense-net-value {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.income-expense-net-value--positive {
+  color: var(--color-success);
+}
+
+.income-expense-net-value--negative {
+  color: var(--color-error);
+}
+
+.income-expense-chart {
+  position: relative;
+  width: 100%;
+  margin-bottom: 0;
+  padding: var(--spacing-sm);
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.income-expense-chart canvas {
+  width: 100%;
+  /* 400px mirrors DIMENSIONS.CHART_HEIGHT_BAR */
+  height: 400px;
+  max-width: 100%;
+  display: block;
+}
+
+/* Reports content layout — replaces inline styles set by the responsive handler */
+#reports-content {
+  max-width: 100%;
+  box-sizing: border-box;
+  gap: var(--spacing-xs);
+}
+
+/* Charts section padding by breakpoint (was JS-driven in updateResponsiveLayout) */
+@media (width < 768px) {
+  .view-reports .charts-section {
+    padding: var(--spacing-sm) var(--spacing-sm);
+  }
+}
+
+@media (width < 768px) and (orientation: landscape) and (height < 500px) {
+  .view-reports .charts-section {
+    padding: var(--spacing-xs) var(--spacing-sm);
+  }
+}
+
+/* Budget summary card spacing inside reports */
+.reports-budget-summary {
+  margin-bottom: var(--spacing-xs);
+}
+
+/* Programmatic highlight when a chart segment selects its category card */
+.category-card.is-highlighted {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 15px color-mix(in srgb, var(--color-primary) 27%, transparent);
 }

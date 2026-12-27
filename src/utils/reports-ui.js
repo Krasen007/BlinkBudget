@@ -3,106 +3,64 @@
  *
  * UI component creation functions for reports view including
  * loading states, error states, empty states, and browser warnings.
+ *
+ * Styling lives in `src/styles/components/reports.css` under the
+ * `.reports-*` / `.fallback-warning` / `.unusual-spending-alerts`
+ * classes — no inline styles for static values.
  */
 
-import { COLORS, SPACING } from './constants.js';
 import { Router } from '../core/router.js';
 import { dom } from './dom-factory.js';
 import { escapeHtml } from './security-utils.js';
 
 // Translucent semantic tints (rgba() literals replaced per design-token rule;
-// color-mix() over the base token keeps dev and prod identical)
+// color-mix() over the base token keeps dev and prod identical).
+// Still consumed by ReportsView's fallback-warning inline styles.
 export const WARNING_TINT =
   'color-mix(in srgb, var(--color-warning) 10%, transparent)';
 export const WARNING_BORDER =
   'color-mix(in srgb, var(--color-warning) 30%, transparent)';
-const ERROR_TINT = 'color-mix(in srgb, var(--color-error) 10%, transparent)';
-const ERROR_BORDER = 'color-mix(in srgb, var(--color-error) 30%, transparent)';
 
 /**
  * Create loading state component with progress indicator
  */
 export function createLoadingState() {
   const progressBar = dom.div({
-    className: 'progress-bar',
-    style: {
-      width: '0%',
-      height: '100%',
-      background: COLORS.PRIMARY,
-      borderRadius: '2px',
-      transition: 'width 0.3s ease',
-    },
+    className: 'reports-progress-bar',
   });
 
   const progressContainer = dom.div({
-    className: 'progress-container',
-    style: {
-      width: '200px',
-      height: '4px',
-      background: COLORS.BORDER,
-      borderRadius: '2px',
-      overflow: 'hidden',
-      display: 'none',
-    },
+    className: 'reports-progress-track',
     children: [progressBar],
   });
 
   const progressText = dom.div({
-    className: 'progress-text',
-    style: {
-      fontSize: '0.875rem',
-      color: COLORS.TEXT_MUTED,
-      marginTop: SPACING.XS,
-      display: 'none',
-    },
+    className: 'reports-progress-text',
   });
 
   const spinner = dom.div({
-    className: 'loading-spinner',
+    className: 'reports-loading-spinner',
     attributes: { 'aria-hidden': 'true' },
-    style: {
-      width: '40px',
-      height: '40px',
-      border: `var(--border-width-accent) solid ${COLORS.BORDER}`,
-      borderTop: `var(--border-width-accent) solid ${COLORS.PRIMARY}`,
-      borderRadius: '50%',
-    },
   });
-
-  // Handle reduced motion
-  if (
-    !window.matchMedia ||
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
-    spinner.style.animation = 'spin 1s linear infinite';
-  }
 
   const loadingText = dom.p({
     textContent: 'Loading your financial insights...',
-    style: { margin: '0', fontSize: '1rem' },
+    className: 'reports-loading-text',
     attributes: { 'aria-live': 'polite' },
   });
 
   const loadingEl = dom.div({
-    className: 'loading-state',
+    className: 'reports-loading-state',
     attributes: {
       role: 'status',
       'aria-live': 'polite',
       'aria-label': 'Loading financial reports',
     },
-    style: {
-      display: 'none',
-      flex: '1',
-      justifyContent: 'center',
-      alignItems: 'center',
-      flexDirection: 'column',
-      gap: SPACING.MD,
-      color: COLORS.TEXT_MUTED,
-    },
     children: [spinner, loadingText, progressContainer, progressText],
   });
 
-  // Spinner keyframes live in `src/styles/components/loading-indicators.css`.
+  // Spinner animation and reduced-motion handling live in reports.css;
+  // the `spin` keyframes are defined in `src/styles/components/loading-indicators.css`.
   return loadingEl;
 }
 
@@ -111,21 +69,10 @@ export function createLoadingState() {
  */
 export function createErrorState() {
   return dom.div({
-    className: 'error-state',
+    className: 'error-state reports-error-state',
     attributes: {
       role: 'alert',
       'aria-live': 'assertive',
-    },
-    style: {
-      display: 'none',
-      flex: '1',
-      justifyContent: 'center',
-      alignItems: 'center',
-      flexDirection: 'column',
-      gap: SPACING.LG,
-      color: COLORS.ERROR,
-      textAlign: 'center',
-      padding: SPACING.XL,
     },
   });
 }
@@ -139,7 +86,7 @@ export function showErrorState(errorState, customMessage, onRetry) {
   // Error icon
   const icon = document.createElement('div');
   icon.textContent = '⚠️';
-  icon.style.fontSize = '3rem';
+  icon.className = 'reports-error-icon';
 
   // Error message
   const message = document.createElement('div');
@@ -153,32 +100,20 @@ export function showErrorState(errorState, customMessage, onRetry) {
   // safe-anything:ignore — dynamic values escaped via escapeHtml()
   // eslint-disable-next-line local/no-html-sinks -- dynamic values escaped via escapeHtml()
   message.innerHTML = `
-        <h3 style="margin: 0 0 ${SPACING.XS} 0; color: ${COLORS.ERROR};">${escapeHtml(errorTitle)}</h3>
-        <p style="margin: 0; max-width: var(--modal-max-width); line-height: 1.5; color: ${COLORS.TEXT_MUTED};">
+        <h3 class="reports-error-title">${escapeHtml(errorTitle)}</h3>
+        <p class="reports-error-text">
             ${escapeHtml(errorDescription)}
         </p>
     `;
 
   // Action buttons container
   const buttonContainer = document.createElement('div');
-  buttonContainer.style.display = 'flex';
-  buttonContainer.style.gap = SPACING.XS;
-  buttonContainer.style.marginTop = SPACING.XS;
-  buttonContainer.style.flexWrap = 'wrap';
-  buttonContainer.style.justifyContent = 'center';
+  buttonContainer.className = 'reports-error-actions';
 
   // Retry button
   const retryButton = document.createElement('button');
   retryButton.textContent = 'Try Again';
-  retryButton.className = 'btn btn-outline';
-  retryButton.style.padding = `${SPACING.MD} ${SPACING.XL}`;
-  retryButton.style.background = 'transparent';
-  retryButton.style.color = COLORS.PRIMARY;
-  retryButton.style.border = `var(--border-width) solid ${COLORS.PRIMARY}`;
-  retryButton.style.borderRadius = 'var(--radius-md)';
-  retryButton.style.cursor = 'pointer';
-  retryButton.style.fontSize = 'var(--font-size-base)';
-  retryButton.style.fontWeight = '500';
+  retryButton.className = 'btn reports-error-btn--primary';
   retryButton.addEventListener('click', () => {
     if (onRetry) onRetry();
   });
@@ -186,15 +121,7 @@ export function showErrorState(errorState, customMessage, onRetry) {
   // Go to dashboard button
   const dashboardButton = document.createElement('button');
   dashboardButton.textContent = 'Back to Dashboard';
-  dashboardButton.className = 'btn btn-ghost';
-  dashboardButton.style.padding = `${SPACING.MD} ${SPACING.XL}`;
-  dashboardButton.style.background = 'transparent';
-  dashboardButton.style.color = COLORS.TEXT_MUTED;
-  dashboardButton.style.border = 'none';
-  dashboardButton.style.borderRadius = 'var(--radius-md)';
-  dashboardButton.style.cursor = 'pointer';
-  dashboardButton.style.fontSize = 'var(--font-size-base)';
-  dashboardButton.style.fontWeight = '500';
+  dashboardButton.className = 'btn btn-ghost reports-error-btn--ghost';
   dashboardButton.addEventListener('click', () => Router.navigate('dashboard'));
 
   buttonContainer.appendChild(retryButton);
@@ -210,31 +137,20 @@ export function showErrorState(errorState, customMessage, onRetry) {
  */
 export function showUnsupportedBrowserError(container, missingFeatures) {
   const errorContainer = document.createElement('div');
-  errorContainer.style.display = 'flex';
-  errorContainer.style.flexDirection = 'column';
-  errorContainer.style.alignItems = 'center';
-  errorContainer.style.justifyContent = 'center';
-  errorContainer.style.height = '100vh';
-  errorContainer.style.padding = SPACING.XL;
-  errorContainer.style.textAlign = 'center';
-  errorContainer.style.background = COLORS.SURFACE;
+  errorContainer.className = 'reports-browser-error';
 
   const icon = document.createElement('div');
   icon.textContent = '🌐';
-  icon.style.fontSize = '4rem';
-  icon.style.marginBottom = SPACING.XS;
+  icon.className = 'reports-browser-error-icon';
 
   const title = document.createElement('h2');
   title.textContent = 'Browser Not Supported';
-  title.style.color = COLORS.ERROR;
-  title.style.marginBottom = SPACING.XS;
+  title.className = 'reports-browser-error-title';
 
   const message = document.createElement('div');
   message.textContent =
     "Your browser doesn't support some features required for BlinkBudget to work properly.";
-  message.style.color = COLORS.TEXT_MUTED;
-  message.style.lineHeight = '1.6';
-  message.style.marginBottom = SPACING.XS;
+  message.className = 'reports-browser-error-text';
 
   const featuresList = document.createElement('div');
   // safe-anything:ignore — dynamic values escaped via escapeHtml()
@@ -243,9 +159,7 @@ export function showUnsupportedBrowserError(container, missingFeatures) {
         <strong>Missing features:</strong><br>
         ${missingFeatures.map(f => escapeHtml(f)).join(', ')}
     `;
-  featuresList.style.fontSize = '0.875rem';
-  featuresList.style.color = COLORS.TEXT_MUTED;
-  featuresList.style.marginBottom = SPACING.XS;
+  featuresList.className = 'reports-browser-error-note';
 
   const recommendedBrowsers = document.createElement('div');
   // safe-anything:ignore — static string only
@@ -254,8 +168,7 @@ export function showUnsupportedBrowserError(container, missingFeatures) {
         <strong>Recommended browsers:</strong><br>
         Chrome 70+, Firefox 65+, Safari 12+, Edge 79+
     `;
-  recommendedBrowsers.style.fontSize = '0.875rem';
-  recommendedBrowsers.style.color = COLORS.TEXT_MUTED;
+  recommendedBrowsers.className = 'reports-browser-error-note';
 
   errorContainer.appendChild(icon);
   errorContainer.appendChild(title);
@@ -271,31 +184,20 @@ export function showUnsupportedBrowserError(container, missingFeatures) {
  */
 export function showBrowserWarning(container, limitedFeatures) {
   const warning = document.createElement('div');
-  warning.style.background = WARNING_TINT;
-  warning.style.border = `var(--border-width) solid ${WARNING_BORDER}`;
-  warning.style.borderRadius = 'var(--radius-md)';
-  warning.style.padding = SPACING.MD;
-  warning.style.margin = `${SPACING.XS} 0`;
-  warning.style.fontSize = '0.875rem';
-  warning.style.color = 'var(--color-warning-dark)';
+  warning.className = 'reports-warning';
 
   // safe-anything:ignore — dynamic values escaped via escapeHtml()
   // eslint-disable-next-line local/no-html-sinks -- dynamic values escaped via escapeHtml()
   warning.innerHTML = `
-        ⚠️ <strong>Limited Browser Support:</strong> 
-        Some advanced features may not work properly. 
+        ⚠️ <strong>Limited Browser Support:</strong>
+        Some advanced features may not work properly.
         Missing: ${limitedFeatures.map(f => escapeHtml(f)).join(', ')}
     `;
 
   // Add close button
   const closeBtn = document.createElement('button');
   closeBtn.textContent = '×';
-  closeBtn.style.float = 'right';
-  closeBtn.style.background = 'none';
-  closeBtn.style.border = 'none';
-  closeBtn.style.fontSize = '1.2rem';
-  closeBtn.style.cursor = 'pointer';
-  closeBtn.style.color = 'var(--color-warning-dark)';
+  closeBtn.className = 'reports-warning-close';
   closeBtn.addEventListener('click', () => warning.remove());
 
   warning.appendChild(closeBtn);
@@ -308,29 +210,14 @@ export function showBrowserWarning(container, limitedFeatures) {
 export function showPerformanceWarning(container, processingTime) {
   const closeBtn = dom.button({
     textContent: '×',
-    style: {
-      float: 'right',
-      background: 'none',
-      border: 'none',
-      fontSize: '1.5rem',
-      cursor: 'pointer',
-      color: 'var(--color-warning-dark)',
-    },
+    className: 'reports-warning-close',
   });
 
   const warning = dom.div({
-    style: {
-      background: WARNING_TINT,
-      border: `var(--border-width) solid ${WARNING_BORDER}`,
-      borderRadius: 'var(--radius-md)',
-      padding: SPACING.MD,
-      margin: `${SPACING.XS} 0`,
-      fontSize: '0.875rem',
-      color: 'var(--color-warning-dark)',
-    },
+    className: 'reports-warning',
     innerHTML: `
-            ⏱️ <strong>Performance Notice:</strong> 
-            Report loading took ${(processingTime / 1000).toFixed(1)} seconds. 
+            ⏱️ <strong>Performance Notice:</strong>
+            Report loading took ${(processingTime / 1000).toFixed(1)} seconds.
             Consider reducing the time period or clearing old data for better performance.
         `,
     children: [closeBtn],
@@ -360,30 +247,15 @@ export function showPerformanceWarning(container, processingTime) {
 export function showChartRenderingWarning(container, failedCharts) {
   const closeBtn = dom.button({
     textContent: '×',
-    style: {
-      float: 'right',
-      background: 'none',
-      border: 'none',
-      fontSize: '1.2rem',
-      cursor: 'pointer',
-      color: 'var(--color-error)',
-    },
+    className: 'reports-warning-close',
   });
 
   const failedChartNames = failedCharts.map(chart => chart.name).join(', ');
   const warning = dom.div({
-    style: {
-      background: ERROR_TINT,
-      border: `var(--border-width) solid ${ERROR_BORDER}`,
-      borderRadius: 'var(--radius-md)',
-      padding: SPACING.MD,
-      margin: `${SPACING.XS} 0`,
-      fontSize: '0.875rem',
-      color: 'var(--color-error)',
-    },
+    className: 'reports-warning reports-warning--error',
     innerHTML: `
-            ⚠️ <strong>Chart Rendering Issues:</strong> 
-            Some charts couldn't be displayed (${escapeHtml(failedChartNames)}). 
+            ⚠️ <strong>Chart Rendering Issues:</strong>
+            Some charts couldn't be displayed (${escapeHtml(failedChartNames)}).
             Fallback displays are shown instead. Try refreshing the page if the issue persists.
         `,
     children: [closeBtn],

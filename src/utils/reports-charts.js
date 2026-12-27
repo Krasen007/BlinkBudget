@@ -4,7 +4,7 @@
  * Chart creation and rendering functions for reports view.
  */
 
-import { COLORS, SPACING, DIMENSIONS, CATEGORY_COLORS } from './constants.js';
+import { COLORS, CATEGORY_COLORS } from './constants.js';
 import { getChartColors } from '../core/chart-config.js';
 import { formatCurrency } from './financial-planning-helpers.js';
 import { Router } from '../core/router.js';
@@ -92,11 +92,9 @@ function computeCategoryPercentages(chart, datasetIndex, dataIndex) {
   };
 }
 
-function setCategoryDetailsMessage(container, text, fontSize = '0.9em') {
+function setCategoryDetailsMessage(container, text, extraClass = '') {
   const message = document.createElement('div');
-  message.style.textAlign = 'center';
-  message.style.color = 'var(--color-text-muted)';
-  message.style.fontSize = fontSize;
+  message.className = `chart-details-message${extraClass ? ` ${extraClass}` : ''}`;
   message.textContent = text;
   container.replaceChildren(message);
 }
@@ -146,29 +144,20 @@ function createCategoryTooltipConfig(detailsContainer) {
         const formattedValue = formatCurrency(value);
 
         const detailsRow = document.createElement('div');
-        detailsRow.style.display = 'flex';
-        detailsRow.style.justifyContent = 'space-between';
-        detailsRow.style.alignItems = 'center';
+        detailsRow.className = 'chart-tip-row';
 
         const categoryLabel = document.createElement('span');
-        categoryLabel.style.fontWeight = '600';
-        categoryLabel.style.color = 'var(--color-text-main)';
+        categoryLabel.className = 'chart-tip-label';
         categoryLabel.textContent = label;
 
         const categoryValue = document.createElement('span');
-        categoryValue.style.fontWeight = 'bold';
-        categoryValue.style.color = 'var(--color-primary)';
+        categoryValue.className = 'chart-tip-value';
         categoryValue.textContent = formattedValue;
 
         detailsRow.append(categoryLabel, categoryValue);
 
         const percentageRow = document.createElement('div');
-        percentageRow.style.display = 'flex';
-        percentageRow.style.justifyContent = 'space-between';
-        percentageRow.style.alignItems = 'center';
-        percentageRow.style.marginTop = SPACING.XS;
-        percentageRow.style.fontSize = '0.85em';
-        percentageRow.style.color = 'var(--color-text-muted)';
+        percentageRow.className = 'chart-tip-subrow';
 
         const percentageLabel = document.createElement('span');
         percentageLabel.textContent = 'Percentage';
@@ -176,19 +165,18 @@ function createCategoryTooltipConfig(detailsContainer) {
 
         if (hasHiddenCategories) {
           const originalValue = document.createElement('span');
+          originalValue.className = 'chart-tip-dim';
           originalValue.title = 'Original percentage (all categories)';
-          originalValue.style.opacity = '0.7';
           originalValue.textContent = `${originalPercentage}%`;
 
           const separator = document.createElement('span');
+          separator.className = 'chart-tip-sep';
           separator.setAttribute('aria-hidden', 'true');
-          separator.style.margin = `0 ${SPACING.XS}`;
           separator.textContent = '→';
 
           const visibleValue = document.createElement('span');
+          visibleValue.className = 'chart-tip-strong';
           visibleValue.title = 'Percentage of visible categories';
-          visibleValue.style.fontWeight = '600';
-          visibleValue.style.color = 'var(--color-primary)';
           visibleValue.textContent = `${visiblePercentage}%`;
           percentageValue.append(originalValue, separator, visibleValue);
         } else {
@@ -227,47 +215,41 @@ function createCategoryTooltipConfig(detailsContainer) {
 const createClickableStat = ({
   label,
   formattedValue,
-  color,
+  tone = 'primary',
+  size = 'lg',
   align = null,
-  labelMargin = SPACING.XXS,
-  valueSize = '1.25rem',
   ariaLabel,
   title,
   onClick,
 }) => {
   const container = document.createElement('div');
+  container.className = [
+    'chart-stat',
+    align === 'flex-start' && 'chart-stat--align-start',
+    align === 'flex-end' && 'chart-stat--align-end',
+    size === 'md' && 'chart-stat--md',
+  ]
+    .filter(Boolean)
+    .join(' ');
   container.setAttribute('role', 'button');
   container.setAttribute('tabindex', '0');
   container.setAttribute('aria-label', ariaLabel);
-  if (align) {
-    container.style.display = 'flex';
-    container.style.flexDirection = 'column';
-    container.style.alignItems = align;
-  }
-  container.style.cursor = 'pointer';
-  container.style.transition = 'opacity 0.2s ease';
   container.title = title;
 
   const labelEl = document.createElement('div');
+  labelEl.className = 'chart-stat-label';
   labelEl.textContent = label;
-  labelEl.style.fontSize = '0.875rem';
-  labelEl.style.color = COLORS.TEXT_MUTED;
-  labelEl.style.marginBottom = labelMargin;
   container.appendChild(labelEl);
 
+  const STAT_TONE_CLASSES = {
+    income: 'chart-stat-value--income',
+    primary: 'chart-stat-value--primary',
+    error: 'chart-stat-value--error',
+  };
   const valueEl = document.createElement('div');
+  valueEl.className = `chart-stat-value ${STAT_TONE_CLASSES[tone] || STAT_TONE_CLASSES.primary}`;
   valueEl.textContent = formattedValue;
-  valueEl.style.fontSize = valueSize;
-  valueEl.style.fontWeight = 'bold';
-  valueEl.style.color = color;
   container.appendChild(valueEl);
-
-  container.addEventListener('mouseenter', () => {
-    container.style.opacity = '0.7';
-  });
-  container.addEventListener('mouseleave', () => {
-    container.style.opacity = '1';
-  });
 
   container.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -293,20 +275,13 @@ export async function createCategoryBreakdownChart(
   const section = document.createElement('div');
   section.className = 'chart-section category-breakdown-section';
   section.setAttribute('data-chart-type', 'category-breakdown');
-  section.style.background = COLORS.SURFACE;
-  section.style.borderRadius = 'var(--radius-lg)';
-  section.style.padding = SPACING.MD;
 
   const header = document.createElement('div');
-  header.style.display = 'flex';
-  header.style.justifyContent = 'space-between';
-  header.style.alignItems = 'center';
-  header.style.marginBottom = SPACING.XS;
+  header.className = 'chart-breakdown-header';
 
   const title = document.createElement('h3');
   title.textContent = 'Spending by Category';
-  title.style.margin = '0';
-  title.style.color = COLORS.TEXT_MAIN;
+  title.className = 'chart-breakdown-title';
 
   // Prepare chart data first — pie slices need non-negative values, so only
   // positive-net categories go in the chart (refunds still show in Explore
@@ -318,12 +293,7 @@ export async function createCategoryBreakdownChart(
     .sort((a, b) => b.amount - a.amount);
 
   const totalsContainer = document.createElement('div');
-  totalsContainer.style.display = 'flex';
-  totalsContainer.style.flexDirection = 'row';
-  totalsContainer.style.alignItems = 'flex-end';
-  totalsContainer.style.justifyContent = 'space-between';
-  totalsContainer.style.gap = SPACING.MD;
-  totalsContainer.style.textAlign = 'right';
+  totalsContainer.className = 'chart-totals-row';
 
   const totalIncome = currentData.incomeVsExpenses?.totalIncome || 0;
   const totalSpent = allCategories.reduce((sum, cat) => sum + cat.amount, 0);
@@ -337,7 +307,7 @@ export async function createCategoryBreakdownChart(
   const totalIncomeContainer = createClickableStat({
     label: 'Total Income',
     formattedValue: formatCurrency(totalIncome),
-    color: COLORS.INCOME_COLOR,
+    tone: 'income',
     align: 'flex-start',
     ariaLabel: 'Filter dashboard by income transactions',
     title: 'Click to filter dashboard by income transactions',
@@ -353,7 +323,7 @@ export async function createCategoryBreakdownChart(
   const totalSpentContainer = createClickableStat({
     label: 'Total Spent',
     formattedValue: formatCurrency(totalSpent),
-    color: COLORS.PRIMARY,
+    tone: 'primary',
     align: 'flex-end',
     ariaLabel: 'Filter dashboard to the selected period (includes refunds)',
     title: 'Click to filter dashboard to this period (includes refunds)',
@@ -369,27 +339,18 @@ export async function createCategoryBreakdownChart(
 
   // Chart container - fixed height
   const chartDiv = document.createElement('div');
-  chartDiv.style.position = 'relative';
-  chartDiv.style.width = '100%';
+  chartDiv.className = 'category-chart-plot';
 
   const canvas = document.createElement('canvas');
   canvas.id = 'category-breakdown-chart';
-  canvas.style.maxHeight = '100%';
   chartDiv.appendChild(canvas);
 
   section.appendChild(chartDiv);
 
   // Mobile details container (fixed text below chart)
   const detailsContainer = document.createElement('div');
-  detailsContainer.className = 'chart-mobile-details';
-  detailsContainer.style.background = 'var(--color-background)';
-  detailsContainer.style.borderRadius = 'var(--radius-md)';
-  detailsContainer.style.padding = `${SPACING.XS} ${SPACING.MD}`; // Compact padding
-  detailsContainer.style.marginTop = SPACING.XS;
-  detailsContainer.style.display = 'block'; // Always visible
-  detailsContainer.style.overflow = 'auto'; // Allow scrolling if needed
-  detailsContainer.style.width = '100%';
-  detailsContainer.style.boxSizing = 'border-box';
+  detailsContainer.className =
+    'chart-mobile-details chart-mobile-details--compact';
 
   // Add default instruction text
   const initialAction = window.innerWidth < 768 ? 'Tap' : 'Hover';
@@ -413,9 +374,6 @@ export async function createCategoryBreakdownChart(
     ],
   };
 
-  chartDiv.style.height = DIMENSIONS.CHART_HEIGHT_PIE; // More compact to avoid empty space
-  chartDiv.style.marginBottom = SPACING.XS;
-
   const currentChart = await chartRenderer.createDoughnutChart(
     canvas,
     chartData,
@@ -437,12 +395,7 @@ export async function createCategoryBreakdownChart(
   );
 
   const legendContainer = document.createElement('div');
-  legendContainer.className = 'chartjs-legend';
-  legendContainer.style.marginTop = SPACING.XS;
-  legendContainer.style.display = 'flex';
-  legendContainer.style.flexWrap = 'wrap';
-  legendContainer.style.justifyContent = 'center';
-  legendContainer.style.gap = SPACING.XS;
+  legendContainer.className = 'chartjs-legend chart-legend';
 
   const labels = chartData.labels;
   const datasets = chartData.datasets[0];
@@ -474,33 +427,29 @@ export async function createCategoryBreakdownChart(
       const visiblePercentage =
         visibleTotal > 0 ? ((val / visibleTotal) * 100).toFixed(1) : '0.0';
 
-      item.style.opacity = isVis ? '1' : '0.4';
-      item.style.textDecoration = isVis ? 'none' : 'line-through';
+      item.classList.toggle('legend-item--hidden', !isVis);
 
       const categoryLabel = document.createElement('span');
-      categoryLabel.style.color = 'var(--color-text-main)';
-      categoryLabel.style.fontWeight = '500';
+      categoryLabel.className = 'legend-cat';
       categoryLabel.textContent = labels[index];
 
       const percentageLabel = document.createElement('span');
-      percentageLabel.style.color = 'var(--color-text-muted)';
-      percentageLabel.style.opacity = '0.8';
+      percentageLabel.className = 'legend-pct';
 
       if (hiddenCount > 0 && isVis) {
         const originalValue = document.createElement('span');
+        originalValue.className = 'chart-tip-dim';
         originalValue.title = 'Original percentage';
-        originalValue.style.opacity = '0.7';
         originalValue.textContent = `${originalPercentage}%`;
 
         const separator = document.createElement('span');
+        separator.className = 'chart-tip-sep';
         separator.setAttribute('aria-hidden', 'true');
-        separator.style.margin = `0 ${SPACING.XS}`;
         separator.textContent = '→';
 
         const visibleValue = document.createElement('span');
+        visibleValue.className = 'chart-tip-strong';
         visibleValue.title = 'Recalculated percentage';
-        visibleValue.style.fontWeight = '600';
-        visibleValue.style.color = 'var(--color-primary)';
         visibleValue.textContent = `${visiblePercentage}%`;
         percentageLabel.append(originalValue, separator, visibleValue);
       } else {
@@ -530,9 +479,7 @@ export async function createCategoryBreakdownChart(
     if (detailsContainer && !detailsContainer._isHovered) {
       if (hiddenCount > 0) {
         const message = document.createElement('div');
-        message.style.textAlign = 'center';
-        message.style.color = 'var(--color-text-muted)';
-        message.style.fontSize = '0.85em';
+        message.className = 'chart-details-message chart-details-message--sm';
         message.append(
           document.createTextNode(
             `${hiddenCount} category excluded. Recalculated visible total: `
@@ -540,7 +487,7 @@ export async function createCategoryBreakdownChart(
         );
 
         const visibleTotalValue = document.createElement('strong');
-        visibleTotalValue.style.color = 'var(--color-primary)';
+        visibleTotalValue.className = 'chart-details-highlight';
         visibleTotalValue.textContent = formatCurrency(visibleTotal);
         message.append(
           visibleTotalValue,
@@ -576,32 +523,19 @@ export async function createCategoryBreakdownChart(
     item.setAttribute('role', 'button');
     item.setAttribute('tabindex', '0');
     item.setAttribute('aria-label', `Toggle visibility for ${label}`);
-    item.style.display = 'flex';
-    item.style.alignItems = 'center';
-    item.style.gap = SPACING.SM;
-    item.style.padding = DIMENSIONS.LEGEND_ITEM_PADDING;
-    item.style.background =
-      'color-mix(in srgb, var(--color-text-main) 5%, transparent)';
-    item.style.borderRadius = 'var(--radius-md)';
-    item.style.cursor = 'pointer';
-    item.style.fontSize = '0.8125rem';
-    item.style.transition = 'all 0.2s ease';
 
     const colorBox = document.createElement('span');
-    colorBox.style.width = DIMENSIONS.LEGEND_SWATCH_SIZE;
-    colorBox.style.height = DIMENSIONS.LEGEND_SWATCH_SIZE;
-    colorBox.style.borderRadius = '50%';
+    colorBox.className = 'legend-swatch';
+    // Category color is data-driven — stays inline.
     colorBox.style.backgroundColor = datasets.backgroundColor[i];
 
     const text = document.createElement('span');
     const labelText = document.createElement('span');
-    labelText.style.color = 'var(--color-text-main)';
-    labelText.style.fontWeight = '500';
+    labelText.className = 'legend-cat';
     labelText.textContent = label;
 
     const percentageText = document.createElement('span');
-    percentageText.style.color = 'var(--color-text-muted)';
-    percentageText.style.opacity = '0.8';
+    percentageText.className = 'legend-pct';
     percentageText.textContent = `${percentage}%`;
     text.append(labelText, document.createTextNode(' '), percentageText);
 
@@ -650,24 +584,10 @@ export async function createIncomeExpenseChart(chartRenderer, currentData) {
   const section = document.createElement('div');
   section.className = 'chart-section income-expense-section';
   section.setAttribute('data-chart-type', 'income-expense');
-  section.style.background = COLORS.SURFACE;
-  section.style.borderRadius = 'var(--radius-lg)';
-  section.style.padding = SPACING.MD;
-  section.style.marginBottom = '0 !important';
-  section.style.paddingBottom = `calc(${SPACING.MD}) !important`;
-  section.style.position = 'relative';
-  // eslint-disable-next-line local/no-raw-style-values -- local stacking above sibling chart sections has no token; reusing a layer token would change chart overlap order
-  section.style.zIndex = '2';
-  section.style.display = 'block';
-  section.style.width = '100%';
-  section.style.boxSizing = 'border-box';
-  section.style.contain = 'layout';
-  section.style.overflow = 'visible';
 
   const title = document.createElement('h3');
   title.textContent = 'Income vs Expenses';
-  title.style.margin = `0 0 ${SPACING.MD} 0`;
-  title.style.color = COLORS.TEXT_MAIN;
+  title.className = 'income-expense-title';
   section.appendChild(title);
 
   // Prepare chart data first
@@ -675,13 +595,7 @@ export async function createIncomeExpenseChart(chartRenderer, currentData) {
 
   // Create details content as part of the section
   const detailsContent = document.createElement('div');
-  detailsContent.style.display = 'grid';
-  detailsContent.style.gridTemplateColumns =
-    // eslint-disable-next-line local/no-raw-style-values -- 150px grid minmax has no design token; snapping would be a design change
-    'repeat(auto-fit, minmax(150px, 1fr))';
-  detailsContent.style.gap = SPACING.XS;
-  detailsContent.style.textAlign = 'center';
-  detailsContent.style.marginBottom = SPACING.XS;
+  detailsContent.className = 'income-expense-details';
 
   const savePeriodAndGoIncome = () => {
     NavigationState.saveDashboardTypeFilter('income');
@@ -703,9 +617,8 @@ export async function createIncomeExpenseChart(chartRenderer, currentData) {
   const incomeDiv = createClickableStat({
     label: 'Income',
     formattedValue: formatCurrency(incomeExpenseData.totalIncome),
-    color: COLORS.INCOME_COLOR,
-    labelMargin: SPACING.XS,
-    valueSize: '1.125rem',
+    tone: 'income',
+    size: 'md',
     ariaLabel: 'Filter dashboard by income transactions',
     title: 'Click to filter dashboard by income transactions',
     onClick: savePeriodAndGoIncome,
@@ -717,9 +630,8 @@ export async function createIncomeExpenseChart(chartRenderer, currentData) {
   const expensesDiv = createClickableStat({
     label: 'Expenses',
     formattedValue: formatCurrency(incomeExpenseData.totalExpenses),
-    color: 'var(--color-error)',
-    labelMargin: SPACING.XS,
-    valueSize: '1.125rem',
+    tone: 'error',
+    size: 'md',
     ariaLabel: 'Filter dashboard to the selected period (includes refunds)',
     title: 'Click to filter dashboard to this period (includes refunds)',
     onClick: savePeriodAndGoExpenses,
@@ -731,19 +643,16 @@ export async function createIncomeExpenseChart(chartRenderer, currentData) {
   const netBalanceDiv = document.createElement('div');
   const netBalanceLabel = document.createElement('div');
   netBalanceLabel.textContent = 'Net Balance';
-  netBalanceLabel.style.fontSize = '0.875rem';
-  netBalanceLabel.style.color = 'var(--color-text-muted)';
-  netBalanceLabel.style.marginBottom = SPACING.XS;
+  netBalanceLabel.className = 'income-expense-net-label';
   netBalanceDiv.appendChild(netBalanceLabel);
 
   const netBalanceValue = document.createElement('div');
   netBalanceValue.textContent = formatCurrency(incomeExpenseData.netBalance);
-  netBalanceValue.style.fontSize = '1.125rem';
-  netBalanceValue.style.fontWeight = 'bold';
-  netBalanceValue.style.color =
+  netBalanceValue.className = `income-expense-net-value ${
     incomeExpenseData.netBalance >= 0
-      ? COLORS.INCOME_COLOR
-      : 'var(--color-error)';
+      ? 'income-expense-net-value--positive'
+      : 'income-expense-net-value--negative'
+  }`;
   netBalanceDiv.appendChild(netBalanceValue);
 
   detailsContent.appendChild(netBalanceDiv);
@@ -751,19 +660,10 @@ export async function createIncomeExpenseChart(chartRenderer, currentData) {
   section.appendChild(detailsContent);
 
   const chartDiv = document.createElement('div');
-  chartDiv.style.position = 'relative';
-  chartDiv.style.width = '100%';
-  chartDiv.style.marginBottom = '0';
-  chartDiv.style.padding = SPACING.SM;
-  chartDiv.style.boxSizing = 'border-box';
-  chartDiv.style.overflow = 'visible';
+  chartDiv.className = 'income-expense-chart';
 
   const canvas = document.createElement('canvas');
   canvas.id = 'income-expense-chart';
-  canvas.style.width = '100%';
-  canvas.style.height = DIMENSIONS.CHART_HEIGHT_BAR;
-  canvas.style.maxWidth = '100%';
-  canvas.style.display = 'block';
   chartDiv.appendChild(canvas);
   section.appendChild(chartDiv);
 

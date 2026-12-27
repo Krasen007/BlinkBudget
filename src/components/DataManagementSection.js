@@ -8,12 +8,6 @@ import { IntegrityReport } from './IntegrityReport.js';
 import { DateInput } from './DateInput.js';
 import { TransactionService } from '../core/transaction-service.js';
 import {
-  COLORS,
-  SPACING,
-  TOUCH_TARGETS,
-  FONT_SIZES,
-} from '../utils/constants.js';
-import {
   getFirstDayOfMonthISO,
   getTodayISO,
   formatDateForDisplay,
@@ -21,9 +15,6 @@ import {
 import { showWarningToast } from '../utils/toast-notifications.js';
 import { loadMobileAlert } from '../utils/mobile-alert.js';
 import { safeJsonParse } from '../utils/security-utils.js';
-
-// Subtle white wash behind colored action buttons; no design token matches this alpha
-const SUBTLE_BUTTON_BG = 'rgba(255, 255, 255, 0.05)';
 
 async function loadMobileAlertWithFallback() {
   try {
@@ -42,39 +33,23 @@ async function loadMobileAlertWithFallback() {
 
 export const DataManagementSection = () => {
   const section = document.createElement('div');
-  section.className = 'card mobile-settings-card';
-  section.style.marginBottom = SPACING.LG;
+  section.className = 'card mobile-settings-card data-mgmt-section';
 
   const title = document.createElement('h3');
   title.textContent = 'Data Management';
   title.className = 'mobile-settings-title';
-  Object.assign(title.style, {
-    marginBottom: SPACING.MD,
-    fontSize: FONT_SIZES.XL,
-  });
   section.appendChild(title);
 
   const dateRangeContainer = document.createElement('div');
   dateRangeContainer.className = 'mobile-date-range-form';
-  Object.assign(dateRangeContainer.style, {
-    display: 'flex',
-    flexDirection: 'row',
-    gap: SPACING.SM,
-    marginBottom: SPACING.LG,
-  });
 
   const createDateField = (labelText, initialValue, id) => {
     const wrapper = document.createElement('div');
     wrapper.className = 'mobile-date-input-wrapper';
-    wrapper.style.flex = '1';
 
     const dateComp = DateInput({
       value: initialValue,
       showLabel: false, // We render our own label above
-    });
-    Object.assign(dateComp.style, {
-      width: '100%',
-      marginRight: '0',
     });
 
     const input = dateComp.querySelector('input[type="date"]'); // Get internal input for value access
@@ -89,13 +64,6 @@ export const DataManagementSection = () => {
     const lbl = document.createElement('label');
     lbl.textContent = labelText;
     lbl.htmlFor = id;
-    Object.assign(lbl.style, {
-      display: 'block',
-      fontSize: FONT_SIZES.SM,
-      fontWeight: '500',
-      color: 'var(--color-text-muted)',
-      marginBottom: SPACING.XS,
-    });
 
     wrapper.appendChild(lbl);
     wrapper.appendChild(dateComp);
@@ -157,27 +125,18 @@ export const DataManagementSection = () => {
     },
   });
   exportBtn.className += ' touch-target mobile-form-button';
-  Object.assign(exportBtn.style, {
-    width: '100%',
-    minHeight: TOUCH_TARGETS.MIN_HEIGHT,
-    padding: SPACING.MD,
-    fontSize: FONT_SIZES.BASE,
-  });
 
   section.appendChild(dateRangeContainer);
   section.appendChild(exportBtn);
 
   // Emergency Recovery Section
   const emergencyDivider = document.createElement('div');
-  emergencyDivider.style.margin = `${SPACING.LG} 0`;
-  emergencyDivider.style.borderTop = `var(--border-width) solid ${COLORS.BORDER}`;
+  emergencyDivider.className = 'data-mgmt-divider';
   section.appendChild(emergencyDivider);
 
   const emergencyTitle = document.createElement('h4');
   emergencyTitle.textContent = 'Recovery & Fail-safe';
-  emergencyTitle.style.marginBottom = SPACING.SM;
-  emergencyTitle.style.fontSize = FONT_SIZES.MD;
-  emergencyTitle.style.color = 'var(--color-primary-light)';
+  emergencyTitle.className = 'data-mgmt-emergency-title';
   section.appendChild(emergencyTitle);
 
   const emergencyBtn = ButtonComponent({
@@ -228,21 +187,13 @@ export const DataManagementSection = () => {
     },
   });
 
-  emergencyBtn.className += ' touch-target mobile-form-button';
-  Object.assign(emergencyBtn.style, {
-    width: '100%',
-    minHeight: TOUCH_TARGETS.MIN_HEIGHT,
-    padding: SPACING.MD,
-    fontSize: FONT_SIZES.BASE,
-    borderColor: 'var(--color-primary)',
-    color: 'var(--color-primary-light)',
-    background: SUBTLE_BUTTON_BG,
-  });
+  emergencyBtn.className +=
+    ' touch-target mobile-form-button data-mgmt-btn--primary';
 
   section.appendChild(emergencyBtn);
 
   const spacing = document.createElement('div');
-  spacing.style.marginBottom = SPACING.SM;
+  spacing.className = 'data-mgmt-spacer';
   section.appendChild(spacing);
 
   const integrityBtn = ButtonComponent({
@@ -293,21 +244,13 @@ export const DataManagementSection = () => {
     },
   });
 
-  integrityBtn.className += ' touch-target mobile-form-button';
-  Object.assign(integrityBtn.style, {
-    width: '100%',
-    minHeight: TOUCH_TARGETS.MIN_HEIGHT,
-    padding: SPACING.MD,
-    fontSize: FONT_SIZES.BASE,
-    borderColor: 'var(--color-success)',
-    color: 'var(--color-success-light)',
-    background: SUBTLE_BUTTON_BG,
-  });
+  integrityBtn.className +=
+    ' touch-target mobile-form-button data-mgmt-btn--success';
 
   section.appendChild(integrityBtn);
 
   const spacing2 = document.createElement('div');
-  spacing2.style.marginBottom = SPACING.SM;
+  spacing2.className = 'data-mgmt-spacer';
   section.appendChild(spacing2);
 
   const cleanupBtn = ButtonComponent({
@@ -356,21 +299,13 @@ export const DataManagementSection = () => {
     },
   });
 
-  cleanupBtn.className += ' touch-target mobile-form-button';
-  Object.assign(cleanupBtn.style, {
-    width: '100%',
-    minHeight: TOUCH_TARGETS.MIN_HEIGHT,
-    padding: SPACING.MD,
-    fontSize: FONT_SIZES.BASE,
-    borderColor: 'var(--color-warning)',
-    color: 'var(--color-warning)',
-    background: SUBTLE_BUTTON_BG,
-  });
+  cleanupBtn.className +=
+    ' touch-target mobile-form-button data-mgmt-btn--warning';
 
   section.appendChild(cleanupBtn);
 
   const spacing3 = document.createElement('div');
-  spacing3.style.marginBottom = SPACING.SM;
+  spacing3.className = 'data-mgmt-spacer';
   section.appendChild(spacing3);
 
   const recoveryBtn = ButtonComponent({
@@ -424,21 +359,13 @@ export const DataManagementSection = () => {
     },
   });
 
-  recoveryBtn.className += ' touch-target mobile-form-button';
-  Object.assign(recoveryBtn.style, {
-    width: '100%',
-    minHeight: TOUCH_TARGETS.MIN_HEIGHT,
-    padding: SPACING.MD,
-    fontSize: FONT_SIZES.BASE,
-    borderColor: 'var(--color-error)',
-    color: 'var(--color-error-light)',
-    background: SUBTLE_BUTTON_BG,
-  });
+  recoveryBtn.className +=
+    ' touch-target mobile-form-button data-mgmt-btn--error';
 
   section.appendChild(recoveryBtn);
 
   const spacing4 = document.createElement('div');
-  spacing4.style.marginBottom = SPACING.SM;
+  spacing4.className = 'data-mgmt-spacer';
   section.appendChild(spacing4);
 
   const restoreBtn = ButtonComponent({
@@ -510,16 +437,8 @@ export const DataManagementSection = () => {
     },
   });
 
-  restoreBtn.className += ' touch-target mobile-form-button';
-  Object.assign(restoreBtn.style, {
-    width: '100%',
-    minHeight: TOUCH_TARGETS.MIN_HEIGHT,
-    padding: SPACING.MD,
-    fontSize: FONT_SIZES.BASE,
-    borderColor: 'var(--color-info)',
-    color: 'var(--color-info)',
-    background: SUBTLE_BUTTON_BG,
-  });
+  restoreBtn.className +=
+    ' touch-target mobile-form-button data-mgmt-btn--info';
 
   section.appendChild(restoreBtn);
 

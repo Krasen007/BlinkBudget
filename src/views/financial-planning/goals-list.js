@@ -1,5 +1,4 @@
 import { createEnhancedEmptyState } from '../../utils/enhanced-empty-states.js';
-import { COLORS, SPACING } from '../../utils/constants.js';
 import { createGoalProgressChart } from '../../utils/financial-planning-charts.js';
 import { safeParseDate } from '../../utils/financial-planning-helpers.js';
 import { refreshChart } from '../../utils/chart-refresh-helper.js';
@@ -20,7 +19,6 @@ export function createGoalsList(
 ) {
   const goalsList = document.createElement('div');
   goalsList.className = 'goal-list';
-  goalsList.style.marginTop = SPACING.MD;
 
   async function refreshGoalsList() {
     goalsList.innerHTML = '';
@@ -37,11 +35,7 @@ export function createGoalsList(
       }
 
       const ul = document.createElement('ul');
-      ul.style.listStyle = 'none';
-      ul.style.padding = '0';
-      ul.style.margin = '0';
-      ul.style.display = 'grid';
-      ul.style.gap = SPACING.SM;
+      ul.className = 'goal-list-items';
 
       items.forEach(goal => {
         const isInverted = !!goal.inverted;
@@ -61,50 +55,30 @@ export function createGoalsList(
 
         const li = document.createElement('li');
         li.className = `goal-item ${isCompleted ? 'completed' : 'in-progress'} ${isOverdue ? 'overdue' : ''}`;
-        li.style.display = 'flex';
-        li.style.flexDirection = 'column';
-        li.style.gap = SPACING.SM;
-        li.style.padding = SPACING.MD;
-        li.style.background = COLORS.SURFACE;
-        li.style.borderRadius = 'var(--radius-md)';
-        li.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
 
         const topRow = document.createElement('div');
-        topRow.style.display = 'flex';
-        topRow.style.justifyContent = 'space-between';
-        topRow.style.alignItems = 'center';
+        topRow.className = 'goal-item-top';
 
         const left = document.createElement('div');
-        left.style.display = 'flex';
-        left.style.flexDirection = 'column';
+        left.className = 'goal-item-main';
 
         const titleContainer = document.createElement('div');
-        titleContainer.style.display = 'flex';
-        titleContainer.style.alignItems = 'center';
-        titleContainer.style.gap = SPACING.SM;
+        titleContainer.className = 'goal-item-title-row';
 
         const title = document.createElement('div');
         title.className = 'goal-name';
         title.textContent = goal.name;
-        title.style.fontWeight = '600';
         titleContainer.appendChild(title);
 
         if (isOverdue) {
           const warningBadge = document.createElement('span');
           warningBadge.className = 'warning-badge';
           warningBadge.textContent = 'Overdue';
-          warningBadge.style.background = COLORS.ERROR;
-          warningBadge.style.color = 'var(--color-text-on-primary)';
-          warningBadge.style.fontSize = '0.7rem';
-          warningBadge.style.padding = `${SPACING.XXS} ${SPACING.XS}`;
-          warningBadge.style.borderRadius = 'var(--radius-sm)';
           titleContainer.appendChild(warningBadge);
         }
 
         const meta = document.createElement('div');
         meta.className = 'goal-meta';
-        meta.style.fontSize = '0.9rem';
-        meta.style.color = COLORS.TEXT_MUTED;
 
         const currentFormatted = new Intl.NumberFormat('en-US', {
           style: 'currency',
@@ -139,8 +113,6 @@ export function createGoalsList(
         fundingNote.className = 'goal-funding-note';
         fundingNote.textContent =
           'Manual balance; not linked to account balances or transactions.';
-        fundingNote.style.fontSize = '0.75rem';
-        fundingNote.style.color = COLORS.TEXT_MUTED;
         left.appendChild(fundingNote);
 
         const diffTime = targetDate - new Date();
@@ -148,8 +120,6 @@ export function createGoalsList(
         if (!isCompleted && diffMonths > 0) {
           const timeRem = document.createElement('div');
           timeRem.className = 'time-remaining';
-          timeRem.style.fontSize = '0.8rem';
-          timeRem.style.color = COLORS.PRIMARY;
           timeRem.textContent = `${diffMonths} months remaining`;
           left.appendChild(timeRem);
 
@@ -159,8 +129,6 @@ export function createGoalsList(
           const needed = remaining / diffMonths;
           const monthlyNeeded = document.createElement('div');
           monthlyNeeded.className = 'monthly-savings-needed';
-          monthlyNeeded.style.fontSize = '0.8rem';
-          monthlyNeeded.style.fontWeight = '500';
           monthlyNeeded.textContent = isInverted ? 'Pay ' : 'Need ';
           const neededSpan = document.createElement('span');
           neededSpan.className = 'currency-value';
@@ -174,8 +142,7 @@ export function createGoalsList(
         }
 
         const actions = document.createElement('div');
-        actions.style.display = 'flex';
-        actions.style.gap = SPACING.SM;
+        actions.className = 'goal-item-actions';
 
         const editBtn = document.createElement('button');
         editBtn.textContent = 'Edit';
@@ -193,14 +160,10 @@ export function createGoalsList(
         li.appendChild(topRow);
 
         const progressContainer = document.createElement('div');
-        progressContainer.style.width = '100%';
-        progressContainer.style.marginTop = SPACING.XS;
+        progressContainer.className = 'goal-progress';
 
         const progHeader = document.createElement('div');
-        progHeader.style.display = 'flex';
-        progHeader.style.justifyContent = 'space-between';
-        progHeader.style.fontSize = '0.8rem';
-        progHeader.style.marginBottom = SPACING.XS;
+        progHeader.className = 'goal-progress-header';
 
         const progLabel = document.createElement('span');
         progLabel.textContent = isInverted ? 'Remaining' : 'Progress';
@@ -213,21 +176,18 @@ export function createGoalsList(
         progressContainer.appendChild(progHeader);
 
         const progBg = document.createElement('div');
-        progBg.className = 'progress-bar-bg';
-        progBg.style.height = SPACING.SM;
-        progBg.style.background = 'var(--color-border)';
-        progBg.style.borderRadius = 'var(--radius-sm)';
-        progBg.style.overflow = 'hidden';
+        progBg.className = 'goal-progress-track';
 
         const progFill = document.createElement('div');
-        progFill.className = 'progress-bar';
-        progFill.style.height = '100%';
-        progFill.style.width = `${Math.min(100, Math.max(0, progress))}%`;
-        progFill.style.background = isCompleted
-          ? COLORS.SUCCESS
+        progFill.className = isCompleted
+          ? 'goal-progress-fill goal-progress-fill--done'
           : isOverdue
-            ? COLORS.ERROR
-            : COLORS.PRIMARY;
+            ? 'goal-progress-fill goal-progress-fill--overdue'
+            : 'goal-progress-fill';
+        progFill.style.setProperty(
+          '--goal-progress-width',
+          `${Math.min(100, Math.max(0, progress))}%`
+        );
 
         progBg.appendChild(progFill);
         progressContainer.appendChild(progBg);
@@ -237,8 +197,7 @@ export function createGoalsList(
         editBtn.addEventListener('click', () => {
           if (li._editing) return;
           li._editing = true;
-          left.style.display = 'none';
-          actions.style.display = 'none';
+          li.classList.add('goal-item--editing');
 
           const form = document.createElement('div');
           form.className = 'goal-edit-form';
@@ -348,9 +307,8 @@ export function createGoalsList(
 
           const cleanupEdit = () => {
             li._editing = false;
+            li.classList.remove('goal-item--editing');
             form.remove();
-            left.style.display = 'flex';
-            actions.style.display = 'flex';
           };
           cancelBtn.addEventListener('click', cleanupEdit);
 

@@ -121,6 +121,7 @@
 .fp-chart-div {
   position: relative;
   margin-bottom: var(--spacing-md);
+  height: 350px; /* DIMENSIONS.CHART_HEIGHT_LINE; no token */
 }
 
 .fp-chart-canvas {
@@ -152,6 +153,7 @@
 .fp-stat-value {
   font-size: var(--font-size-base);
   font-weight: 600;
+  color: var(--fp-stat-color, inherit);
 }
 
 /* Goal details used by createGoalDetails */
@@ -192,6 +194,18 @@
 .fp-progress-text {
   font-weight: 600;
   margin-bottom: var(--spacing-xxs);
+}
+
+.fp-progress-text--high {
+  color: hsl(150, 70%, 45%);
+}
+
+.fp-progress-text--mid {
+  color: hsl(250, 84%, 60%);
+}
+
+.fp-progress-text--low {
+  color: hsl(0, 75%, 60%);
 }
 
 .fp-amounts {
@@ -249,4 +263,1098 @@
 .goal-funding-note {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
+}
+
+.goal-list-items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--spacing-sm);
+}
+
+.goal-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.goal-item-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.goal-item-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.goal-name {
+  font-weight: 600;
+}
+
+.goal-item .warning-badge {
+  background: var(--color-error);
+  color: var(--color-text-on-primary);
+  font-size: 0.7rem;
+  padding: var(--spacing-xxs) var(--spacing-xs);
+  border-radius: var(--radius-sm);
+}
+
+.time-remaining {
+  font-size: 0.8rem;
+  color: var(--color-primary);
+}
+
+.monthly-savings-needed {
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.goal-item-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+/* While the inline edit form is open, the read-only rows step aside */
+.goal-item--editing .goal-item-main,
+.goal-item--editing .goal-item-actions {
+  display: none;
+}
+
+.goal-progress {
+  width: 100%;
+  margin-top: var(--spacing-xs);
+}
+
+.goal-progress-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  margin-bottom: var(--spacing-xs);
+}
+
+.goal-progress-track {
+  height: var(--spacing-sm);
+  background: var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.goal-progress-fill {
+  height: 100%;
+  width: var(--goal-progress-width, 0%);
+  background: var(--color-primary);
+}
+
+.goal-progress-fill--done {
+  background: var(--color-success);
+}
+
+.goal-progress-fill--overdue {
+  background: var(--color-error);
+}
+
+/* =============================================
+   Investments section — src/views/financial-planning/InvestmentsSection.js
+   Holdings list, add-investment form, and per-lot edit form.
+   Grid columns for .investment-lot-header/.investment-lot live in ui.css.
+   ============================================= */
+
+.investments-work-area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.portfolio-stats {
+  display: flex;
+  gap: var(--spacing-md);
+  margin: 0;
+  flex-wrap: wrap;
+}
+
+.portfolio-stats-error {
+  color: var(--color-error);
+}
+
+/* Add-investment form controls */
+.investment-form-controls {
+  display: flex;
+  flex-direction: column;
+  /* Gap only appears when the form is open (hidden children are not flex items) */
+  gap: var(--spacing-md);
+  margin: 0;
+}
+
+.investment-form-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.investment-form {
+  display: none;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.investment-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxs);
+  flex: 1 1 9rem;
+}
+
+.investment-form-field--full {
+  flex: 0 1 auto;
+  width: 100%;
+}
+
+.investment-form-field > label {
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.investment-notes-input {
+  width: 100%;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+/* Holdings list */
+.investment-list {
+  margin: 0;
+}
+
+/* Keep the compact empty state from leaving a large blank band
+   under the Add Investment button. */
+.investment-list > .empty-state {
+  min-height: 0;
+  padding: var(--spacing-lg);
+}
+
+.investment-list-error {
+  color: var(--color-error);
+}
+
+.investment-holdings {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--spacing-xl);
+}
+
+.investment-group {
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.investment-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.investment-summary-left {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxs);
+  min-width: 0;
+}
+
+.investment-symbol-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+.investment-symbol {
+  font-size: 0.95rem;
+}
+
+.investment-lots-badge {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+  background: var(--color-surface-hover);
+  padding: var(--spacing-xxs) var(--spacing-sm);
+  border-radius: var(--radius-md);
+}
+
+.investment-holding-name {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.investment-summary-center {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxs);
+  flex: 1;
+  min-width: 0;
+}
+
+.investment-summary-cost {
+  font-weight: 600;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.investment-summary-total {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.investment-summary-right {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex-shrink: 0;
+}
+
+/* Danger-tinted lot/holding buttons (color only; .btn-ghost owns the rest) */
+.investment-summary .investment-btn-danger,
+.investment-lot-actions .investment-btn-danger {
+  color: var(--color-error);
+}
+
+/* Purchase-lots table */
+.investment-lots {
+  display: grid;
+  gap: 0;
+  overflow-x: auto;
+}
+
+.investment-lot-header {
+  gap: var(--spacing-xs);
+  align-items: center;
+  padding: var(--spacing-xs) var(--spacing-md);
+  background: var(--color-surface-hover);
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.investment-lot-header > div {
+  white-space: nowrap;
+}
+
+.investment-lot-header > div:nth-child(1) {
+  text-align: left;
+}
+
+.investment-lot-header > div:nth-child(n + 2) {
+  text-align: right;
+}
+
+.investment-lot {
+  gap: var(--spacing-xs);
+  align-items: center;
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-bottom: var(--border-width) solid var(--color-border);
+  min-height: 2.25rem;
+}
+
+.investment-lot-date {
+  text-align: left;
+  min-width: 0;
+}
+
+.investment-lot-date-text {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.investment-lot-notes {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+  font-style: italic;
+  margin-top: var(--spacing-xxs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.investment-lot-shares,
+.investment-lot-price,
+.investment-lot-total {
+  font-size: 0.8rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.investment-lot-actions {
+  display: flex;
+  gap: var(--spacing-xxs);
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+/* Per-lot inline edit form */
+.investment-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md) var(--spacing-md);
+  background: var(--color-surface-hover);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.investment-edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxs);
+}
+
+.investment-edit-field > label {
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  margin-bottom: var(--spacing-xxs);
+}
+
+.investment-edit-field input,
+.investment-edit-field textarea {
+  width: 100%;
+  padding: var(--spacing-sm);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  background: var(--color-background);
+  color: var(--color-text-main);
+  box-sizing: border-box;
+}
+
+.investment-edit-field textarea {
+  resize: vertical;
+}
+
+.investment-edit-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.investment-edit-actions .btn {
+  flex: 1;
+}
+
+/* Shared section scaffolding (financial-planning-helpers.js) */
+.financial-planning-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.section-header h2 {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+  font-weight: 600;
+  color: var(--color-text-main);
+}
+
+.section-usage-note {
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+  margin-bottom: var(--spacing-md);
+  line-height: 1.4;
+}
+
+.section-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xl) var(--spacing-lg);
+  background: var(--color-surface);
+  border: var(--border-width-thick) dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+  min-height: 300px;
+}
+
+.section-placeholder-icon {
+  font-size: 3rem;
+  margin-bottom: var(--spacing-md);
+}
+
+.section-placeholder-title {
+  margin: 0;
+  margin-bottom: var(--spacing-sm);
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  color: var(--color-text-main);
+}
+
+.section-placeholder-desc {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  max-width: 400px;
+  line-height: 1.5;
+}
+
+/* Forecast table (forecast-table.js) */
+.forecast-table-container {
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+}
+
+.forecast-table-container > h3 {
+  margin: 0;
+  margin-bottom: var(--spacing-md);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--color-text-main);
+}
+
+.forecast-table-container .section-usage-note {
+  font-size: 0.8rem;
+  margin-bottom: var(--spacing-sm);
+}
+
+.forecast-table {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto auto;
+  gap: var(--spacing-sm) var(--spacing-md);
+  font-size: var(--font-size-sm);
+}
+
+.forecast-table-head {
+  font-weight: 600;
+  color: var(--color-text-muted);
+  padding-bottom: var(--spacing-sm);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.forecast-table-month {
+  padding-top: var(--spacing-sm);
+}
+
+.forecast-table-month--actual {
+  font-weight: 600;
+}
+
+.forecast-table-value {
+  padding-top: var(--spacing-sm);
+  text-align: right;
+  font-weight: 500;
+}
+
+.forecast-table-income {
+  color: var(--color-success);
+}
+
+.forecast-table-expense {
+  color: var(--color-error);
+}
+
+.forecast-table-net {
+  font-weight: 600;
+}
+
+.forecast-table-net--positive {
+  color: var(--color-success);
+}
+
+.forecast-table-net--negative {
+  color: var(--color-error);
+}
+
+.forecast-table-model {
+  padding-top: var(--spacing-sm);
+  text-align: right;
+  font-size: var(--font-size-sm);
+}
+
+.forecast-table-model--actual {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.forecast-table-model--forecast {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+/* StatsCard — reusable planning stat tile */
+.stats-card {
+  padding: var(--spacing-lg);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.stats-card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.stats-card-icon {
+  font-size: var(--font-size-xl);
+}
+
+.stats-card-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.stats-card-value {
+  font-size: 1.75rem;
+  font-weight: bold;
+  color: var(--stats-card-value-color, var(--color-text-main));
+}
+
+.stats-card-subtitle {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.stats-card-help {
+  margin-top: var(--spacing-sm);
+  padding-top: var(--spacing-xs);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.stats-card-help-title {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  margin-bottom: var(--spacing-xs);
+  font-size: 0.825rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.stats-card-help-icon {
+  margin-left: var(--spacing-xs);
+  font-size: 0.5rem;
+  color: var(--color-text-muted);
+  transition: transform var(--transition-normal);
+}
+
+.stats-card-help.is-expanded .stats-card-help-icon {
+  transform: rotate(180deg);
+}
+
+.stats-card-help-details {
+  font-size: 0.825rem;
+  color: var(--color-text-muted);
+  line-height: 1.3;
+}
+
+/* Goal insights text states (GoalsSection) */
+.goal-insights > h4 {
+  margin-top: 0;
+}
+
+.goal-insight-text {
+  font-size: 0.9rem;
+}
+
+.goal-insight-text--empty {
+  color: var(--color-text-muted);
+}
+
+.goal-insight-text--behind {
+  color: var(--color-error);
+}
+
+.goal-insight-text--on-track {
+  color: var(--color-success);
+}
+
+/* Goal recommendations (GoalsSection) */
+.goal-recommendations {
+  margin-top: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--color-border);
+}
+
+.goal-recommendations > h4 {
+  margin-top: 0;
+  margin-bottom: var(--spacing-sm);
+}
+
+.goal-recommendation-card {
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.goal-recommendation-content {
+  flex: 1;
+}
+
+.goal-recommendation-title {
+  font-weight: 600;
+  color: var(--color-text-main);
+}
+
+.goal-recommendation-description {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin-top: var(--spacing-xxs);
+}
+
+.goal-recommendation-btn {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-size: 0.85rem;
+}
+
+/* BudgetSummaryCard — budget health overview tile */
+.budget-summary-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  width: 100%;
+  cursor: pointer;
+  transition:
+    transform var(--transition-normal),
+    box-shadow var(--transition-normal);
+}
+
+.budget-summary-card:focus-visible {
+  outline: var(--focus-width) solid Highlight;
+}
+
+.budget-summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.budget-summary-title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.budget-summary-badge {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.budget-summary-badge--exceeded {
+  background: color-mix(in srgb, var(--color-error) 10%, transparent);
+  color: var(--color-error);
+}
+
+.budget-summary-badge--warning {
+  background: color-mix(in srgb, var(--color-warning) 10%, transparent);
+  color: var(--color-warning);
+}
+
+.budget-summary-badge--ok {
+  background: color-mix(in srgb, var(--color-success) 10%, transparent);
+  color: var(--color-success);
+}
+
+.budget-summary-scale-note {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.budget-summary-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-xs);
+}
+
+.budget-summary-detail-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.budget-summary-detail-value {
+  font-size: var(--font-size-base);
+  font-weight: bold;
+}
+
+.budget-summary-detail-value--success {
+  color: var(--color-success);
+}
+
+.budget-summary-detail-value--error {
+  color: var(--color-error);
+}
+
+/* BudgetProgress — reusable budget utilization bar */
+.budget-progress-container {
+  width: 100%;
+  margin-top: var(--spacing-xs);
+  margin-bottom: var(--spacing-sm);
+}
+
+.budget-progress-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-xs);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.budget-progress-secondary {
+  font-weight: 600;
+}
+
+.budget-progress-secondary--exceeded {
+  color: var(--color-error);
+}
+
+.budget-progress-secondary--warning {
+  color: var(--color-warning);
+}
+
+.budget-progress-track {
+  height: var(--spacing-sm);
+  width: 100%;
+  background: var(--color-border);
+  border-radius: var(--spacing-xs);
+  overflow: hidden;
+  position: relative;
+}
+
+.budget-progress-bar {
+  height: 100%;
+  border-radius: var(--spacing-xs);
+  transition:
+    width 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.budget-progress-bar--exceeded {
+  background: var(--color-error);
+}
+
+.budget-progress-bar--warning {
+  background: var(--color-warning);
+}
+
+.budget-progress-bar--ok {
+  background: var(--color-success);
+}
+
+/* BudgetsSection — category budget management */
+.budgets-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.budgets-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.budgets-list > h3 {
+  margin: 0;
+}
+
+.budgets-empty {
+  padding: var(--spacing-md);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.budget-category-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--color-border);
+  padding: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.budget-category-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.budget-category-name {
+  font-weight: bold;
+}
+
+.budget-category-actions {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.budget-category-actions .btn {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-size: var(--font-size-sm);
+}
+
+.budget-category-actions .budget-category-delete-btn {
+  color: var(--color-error);
+}
+
+.budget-category-hint {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* ForecastCard range line (reuses .stats-card shell) */
+.forecast-card-range {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+  font-style: italic;
+  margin-top: var(--spacing-xxs);
+}
+
+/* Budget suggestions (BudgetSuggestion.js) */
+.budget-suggestions-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.budget-suggestions-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.budget-suggestions-title {
+  margin: 0;
+  font-size: var(--font-size-base);
+}
+
+.budget-suggestion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  background: var(--color-background);
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--color-border);
+  border-left: 4px solid var(--suggestion-accent, var(--color-border));
+}
+
+.budget-suggestion-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.budget-suggestion-category {
+  font-weight: 600;
+  font-size: var(--font-size-base);
+}
+
+.budget-suggestion-dismiss {
+  background: transparent;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  padding: 0 var(--spacing-xs);
+}
+
+.budget-suggestion-dismiss:hover {
+  color: var(--color-text-main);
+}
+
+.budget-suggestion-amount {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: var(--color-text-main);
+}
+
+.budget-suggestion-context {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.budget-suggestion-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-xs);
+}
+
+.budget-suggestion-actions .btn {
+  flex: 1;
+}
+
+.budget-suggestion-actions .btn-primary {
+  flex: 2;
+}
+
+.budget-manual-link {
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  text-decoration: underline;
+  padding: 0;
+  align-self: center;
+}
+
+.budget-manual-link:hover {
+  color: var(--color-text-main);
+}
+
+/* BudgetForm — inline category budget editor */
+.budget-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--color-background);
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--color-border);
+  border-left: 6px solid var(--budget-accent, var(--color-border));
+}
+
+.budget-form-title {
+  margin: 0;
+  font-size: var(--font-size-base);
+  color: var(--budget-accent, var(--color-text-main));
+}
+
+.budget-form-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.budget-form-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.budget-form-input {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-sm);
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-main);
+  font-size: var(--font-size-base);
+  outline: none;
+}
+
+.budget-form-input:focus {
+  border-color: var(--budget-accent, var(--color-border));
+}
+
+.budget-form-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-xs);
+}
+
+.budget-form-actions .btn {
+  flex: 1;
+}
+
+.budget-form-save {
+  background-color: var(--budget-accent);
+  border-color: var(--budget-accent);
+}
+
+/* FinancialPlanningView section nav — 3-per-row grid like TimePeriodSelector */
+.fp-nav-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-sm);
+  width: 100%;
+  max-width: 100%;
+}
+
+/* GoalsSummaryCard metrics (views/financial-planning/goals-summary.js) */
+.goals-summary-metric {
+  text-align: center;
+}
+
+.goals-summary-metric-value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.goals-summary-metric-label {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+/* ForecastsSection refresh button spacing */
+.forecast-refresh-btn {
+  margin-top: var(--spacing-md);
+}
+
+/* Compact usage note variant (financial-planning-charts.js) — must stay after .section-usage-note */
+.section-usage-note.section-usage-note--compact {
+  font-size: 0.8rem;
+  margin-bottom: var(--spacing-sm);
+}
+
+/* Risk-level tints for .fp-recommendation (OverviewSection) */
+.fp-recommendation--low {
+  background: color-mix(in srgb, var(--color-success) 10%, transparent);
+  border-color: var(--color-success);
+}
+
+.fp-recommendation--moderate {
+  background: color-mix(in srgb, var(--color-warning) 10%, transparent);
+  border-color: var(--color-warning);
+}
+
+.fp-recommendation--critical {
+  background: color-mix(in srgb, var(--color-error) 10%, transparent);
+  border-color: var(--color-error);
+}
+
+.fp-recommendation--unknown {
+  background: color-mix(in srgb, var(--color-text-muted) 10%, transparent);
+  border-color: var(--color-text-muted);
 }

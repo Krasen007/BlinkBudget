@@ -2,14 +2,7 @@ import { TransactionForm } from '../components/TransactionForm.js';
 import { DateInput } from '../components/DateInput.js';
 import { TransactionService } from '../core/transaction-service.js';
 import { Router } from '../core/router.js';
-import {
-  SPACING,
-  TOUCH_TARGETS,
-  FONT_SIZES,
-  TIMING,
-  STORAGE_KEYS,
-  COLORS,
-} from '../utils/constants.js';
+import { TIMING, STORAGE_KEYS } from '../utils/constants.js';
 import { createButton } from '../utils/dom-factory.js';
 import { markTransactionForHighlight } from '../utils/success-feedback.js';
 import { showErrorToast } from '../utils/toast-notifications.js';
@@ -28,26 +21,14 @@ export const EditView = ({ id }) => {
   }
 
   const header = document.createElement('div');
-  header.style.marginBottom = SPACING.XS;
-  header.style.flexDirection = 'column';
-  header.style.alignItems = 'stretch';
-  header.style.gap = SPACING.SM;
-  header.style.position = 'sticky';
-  header.style.top = '0';
-  // eslint-disable-next-line local/no-raw-style-values -- sticky header sits above scrolling content but below modals; no token for 10
-  header.style.zIndex = '10';
-  header.style.background = COLORS.BACKGROUND;
-  header.style.padding = `${SPACING.XS} 0`;
+  header.className = 'view-edit-header';
 
   const topRow = document.createElement('div');
-  topRow.style.display = 'flex';
-  topRow.style.justifyContent = 'space-between';
-  topRow.style.alignItems = 'center';
+  topRow.className = 'view-edit-header-row';
 
   const title = document.createElement('h2');
   title.textContent = 'Edit Transaction';
-  title.style.margin = '0';
-  title.style.marginRight = SPACING.MD;
+  title.className = 'view-edit-title';
 
   // Date Input with transaction date and enhanced context
   const dateInput = DateInput({
@@ -59,21 +40,11 @@ export const EditView = ({ id }) => {
 
   // Back button
   const rightControls = document.createElement('div');
-  rightControls.style.display = 'flex';
-  rightControls.style.alignItems = 'center';
-  rightControls.style.gap = SPACING.SM;
+  rightControls.className = 'view-edit-controls';
 
   const smallBackBtn = createButton({
     text: 'Back',
-    className: 'btn btn-ghost',
-    style: {
-      height: TOUCH_TARGETS.MIN_HEIGHT,
-      minHeight: TOUCH_TARGETS.MIN_HEIGHT,
-      padding: `${SPACING.SM} ${SPACING.MD}`,
-      fontSize: FONT_SIZES.SM,
-      width: 'auto',
-      flexShrink: '0',
-    },
+    className: 'btn btn-ghost view-edit-back-btn',
     onClick: () => Router.navigate('dashboard'),
   });
 

@@ -4,7 +4,6 @@
  */
 
 import { getCopyString } from '../utils/copy-strings.js';
-import { COLORS } from '../utils/constants.js';
 
 export const ExpandableSection = ({
   title,
@@ -31,7 +30,6 @@ export const ExpandableSection = ({
 
   const container = document.createElement('div');
   container.className = 'expandable-section';
-  container.style.marginBottom = 'var(--spacing-md)';
 
   const toggle = document.createElement('button');
   toggle.className = 'expandable-section-toggle';
@@ -44,53 +42,13 @@ export const ExpandableSection = ({
       : `${getCopyString('accessibility.expandSection')}: ${title}`
   );
 
-  toggle.style.width = '100%';
-  toggle.style.display = 'flex';
-  toggle.style.alignItems = 'center';
-  toggle.style.justifyContent = 'space-between';
-  toggle.style.padding = 'var(--spacing-md) var(--spacing-lg)';
-  toggle.style.backgroundColor = 'var(--color-surface)';
-  toggle.style.border = `var(--border-width) solid ${COLORS.BORDER}`;
-  toggle.style.borderRadius = 'var(--radius-lg)';
-  toggle.style.color = 'var(--color-text-main)';
-  toggle.style.fontSize = 'var(--font-size-base)';
-  toggle.style.fontWeight = '600';
-  toggle.style.fontFamily = 'var(--font-body)';
-  toggle.style.cursor = 'pointer';
-  toggle.style.minHeight = 'var(--touch-target-min)';
-  toggle.style.textAlign = 'left';
-  toggle.style.transition =
-    'background-color var(--transition-fast), border-color var(--transition-fast)';
-  toggle.style.outline = 'var(--focus-width) solid Highlight';
-
-  toggle.addEventListener('focus', () => {
-    toggle.style.boxShadow = 'var(--focus-shadow-strong)';
-    toggle.style.borderColor = 'var(--focus-color)';
-    toggle.style.outline = 'var(--focus-width) solid Highlight';
-  });
-  toggle.addEventListener('blur', () => {
-    toggle.style.boxShadow = 'none';
-    toggle.style.borderColor = 'var(--color-border)';
-  });
-
-  toggle.addEventListener('mouseenter', () => {
-    toggle.style.backgroundColor = 'var(--color-surface-hover)';
-  });
-  toggle.addEventListener('mouseleave', () => {
-    toggle.style.backgroundColor = 'var(--color-surface)';
-  });
-
   const titleContainer = document.createElement('span');
   titleContainer.className = 'expandable-section-title';
-  titleContainer.style.display = 'flex';
-  titleContainer.style.alignItems = 'center';
-  titleContainer.style.gap = 'var(--spacing-sm)';
 
   if (icon) {
     const iconSpan = document.createElement('span');
     iconSpan.className = 'expandable-section-icon';
     iconSpan.textContent = icon;
-    iconSpan.style.fontSize = 'var(--font-size-lg)';
     titleContainer.appendChild(iconSpan);
   }
 
@@ -104,20 +62,15 @@ export const ExpandableSection = ({
   arrow.className = 'expandable-section-arrow';
   arrow.setAttribute('aria-hidden', 'true');
   arrow.textContent = String.fromCharCode(9662);
-  arrow.style.fontSize = 'var(--font-size-sm)';
-  arrow.style.color = 'var(--color-text-muted)';
-  arrow.style.transition = 'transform var(--transition-normal)';
-  arrow.style.transform = expanded ? 'rotate(180deg)' : 'rotate(0deg)';
   toggle.appendChild(arrow);
 
   const contentContainer = document.createElement('div');
   contentContainer.className = 'expandable-section-content';
-  contentContainer.style.overflow = 'hidden';
-  contentContainer.style.transition =
-    'max-height var(--transition-normal), opacity var(--transition-normal)';
-  contentContainer.style.maxHeight = expanded ? '2000px' : '0';
-  contentContainer.style.opacity = expanded ? '1' : '0';
-  contentContainer.style.padding = expanded ? 'var(--spacing-md) 0' : '0';
+
+  if (expanded) {
+    toggle.classList.add('is-expanded');
+    contentContainer.classList.add('is-expanded');
+  }
 
   if (content) {
     contentContainer.appendChild(content);
@@ -132,17 +85,8 @@ export const ExpandableSection = ({
         ? `${getCopyString('accessibility.collapseSection')}: ${title}`
         : `${getCopyString('accessibility.expandSection')}: ${title}`
     );
-    arrow.style.transform = expanded ? 'rotate(180deg)' : 'rotate(0deg)';
-    if (expanded) {
-      // eslint-disable-next-line local/no-raw-style-values -- expansion animation sentinel; no 2000px token by design
-      contentContainer.style.maxHeight = '2000px';
-      contentContainer.style.opacity = '1';
-      contentContainer.style.padding = 'var(--spacing-md) 0';
-    } else {
-      contentContainer.style.maxHeight = '0';
-      contentContainer.style.opacity = '0';
-      contentContainer.style.padding = '0';
-    }
+    toggle.classList.toggle('is-expanded', expanded);
+    contentContainer.classList.toggle('is-expanded', expanded);
     if (storageKey) {
       try {
         localStorage.setItem(storageKey, expanded.toString());
@@ -163,28 +107,6 @@ export const ExpandableSection = ({
       toggleSection();
     }
   });
-
-  toggle.addEventListener(
-    'touchstart',
-    () => {
-      toggle.style.transform = 'scale(0.98)';
-    },
-    { passive: true }
-  );
-  toggle.addEventListener(
-    'touchend',
-    () => {
-      toggle.style.transform = 'scale(1)';
-    },
-    { passive: true }
-  );
-  toggle.addEventListener(
-    'touchcancel',
-    () => {
-      toggle.style.transform = 'scale(1)';
-    },
-    { passive: true }
-  );
 
   container.appendChild(toggle);
   container.appendChild(contentContainer);

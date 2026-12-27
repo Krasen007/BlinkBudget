@@ -33,23 +33,11 @@ const RISK_THRESHOLDS = {
 // Risk-level surface styling. Tints are color-mix() over the same semantic token
 // used for the border (matching the pattern in utils/reports-ui.js), so a theme
 // change can never desynchronise fill from border.
-const RISK_LEVEL_STYLES = {
-  low: {
-    background: 'color-mix(in srgb, var(--color-success) 10%, transparent)',
-    border: COLORS.SUCCESS,
-  },
-  moderate: {
-    background: 'color-mix(in srgb, var(--color-warning) 10%, transparent)',
-    border: COLORS.WARNING,
-  },
-  critical: {
-    background: 'color-mix(in srgb, var(--color-error) 10%, transparent)',
-    border: COLORS.ERROR,
-  },
-  unknown: {
-    background: 'color-mix(in srgb, var(--color-text-muted) 10%, transparent)',
-    border: COLORS.TEXT_MUTED,
-  },
+const RISK_LEVEL_CLASSES = {
+  low: 'fp-recommendation--low',
+  moderate: 'fp-recommendation--moderate',
+  critical: 'fp-recommendation--critical',
+  unknown: 'fp-recommendation--unknown',
 };
 
 /**
@@ -402,12 +390,10 @@ function createEmergencyFundCard(assessment) {
     details.appendChild(detail);
   });
 
-  const riskStyle =
-    RISK_LEVEL_STYLES[assessment.riskLevel] ?? RISK_LEVEL_STYLES.unknown;
+  const riskClass =
+    RISK_LEVEL_CLASSES[assessment.riskLevel] ?? RISK_LEVEL_CLASSES.unknown;
   const recommendation = document.createElement('div');
-  recommendation.className = 'fp-recommendation';
-  recommendation.style.background = riskStyle.background;
-  recommendation.style.border = `var(--border-width) solid ${riskStyle.border}`;
+  recommendation.className = `fp-recommendation ${riskClass}`;
   const recommendationLabel = document.createElement('div');
   recommendationLabel.className = 'fp-recommendation-label';
   recommendationLabel.textContent = 'Recommendation';

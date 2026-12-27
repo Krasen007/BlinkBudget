@@ -12,20 +12,14 @@ import {
   showErrorToast,
   TOAST_TYPES,
 } from '../utils/toast-notifications.js';
-import { SPACING, TOUCH_TARGETS, FONT_SIZES } from '../utils/constants.js';
 
 export const GeneralSection = () => {
   const section = document.createElement('div');
-  section.className = 'card mobile-settings-card';
-  section.style.marginBottom = SPACING.LG;
+  section.className = 'card mobile-settings-card general-section';
 
   const title = document.createElement('h3');
   title.textContent = 'General';
   title.className = 'mobile-settings-title';
-  Object.assign(title.style, {
-    marginBottom: SPACING.MD,
-    fontSize: FONT_SIZES.XL,
-  });
   section.appendChild(title);
 
   // Refresh App Button
@@ -37,16 +31,7 @@ export const GeneralSection = () => {
       window.location.reload();
     },
   });
-  refreshBtn.className += ' touch-target';
-  Object.assign(refreshBtn.style, {
-    width: '100%',
-    marginTop: SPACING.SM,
-    minHeight: TOUCH_TARGETS.MIN_HEIGHT,
-    padding: SPACING.SM,
-    fontSize: FONT_SIZES.MD,
-    fontWeight: '500',
-    color: 'var(--color-primary-light)',
-  });
+  refreshBtn.className += ' touch-target btn--refresh';
   section.appendChild(refreshBtn);
 
   // Install App Button (Conditional)
@@ -57,7 +42,7 @@ export const GeneralSection = () => {
       if (InstallService.isInstallable()) {
         const installed = await InstallService.promptInstall();
         if (installed) {
-          installBtn.style.display = 'none';
+          installBtn.hidden = true;
         }
       } else {
         // Show manual instructions
@@ -84,24 +69,14 @@ export const GeneralSection = () => {
     const isMobile = window.mobileUtils?.isMobile();
     const isInstallable = InstallService.isInstallable();
 
-    if (isStandalone) {
-      installBtn.style.display = 'none';
-    } else if (isInstallable || isMobile) {
-      installBtn.style.display = 'block';
+    if (isStandalone || !(isInstallable || isMobile)) {
+      installBtn.hidden = true;
     } else {
-      installBtn.style.display = 'none';
+      installBtn.hidden = false;
     }
   };
 
-  installBtn.className += ' touch-target';
-  Object.assign(installBtn.style, {
-    width: '100%',
-    marginTop: SPACING.SM,
-    minHeight: TOUCH_TARGETS.MIN_HEIGHT,
-    padding: SPACING.SM,
-    fontSize: FONT_SIZES.MD,
-    fontWeight: '600',
-  });
+  installBtn.className += ' touch-target btn--install';
 
   updateInstallBtnVisibility();
 
@@ -143,16 +118,7 @@ export const GeneralSection = () => {
         });
     },
   });
-  logoutBtn.className += ' touch-target';
-  Object.assign(logoutBtn.style, {
-    width: '100%',
-    marginTop: SPACING.SM,
-    minHeight: TOUCH_TARGETS.MIN_HEIGHT,
-    padding: SPACING.SM,
-    fontSize: FONT_SIZES.MD,
-    fontWeight: '500',
-    color: 'var(--color-error)',
-  });
+  logoutBtn.className += ' touch-target btn--logout';
   section.appendChild(logoutBtn);
 
   // Store cleanup

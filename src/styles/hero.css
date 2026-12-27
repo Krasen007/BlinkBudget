@@ -520,3 +520,25 @@ body:has(.view-landing) .mobile-nav {
 body:has(.view-landing) .network-status {
   display: none !important;
 }
+
+/* Scroll-reveal for .landing-section (LandingView initScrollReveal) */
+.landing-section.landing-reveal {
+  opacity: 0;
+  transform: translateY(20px); /* reveal distance; no token */
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    transform var(--duration-slow) var(--ease-out);
+}
+
+.landing-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-section.landing-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

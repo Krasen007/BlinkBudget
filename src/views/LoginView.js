@@ -1,70 +1,27 @@
 import { AuthService } from '../core/auth-service.js';
 import { Router } from '../core/router.js';
 import { ButtonComponent } from '../components/Button.js';
-import { COLORS, SPACING, FONT_SIZES, Z_INDEX } from '../utils/constants.js';
 import {
   validatePasswordStrength,
   validateEmail,
 } from '../utils/security-utils.js';
 
-// Local layout constants for values with no matching design token.
-// Kept module-scoped so related measurements can't drift apart.
-const EYE_BUTTON_SIZE = '28px';
-const PASSWORD_INPUT_PADDING_RIGHT = '40px';
-const REQ_LIST_PADDING_LEFT = '18px';
-const REQ_INDICATOR_SIZE = '10px';
-const SEPARATOR_HEIGHT = '1px';
-const GOOGLE_ICON_SIZE = '18px';
-
 // Password Reset Modal Component
 const createPasswordResetModal = () => {
   const modal = document.createElement('div');
   modal.className = 'password-reset-modal';
-  Object.assign(modal.style, {
-    position: 'fixed',
-    top: '0',
-    left: '0',
-    right: '0',
-    bottom: '0',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    // eslint-disable-next-line local/no-raw-style-values -- modal scrim alpha 0.7 has no token (--color-overlay is 0.5); lightening would change the dimming
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    zIndex: Z_INDEX.MODAL_OVERLAY,
-    padding: SPACING.MD,
-  });
 
   const modalContent = document.createElement('div');
-  Object.assign(modalContent.style, {
-    backgroundColor: COLORS.SURFACE,
-    borderRadius: 'var(--radius-lg)',
-    padding: SPACING.XL,
-    maxWidth: 'var(--modal-max-width)',
-    width: '100%',
-    maxHeight: '90vh',
-    overflow: 'auto',
-    boxShadow: 'var(--shadow-xl)',
-  });
+  modalContent.className = 'password-reset-modal-content';
 
   const title = document.createElement('h3');
   title.textContent = 'Reset Password';
-  Object.assign(title.style, {
-    margin: `0 0 ${SPACING.MD} 0`,
-    color: COLORS.TEXT_MAIN,
-    fontSize: '1.5rem',
-    fontWeight: 'bold',
-  });
+  title.className = 'password-reset-modal-title';
 
   const description = document.createElement('p');
   description.textContent =
     "Enter your email address and we'll send you a link to reset your password.";
-  Object.assign(description.style, {
-    margin: `0 0 ${SPACING.LG} 0`,
-    color: COLORS.TEXT_MUTED,
-    fontSize: FONT_SIZES.SM,
-    lineHeight: '1.5',
-  });
+  description.className = 'password-reset-modal-desc';
 
   const emailLabel = document.createElement('label');
   emailLabel.htmlFor = 'reset-email-input';
@@ -77,24 +34,13 @@ const createPasswordResetModal = () => {
   emailInput.placeholder = 'Email address';
   emailInput.required = true;
   emailInput.autocomplete = 'email';
-  applyInputStyles(emailInput);
+  emailInput.className = 'login-input';
 
   const errorMsg = document.createElement('div');
-  Object.assign(errorMsg.style, {
-    color: COLORS.ERROR,
-    fontSize: FONT_SIZES.SM,
-    minHeight: '1.2em',
-    marginTop: SPACING.SM,
-  });
+  errorMsg.className = 'login-msg login-msg--error';
 
   const successMsg = document.createElement('div');
-  Object.assign(successMsg.style, {
-    color: COLORS.SUCCESS,
-    fontSize: FONT_SIZES.SM,
-    minHeight: '1.2em',
-    marginTop: SPACING.SM,
-    display: 'none',
-  });
+  successMsg.className = 'login-msg login-msg--success';
 
   const submitBtn = ButtonComponent({
     text: 'Send Reset Link',
@@ -102,7 +48,7 @@ const createPasswordResetModal = () => {
     onClick: async e => {
       e.preventDefault();
       errorMsg.textContent = '';
-      successMsg.style.display = 'none';
+      successMsg.classList.remove('is-visible');
 
       const email = emailInput.value.trim();
 
@@ -134,7 +80,7 @@ const createPasswordResetModal = () => {
       } else {
         successMsg.textContent =
           'Password reset email sent! Check your inbox for the reset link.';
-        successMsg.style.display = 'block';
+        successMsg.classList.add('is-visible');
         submitBtn.disabled = false;
         submitBtn.textContent = 'Send Reset Link';
         emailInput.value = '';
@@ -151,11 +97,7 @@ const createPasswordResetModal = () => {
   });
 
   const buttonContainer = document.createElement('div');
-  Object.assign(buttonContainer.style, {
-    display: 'flex',
-    gap: SPACING.SM,
-    marginTop: SPACING.MD,
-  });
+  buttonContainer.className = 'password-reset-modal-actions';
 
   buttonContainer.appendChild(submitBtn);
   buttonContainer.appendChild(cancelBtn);
@@ -192,30 +134,13 @@ const createPasswordResetModal = () => {
 export const LoginView = () => {
   const container = document.createElement('div');
   container.className = 'view-login view-container';
-  Object.assign(container.style, {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'stretch',
-    gap: SPACING.LG,
-    minHeight: '80vh',
-    justifyContent: 'center',
-    padding: SPACING.XL, // Override view-container padding for centered layout
-  });
 
   const title = document.createElement('h1');
   title.textContent = 'BlinkBudget Sync';
-  Object.assign(title.style, {
-    textAlign: 'center',
-    marginBottom: SPACING.XL,
-    color: COLORS.PRIMARY,
-  });
+  title.className = 'login-title';
 
   const form = document.createElement('form');
-  Object.assign(form.style, {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: SPACING.MD,
-  });
+  form.className = 'login-form';
 
   const emailLabel = document.createElement('label');
   emailLabel.htmlFor = 'login-email-input';
@@ -228,7 +153,7 @@ export const LoginView = () => {
   emailInput.placeholder = 'Email';
   emailInput.required = true;
   emailInput.autocomplete = 'username';
-  applyInputStyles(emailInput);
+  emailInput.className = 'login-input';
 
   const passwordLabel = document.createElement('label');
   passwordLabel.htmlFor = 'login-password-input';
@@ -241,39 +166,17 @@ export const LoginView = () => {
   passwordInput.placeholder = 'Password';
   passwordInput.required = true;
   passwordInput.autocomplete = 'current-password';
-  applyInputStyles(passwordInput);
+  passwordInput.className = 'login-input login-password-input';
 
   // Password field wrapper (for eye toggle)
   const passwordWrapper = document.createElement('div');
-  Object.assign(passwordWrapper.style, {
-    position: 'relative',
-    display: 'flex',
-    alignItems: 'center',
-    width: '100%',
-  });
+  passwordWrapper.className = 'login-password-wrapper';
 
   const eyeBtn = document.createElement('button');
   eyeBtn.type = 'button';
+  eyeBtn.className = 'login-eye-btn';
   eyeBtn.setAttribute('aria-label', 'Show password');
   eyeBtn.setAttribute('aria-pressed', 'false');
-  Object.assign(eyeBtn.style, {
-    border: 'none',
-    background: 'transparent',
-    cursor: 'pointer',
-    position: 'absolute',
-    right: SPACING.MD,
-    top: '50%',
-    transform: 'translateY(-50%)',
-    height: EYE_BUTTON_SIZE,
-    width: EYE_BUTTON_SIZE,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '0',
-    color: COLORS.TEXT_MUTED,
-    // eslint-disable-next-line local/no-raw-style-values -- eye button stacks above the password input; no token for local z-index 2
-    zIndex: 2,
-  });
 
   // Eye SVG (closed by default)
   const eyeSvg = document.createElement('span');
@@ -321,43 +224,19 @@ export const LoginView = () => {
   passwordWrapper.appendChild(passwordInput);
   passwordWrapper.appendChild(eyeBtn);
 
-  // Ensure the input leaves space for the eye icon inside the field
-  Object.assign(passwordInput.style, {
-    paddingRight: PASSWORD_INPUT_PADDING_RIGHT,
-    width: '100%',
-    boxSizing: 'border-box',
-  });
-
   // Password requirements box (shown on signup)
   const pwRequirements = document.createElement('div');
-  Object.assign(pwRequirements.style, {
-    marginTop: SPACING.SM,
-    fontSize: FONT_SIZES.XS || '0.85rem',
-    color: COLORS.TEXT_MUTED,
-    display: 'none',
-    lineHeight: '1.4',
-  });
+  pwRequirements.className = 'pw-requirements';
 
   const reqList = document.createElement('ul');
-  Object.assign(reqList.style, {
-    paddingLeft: REQ_LIST_PADDING_LEFT,
-    margin: `${SPACING.XS} 0 0 0`,
-  });
+  reqList.className = 'pw-req-list';
 
   const makeReq = text => {
     const li = document.createElement('li');
+    li.className = 'pw-req-item';
     li.textContent = text;
-    Object.assign(li.style, { marginBottom: SPACING.XS });
     const indicator = document.createElement('span');
-    Object.assign(indicator.style, {
-      display: 'inline-block',
-      width: REQ_INDICATOR_SIZE,
-      height: REQ_INDICATOR_SIZE,
-      borderRadius: '50%',
-      marginRight: SPACING.SM,
-      verticalAlign: 'middle',
-      background: COLORS.BORDER,
-    });
+    indicator.className = 'pw-req-dot';
     li.prepend(indicator);
     li._indicator = indicator;
     return li;
@@ -374,24 +253,24 @@ export const LoginView = () => {
 
   // Live validation for signup mode
   const updatePasswordRequirements = pwd => {
-    const lenOk = pwd.length >= 8;
-    const letterOk = /[a-zA-Z]/.test(pwd);
-    const numberOk = /[0-9]/.test(pwd);
-
-    reqMinLen._indicator.style.background = lenOk
-      ? COLORS.SUCCESS
-      : COLORS.BORDER;
-    reqLetter._indicator.style.background = letterOk
-      ? COLORS.SUCCESS
-      : COLORS.BORDER;
-    reqNumber._indicator.style.background = numberOk
-      ? COLORS.SUCCESS
-      : COLORS.BORDER;
+    const checks = [
+      [reqMinLen, pwd.length >= 8],
+      [reqLetter, /[a-zA-Z]/.test(pwd)],
+      [reqNumber, /[0-9]/.test(pwd)],
+    ];
+    for (const [req, ok] of checks) {
+      req._indicator.classList.toggle('is-met', ok);
+    }
   };
+
+  let isSignup = false;
+
+  const errorMsg = document.createElement('div');
+  errorMsg.className = 'login-error';
 
   passwordInput.addEventListener('input', e => {
     if (isSignup) {
-      pwRequirements.style.display = 'block';
+      pwRequirements.classList.add('is-visible');
       updatePasswordRequirements(e.target.value);
       const result = validatePasswordStrength(e.target.value);
       if (!result.isValid) {
@@ -401,17 +280,6 @@ export const LoginView = () => {
       }
     }
   });
-
-  const errorMsg = document.createElement('div');
-  Object.assign(errorMsg.style, {
-    color: COLORS.ERROR,
-    fontSize: FONT_SIZES.SM,
-    textAlign: 'center',
-    minHeight: '1.2em',
-    marginTop: SPACING.SM,
-  });
-
-  let isSignup = false;
 
   const submitBtn = ButtonComponent({
     text: 'Login',
@@ -466,29 +334,13 @@ export const LoginView = () => {
 
   const separator = document.createElement('div');
   separator.className = 'login-separator';
-  Object.assign(separator.style, {
-    display: 'flex',
-    alignItems: 'center',
-    gap: SPACING.MD,
-    margin: `${SPACING.MD} 0`,
-    color: COLORS.TEXT_MUTED,
-    fontSize: FONT_SIZES.SM,
-  });
 
   const line1 = document.createElement('div');
-  Object.assign(line1.style, {
-    flex: 1,
-    height: SEPARATOR_HEIGHT,
-    background: COLORS.BORDER,
-  });
+  line1.className = 'login-separator-line';
   const orText = document.createElement('span');
   orText.textContent = 'OR';
   const line2 = document.createElement('div');
-  Object.assign(line2.style, {
-    flex: 1,
-    height: SEPARATOR_HEIGHT,
-    background: COLORS.BORDER,
-  });
+  line2.className = 'login-separator-line';
 
   separator.appendChild(line1);
   separator.appendChild(orText);
@@ -530,23 +382,10 @@ export const LoginView = () => {
 
   // Add Google icon to the button
   const googleIcon = document.createElement('img');
+  googleIcon.className = 'login-google-icon';
   googleIcon.src =
     'https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg';
-  Object.assign(googleIcon.style, {
-    width: GOOGLE_ICON_SIZE,
-    height: GOOGLE_ICON_SIZE,
-    marginRight: SPACING.SM,
-  });
   googleBtn.prepend(googleIcon);
-  Object.assign(googleBtn.style, {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: '0',
-    background: COLORS.SURFACE,
-    color: COLORS.TEXT_MAIN,
-    border: `var(--border-width) solid ${COLORS.BORDER}`,
-  });
 
   const guestBtn = ButtonComponent({
     text: 'Continue without signing in',
@@ -566,18 +405,8 @@ export const LoginView = () => {
 
   const toggleBtn = document.createElement('button');
   toggleBtn.type = 'button';
+  toggleBtn.className = 'login-toggle-btn';
   toggleBtn.textContent = "Don't have an account? Sign Up";
-  Object.assign(toggleBtn.style, {
-    background: 'none',
-    border: 'none',
-    color: COLORS.TEXT_MUTED,
-    cursor: 'pointer',
-    fontSize: FONT_SIZES.SM,
-    marginTop: SPACING.MD,
-    minHeight: SPACING.XL,
-    padding: `${SPACING.XS} 0`,
-    textDecoration: 'underline',
-  });
 
   toggleBtn.addEventListener('click', () => {
     isSignup = !isSignup;
@@ -589,7 +418,7 @@ export const LoginView = () => {
     // safe-anything:ignore
     passwordInput.autocomplete = isSignup ? 'new-password' : 'current-password';
     // Show password requirements when signing up
-    pwRequirements.style.display = isSignup ? 'block' : 'none';
+    pwRequirements.classList.toggle('is-visible', isSignup);
     if (!isSignup) {
       // reset requirement indicators when leaving signup mode
       updatePasswordRequirements('');
@@ -600,19 +429,8 @@ export const LoginView = () => {
   // Forgot Password Link
   const forgotPasswordLink = document.createElement('button');
   forgotPasswordLink.type = 'button';
+  forgotPasswordLink.className = 'login-forgot-btn';
   forgotPasswordLink.textContent = 'Forgot Password?';
-  Object.assign(forgotPasswordLink.style, {
-    background: 'none',
-    border: 'none',
-    color: 'var(--color-primary-text)',
-    cursor: 'pointer',
-    fontSize: FONT_SIZES.SM,
-    padding: '0',
-    minHeight: SPACING.XL,
-    alignSelf: 'flex-end',
-    textAlign: 'right',
-    textDecoration: 'underline',
-  });
 
   forgotPasswordLink.addEventListener('click', () => {
     const modal = createPasswordResetModal();
@@ -648,17 +466,3 @@ export const LoginView = () => {
 
   return container;
 };
-
-function applyInputStyles(el) {
-  Object.assign(el.style, {
-    padding: SPACING.MD,
-    borderRadius: 'var(--radius-md)',
-    border: `var(--border-width) solid ${COLORS.BORDER}`,
-    background: COLORS.SURFACE,
-    color: COLORS.TEXT_MAIN,
-    fontSize: FONT_SIZES.BASE,
-    outline: 'none',
-  });
-  el.addEventListener('focus', () => (el.style.borderColor = COLORS.PRIMARY));
-  el.addEventListener('blur', () => (el.style.borderColor = COLORS.BORDER));
-}

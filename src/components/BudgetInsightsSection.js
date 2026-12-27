@@ -3,7 +3,6 @@
  * Displays spending insights and optional predictions.
  */
 
-import { COLORS, SPACING } from '../utils/constants.js';
 import { InsightCard } from './InsightCard.js';
 
 /**
@@ -15,26 +14,17 @@ export const InsightsSection = currentData => {
   const data = currentData || { insights: [], predictions: {} };
 
   const section = document.createElement('div');
-  section.className = 'insights-section';
-  section.style.background = COLORS.SURFACE;
-  section.style.borderRadius = 'var(--radius-lg)';
-  section.style.padding = SPACING.MD;
+  section.className = 'budget-insights-section';
 
   const title = document.createElement('h3');
   title.textContent = 'Spending Insights';
-  title.style.margin = `0 0 ${SPACING.XS} 0`;
-  title.style.color = COLORS.TEXT_MAIN;
   section.appendChild(title);
 
   const description = document.createElement('p');
-  description.style.margin = `0 0 ${SPACING.XS} 0`;
-  description.style.color = COLORS.TEXT_MUTED;
   section.appendChild(description);
 
   const insightsGrid = document.createElement('div');
-  insightsGrid.style.display = 'flex';
-  insightsGrid.style.flexDirection = 'column';
-  insightsGrid.style.gap = SPACING.XS;
+  insightsGrid.className = 'budget-insights-grid';
 
   if (
     data.insights &&
@@ -48,9 +38,7 @@ export const InsightsSection = currentData => {
     });
   } else {
     const noInsights = document.createElement('div');
-    noInsights.style.padding = SPACING.MD;
-    noInsights.style.textAlign = 'center';
-    noInsights.style.color = COLORS.TEXT_MUTED;
+    noInsights.className = 'budget-insights-empty';
     noInsights.textContent =
       'No insights available yet. Add more transactions to see personalized insights.';
     insightsGrid.appendChild(noInsights);

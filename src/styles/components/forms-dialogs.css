@@ -168,10 +168,20 @@ select.input-select:focus {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: var(--spacing-lg);
+  display: flex;
+  flex-direction: row;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-lg);
 }
 
 .mobile-date-input-wrapper {
   width: 100%;
+  flex: 1;
+}
+
+.mobile-date-input-wrapper .date-input-container {
+  width: 100%;
+  margin-right: 0;
 }
 
 .mobile-date-input-wrapper label {
@@ -219,8 +229,49 @@ select.input-select:focus {
   width: 80%;
 }
 
+/* AddView sticky header — was inline styles in AddView.js */
+.view-add-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--color-background);
+  padding: var(--spacing-xs) 0;
+}
+
+.view-add-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.view-add-title {
+  margin: 0;
+  margin-right: var(--spacing-md);
+}
+
+.view-add-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+/* Scoped under .view-add so these beat .btn's padding/font-size/min-height
+   regardless of stylesheet order (enhanced-button.css loads later). */
+.view-add .view-add-back-btn {
+  height: var(--touch-target-standard);
+  min-height: var(--touch-target-standard);
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-size: var(--font-size-sm);
+  width: auto;
+  flex-shrink: 0;
+}
+
 .transaction-form.mobile-optimized {
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  position: relative;
 }
 
 .transaction-form input,
@@ -229,6 +280,74 @@ select.input-select:focus {
   width: 100% !important;
   max-width: 100%;
   box-sizing: border-box;
+}
+
+/* TransactionForm layout helpers */
+.tx-form-group {
+  flex: 1;
+}
+
+.tx-form-group--wide {
+  flex: 1.5;
+  margin-bottom: 0;
+}
+
+.tx-form-row {
+  display: flex;
+  gap: var(--spacing-sm);
+  width: 100%;
+  margin-bottom: var(--spacing-xs);
+}
+
+/* TransactionForm action buttons (edit-mode OK/Delete, optional Cancel) */
+.transaction-form-action {
+  width: 100%;
+  border-radius: var(--radius-md);
+}
+
+.transaction-form-cancel {
+  margin-top: var(--spacing-xs);
+  padding: var(--spacing-md);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-main);
+}
+
+.transaction-form-ok {
+  margin-top: var(--spacing-sm);
+  padding: var(--spacing-md);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.transaction-form-delete {
+  margin-top: var(--spacing-sm);
+  padding: var(--spacing-md);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  background-color: transparent;
+  color: var(--color-error);
+  border: var(--border-width) solid var(--color-error);
+}
+
+@media (width < 768px) {
+  .transaction-form-ok {
+    margin-top: var(--spacing-xs);
+    padding: var(--spacing-sm);
+    font-size: var(--font-size-base);
+    height: auto;
+    min-height: 56px;
+  }
+
+  .transaction-form-delete {
+    margin-top: 0;
+    padding: var(--spacing-sm);
+    font-size: var(--font-size-base);
+    height: auto;
+    min-height: 56px;
+  }
 }
 
 .transaction-tag-selector {
@@ -243,10 +362,86 @@ select.input-select:focus {
   display: none !important;
 }
 
-.transaction-form .category-chip.btn {
-  background-color: transparent;
+/* Category/account selection chips (form-utils/category-chips.js) */
+.category-chip.btn {
+  --chip-color: var(--color-primary);
+
+  min-height: 56px;
+  padding: var(--spacing-lg) var(--spacing-xl);
+  margin: 0; /* grid handles spacing */
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: transparent;
   color: var(--color-text-muted);
-  border: 1px solid var(--color-border);
+}
+
+.category-chip.btn.is-selected {
+  background: var(--color-primary-light);
+  color: var(--color-text-main);
+  border-color: var(--color-primary);
+}
+
+.category-chip.btn:hover:not(.is-selected) {
+  border-color: var(--chip-color);
+  color: var(--chip-color);
+  box-shadow: 0 0 var(--spacing-sm)
+    color-mix(in srgb, var(--chip-color) 25%, transparent);
+}
+
+.category-chip.btn:active {
+  border-color: var(--chip-color);
+  box-shadow: 0 var(--spacing-xs) 20px
+    color-mix(in srgb, var(--chip-color) 38%, transparent);
+}
+
+/* Invisible grid spacer keeping the 3x2 chip layout intact */
+.category-chip-spacer {
+  min-height: 56px;
+  margin: 0;
+  visibility: hidden;
+}
+
+.category-chip-message {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Only the first chip of each 6-item page snaps while scrolling */
+.scroll-snap-start {
+  scroll-snap-align: start;
+}
+
+.category-chip-container {
+  display: grid;
+  grid-template-columns: none;
+  grid-template-rows: repeat(2, 1fr);
+  grid-auto-flow: column;
+  /* Column width compensates for the container's border */
+  grid-auto-columns: calc(
+    (100% - var(--spacing-sm) * 2) / 3 - var(--border-width)
+  );
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm);
+  box-sizing: border-box;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  overflow: auto hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+  margin-bottom: var(--spacing-xs);
 }
 
 .transaction-tag-option {
@@ -342,9 +537,26 @@ select.input-select:focus {
   line-height: 1.2;
   border: 1px solid transparent;
   flex-shrink: 0;
+  color: var(--tag-color, var(--color-primary));
+  background: color-mix(
+    in srgb,
+    var(--tag-color, var(--color-primary)) 13%,
+    transparent
+  );
+}
+
+.transaction-item-tag--included {
+  border-color: var(--tag-color, var(--color-primary));
+  outline: var(--border-width) solid var(--tag-color, var(--color-primary));
 }
 
 .transaction-item-tag--excluded {
+  background: color-mix(
+    in srgb,
+    var(--tag-color, var(--color-primary)) 7%,
+    transparent
+  );
+  border-color: var(--tag-color, var(--color-primary));
   text-decoration: line-through;
 }
 
@@ -467,6 +679,8 @@ select.input-select:focus {
 /* Transaction note field styling */
 .transaction-note-field {
   width: 100%;
+  min-height: 0;
+  resize: vertical;
   padding: var(--spacing-sm);
   font-size: var(--font-size-base);
   border: 1px solid var(--color-border);
@@ -497,7 +711,64 @@ select.input-select:focus {
   gap: var(--spacing-sm);
   grid-template-columns: repeat(4, 1fr);
   width: 100%;
-  margin-bottom: var(--spacing-xs);
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+@media (width < 400px) {
+  .type-toggle-group {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Type toggle buttons (form-utils/type-toggle.js) */
+.type-toggle-btn.btn {
+  flex: 1;
+  border: var(--border-width) solid var(--color-border);
+  transition: all 0.2s ease;
+  border-radius: var(--radius-lg);
+  min-height: 56px;
+  padding: var(--spacing-sm) var(--spacing-md);
+  margin: 0; /* grid handles spacing */
+  font-size: 0.9rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.type-toggle-btn.btn:hover:not(.is-active) {
+  border-color: var(--color-text-muted);
+  background-color: var(--color-surface-hover);
+  color: var(--color-text-main);
+}
+
+.type-toggle-btn.btn.is-active {
+  color: #fff;
+  border-color: transparent;
+}
+
+.type-toggle-btn.btn[data-type='expense'].is-active {
+  background: var(--color-primary);
+}
+
+.type-toggle-btn.btn[data-type='income'].is-active {
+  background: #10b981;
+}
+
+.type-toggle-btn.btn[data-type='transfer'].is-active {
+  background: #b45309;
+}
+
+.type-toggle-btn.btn[data-type='refund'].is-active {
+  background: #06b6d4;
 }
 
 /* dialogs.css */
@@ -526,10 +797,127 @@ select.input-select:focus {
   animation: fadeIn var(--transition-normal);
 }
 
+/* Account add/edit dialog (shared by AccountSection) */
+.account-dialog-card {
+  padding: var(--spacing-lg);
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow:
+    var(--shadow-xl),
+    0 10px 10px -5px rgb(0 0 0 / 0.04);
+}
+
+.account-dialog-title {
+  margin-bottom: var(--spacing-md);
+  text-align: center;
+  color: var(--color-text-main);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.account-dialog-label {
+  display: block;
+  margin-bottom: var(--spacing-xs);
+  font-weight: 500;
+  color: var(--color-text-main);
+}
+
+.account-dialog-input,
+.account-dialog-select {
+  width: 100%;
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-xs);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-base);
+  background: var(--color-background);
+  color: var(--color-text-main);
+  box-sizing: border-box;
+  transition: border-color var(--transition-fast);
+}
+
+.account-dialog-select {
+  margin-bottom: var(--spacing-lg);
+  cursor: pointer;
+}
+
+.account-dialog-select option {
+  background: var(--color-background);
+  color: var(--color-text-main);
+}
+
+.account-dialog-input:focus,
+.account-dialog-select:focus {
+  border-color: var(--color-primary);
+  outline: none;
+  box-shadow: var(--focus-shadow);
+}
+
+.account-dialog-input[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+.account-dialog-input[aria-invalid='true']:focus {
+  border-color: var(--color-error);
+  box-shadow: color-mix(in srgb, var(--color-error) 10%, transparent);
+}
+
+.account-dialog-error {
+  display: block;
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+  margin-bottom: var(--spacing-md);
+  min-height: 20px;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.account-dialog-error--visible {
+  opacity: 1;
+}
+
+.account-dialog-actions {
+  display: flex;
+  gap: var(--spacing-md);
+}
+
+.account-dialog-actions > .btn {
+  flex: 1;
+}
+
 .bulk-actions-toolbar {
   background: var(--color-surface);
   border-radius: var(--radius-md);
-  padding: var(--spacing-sm) var(--spacing-md);
+  padding: var(--spacing-sm) 0;
+  border-bottom: var(--border-width) solid var(--color-surface-hover);
+  margin-bottom: var(--spacing-sm);
+}
+
+.bulk-selection-info {
+  display: flex;
+  flex-direction: column;
+  margin-left: var(--spacing-md);
+}
+
+.bulk-count-label {
+  font-weight: 600;
+  color: var(--color-text-main);
+  font-size: var(--font-size-sm);
+  letter-spacing: 0.02em;
+}
+
+.bulk-sum-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.bulk-sum-label--negative {
+  color: var(--color-primary);
+}
+
+.bulk-sum-label--positive {
+  color: var(--color-success);
 }
 
 @keyframes fadeIn {
@@ -561,20 +949,22 @@ select.input-select:focus {
 
 .quick-amount-preset-btn {
   min-width: 60px;
-  min-height: 44px;
+  min-height: var(--touch-target-min);
   padding: var(--spacing-sm) var(--spacing-md);
   font-size: var(--font-size-base);
   font-weight: 600;
   font-family: var(--font-body);
   color: var(--color-primary);
   background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
   cursor: pointer;
   transition:
     background-color var(--transition-fast),
-    border-color var(--transition-fast);
+    border-color var(--transition-fast),
+    transform var(--transition-fast);
   outline: none;
+  position: relative; /* anchors .quick-amount-badge */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -589,10 +979,210 @@ select.input-select:focus {
 
 .quick-amount-preset-btn:focus {
   box-shadow: var(--focus-shadow-strong);
+  border-color: var(--focus-color);
 }
 
 .quick-amount-preset-btn:active {
   transform: scale(0.96);
 }
 
+/* Transaction-count badge overlaid on each preset button */
+.quick-amount-badge {
+  font-size: 0.55rem;
+  font-weight: normal;
+  color: var(--color-text-muted);
+  padding: 0 var(--spacing-xxs);
+  line-height: 1;
+  position: absolute;
+  bottom: var(--spacing-xxs);
+  right: var(--spacing-xxs);
+  transform: translateY(-50%);
+  text-shadow: 0 var(--border-width) var(--spacing-xxs) rgb(0 0 0 / 0.25);
+  text-transform: uppercase;
+}
+
+/* Dashed reset button appended after the presets */
+.quick-amount-preset-reset-btn {
+  min-width: var(--touch-target-min);
+  min-height: var(--touch-target-min);
+  padding: var(--spacing-sm);
+  font-size: 1.2rem;
+  font-weight: normal;
+  color: var(--color-text-muted);
+  background-color: transparent;
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+  outline: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: var(--spacing-xs);
+}
+
+.quick-amount-preset-reset-btn:hover,
+.quick-amount-preset-reset-btn:active {
+  background-color: var(--color-surface-hover);
+  color: var(--color-error);
+  border-color: var(--color-error);
+}
+
+.quick-amount-preset-reset-btn:focus {
+  box-shadow: var(--focus-shadow-strong);
+  border-color: var(--focus-color);
+}
+
+.quick-amount-preset-reset-btn:active {
+  transform: scale(0.95);
+}
+
 /* Anti-Deterrent Micro-copy */
+
+/* BulkEditDialog — multi-transaction edit dialog */
+.bulk-edit-title {
+  margin-bottom: var(--spacing-md);
+  text-align: center;
+  color: var(--color-text-main);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-tight);
+}
+
+.bulk-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.bulk-edit-label {
+  display: block;
+  font-weight: 500;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin-bottom: var(--spacing-xs);
+}
+
+.bulk-edit-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  justify-content: flex-end;
+  margin-top: var(--spacing-md);
+}
+
+.bulk-edit-actions .btn {
+  flex: 1;
+}
+
+/* Transaction options (split/copy/multi-select) dialog */
+.tx-options-card {
+  width: 92%;
+}
+
+.tx-options-title {
+  margin: 0 0 var(--spacing-xs) 0;
+  text-align: center;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-main);
+}
+
+.tx-options-message {
+  margin: 0 0 var(--spacing-md) 0;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-base);
+}
+
+.tx-options-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.tx-options-actions .btn {
+  width: 100%;
+}
+
+/* ConfirmDialog / AlertDialog (desktop) */
+.confirm-dialog-title {
+  margin-bottom: var(--spacing-md);
+  text-align: center;
+}
+
+.confirm-dialog-text {
+  margin-bottom: var(--spacing-lg);
+  text-align: center;
+}
+
+.confirm-dialog-actions {
+  display: flex;
+  gap: var(--spacing-md);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.confirm-dialog-confirm--danger {
+  background-color: var(--color-error);
+  color: var(--color-text-on-primary);
+  border: var(--border-width) solid var(--color-error);
+}
+
+.confirm-dialog-ok {
+  width: 100%;
+}
+
+/* EditView sticky header — mirrors .view-add-header */
+.view-edit-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--color-background);
+  padding: var(--spacing-xs) 0;
+  margin-bottom: var(--spacing-xs);
+}
+
+.view-edit-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.view-edit-title {
+  margin: 0;
+  margin-right: var(--spacing-md);
+}
+
+.view-edit-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+/* Scoped under .view-edit so these beat .btn's padding/font-size/min-height
+   regardless of stylesheet order (enhanced-button.css loads later). */
+.view-edit .view-edit-back-btn {
+  height: var(--touch-target-standard);
+  min-height: var(--touch-target-standard);
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-size: var(--font-size-sm);
+  width: auto;
+  flex-shrink: 0;
+}
+
+/* Amount input (form-utils/amount-input.js) — larger figure text */
+.amount-input-field {
+  font-size: 1.5rem; /* FONT_SIZES.AMOUNT_INPUT; no token */
+}
+
+/* Transient validation error border (form-utils/validation.js flashErrorBorder) */
+.field-error {
+  border-color: var(
+    --color-error
+  ) !important; /* must beat .mobile-form-input:hover/:focus */
+}

@@ -5,55 +5,32 @@
 
 import { ButtonComponent } from './Button.js';
 import { showErrorToast } from '../utils/toast-notifications.js';
-import { SPACING, TOUCH_TARGETS, FONT_SIZES } from '../utils/constants.js';
 import { BackupService } from '../core/backup-service.js';
 import { SettingsService } from '../core/settings-service.js';
 
 export const BackupRestoreSection = () => {
   const section = document.createElement('div');
   section.className = 'card mobile-settings-card';
-  section.style.marginBottom = SPACING.LG;
 
   const title = document.createElement('h3');
   title.textContent = 'Backup & Restore';
   title.className = 'mobile-settings-title';
-  Object.assign(title.style, {
-    marginBottom: SPACING.MD,
-    fontSize: FONT_SIZES.XL,
-  });
   section.appendChild(title);
 
   // Description
   const description = document.createElement('p');
   description.textContent =
     'Your data is automatically backed up daily. You can restore your data from the latest backup if needed.';
-  Object.assign(description.style, {
-    fontSize: FONT_SIZES.SM,
-    color: 'var(--color-text-muted)',
-    marginBottom: SPACING.MD,
-    lineHeight: '1.5',
-  });
+  description.className = 'backup-section-desc';
   section.appendChild(description);
 
   // Backup Metadata Section
   const metadataContainer = document.createElement('div');
   metadataContainer.className = 'backup-metadata';
-  Object.assign(metadataContainer.style, {
-    backgroundColor: 'var(--color-surface)',
-    padding: SPACING.MD,
-    borderRadius: 'var(--radius-md)',
-    marginBottom: SPACING.MD,
-    border: 'var(--border-width) solid var(--color-border)',
-  });
 
   const metadataTitle = document.createElement('h4');
   metadataTitle.textContent = 'Backup Information';
-  Object.assign(metadataTitle.style, {
-    fontSize: FONT_SIZES.BASE,
-    fontWeight: '600',
-    marginBottom: SPACING.SM,
-    color: 'var(--color-text)',
-  });
+  metadataTitle.className = 'backup-metadata-title';
   metadataContainer.appendChild(metadataTitle);
 
   const updateBackupMetadata = () => {
@@ -65,9 +42,7 @@ export const BackupRestoreSection = () => {
 
     if (lastBackupDate) {
       const backupDateEl = document.createElement('div');
-      backupDateEl.style.fontSize = FONT_SIZES.SM;
-      backupDateEl.style.color = 'var(--color-text-muted)';
-      backupDateEl.style.marginBottom = SPACING.XS;
+      backupDateEl.className = 'backup-metadata-line';
 
       // lastBackupDate is a date-only ISO string (YYYY-MM-DD), not a timestamp.
       // Avoid new Date() which would interpret it as UTC midnight and shift it
@@ -82,9 +57,7 @@ export const BackupRestoreSection = () => {
 
       if (lastBackupDataAsOf) {
         const dataAsOfEl = document.createElement('div');
-        dataAsOfEl.style.fontSize = FONT_SIZES.SM;
-        dataAsOfEl.style.color = 'var(--color-text-muted)';
-        dataAsOfEl.style.marginBottom = SPACING.XS;
+        dataAsOfEl.className = 'backup-metadata-line';
 
         const [asOfYear, asOfMonth, asOfDay] = lastBackupDataAsOf.split('-');
         const isValidAsOf =
@@ -97,8 +70,7 @@ export const BackupRestoreSection = () => {
       }
     } else {
       const noBackupEl = document.createElement('div');
-      noBackupEl.style.fontSize = FONT_SIZES.SM;
-      noBackupEl.style.color = 'var(--color-text-muted)';
+      noBackupEl.className = 'backup-metadata-line';
       noBackupEl.textContent = 'No backups created yet';
       metadataContainer.appendChild(noBackupEl);
     }
@@ -118,9 +90,7 @@ export const BackupRestoreSection = () => {
 
   // Buttons Container
   const buttonsContainer = document.createElement('div');
-  buttonsContainer.style.display = 'flex';
-  buttonsContainer.style.flexDirection = 'column';
-  buttonsContainer.style.gap = SPACING.SM;
+  buttonsContainer.className = 'backup-buttons';
 
   const restoreBtn = ButtonComponent({
     text: 'Restore From Last Backup',
@@ -159,12 +129,6 @@ export const BackupRestoreSection = () => {
     },
   });
   restoreBtn.classList.add('touch-target', 'mobile-form-button');
-  Object.assign(restoreBtn.style, {
-    width: '100%',
-    minHeight: TOUCH_TARGETS.MIN_HEIGHT,
-    padding: SPACING.MD,
-    fontSize: FONT_SIZES.BASE,
-  });
 
   buttonsContainer.appendChild(restoreBtn);
   section.appendChild(buttonsContainer);
