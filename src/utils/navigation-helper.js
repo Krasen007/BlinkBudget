@@ -50,13 +50,19 @@ export const createNavigationButtons = currentView => {
     return button;
   };
 
-  // Hide navigation on mobile devices except for Settings
+  // Keep Dashboard compact on mobile (Settings only), matching the other
+  // primary views which retain the full navigation row.
   const isMobile = window.innerWidth < BREAKPOINTS.MOBILE;
   if (isMobile) {
-    // Only show Settings button on mobile
-    const settingsView = views.find(view => view.key === 'settings');
-    if (settingsView) {
-      rightControls.appendChild(createNavButton(settingsView));
+    if (currentView === 'dashboard') {
+      const settingsView = views.find(view => view.key === 'settings');
+      if (settingsView) {
+        rightControls.appendChild(createNavButton(settingsView));
+      }
+    } else {
+      views.forEach(view => {
+        rightControls.appendChild(createNavButton(view));
+      });
     }
     return rightControls;
   }
