@@ -39,10 +39,6 @@ input {
   touch-action: manipulation;
 }
 
-input[type='date'] {
-  appearance: auto !important;
-}
-
 input:hover {
   border-color: var(--color-text-muted);
 }
@@ -56,7 +52,7 @@ input:focus {
 input[type='date'],
 input[type='date'].mobile-form-input,
 .date-input-field {
-  appearance: auto;
+  appearance: auto !important;
   color-scheme: dark;
   cursor: pointer;
   position: relative;
