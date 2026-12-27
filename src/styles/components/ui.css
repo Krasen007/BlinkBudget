@@ -36,37 +36,19 @@
   animation: slideInSuccess 0.3s ease-out;
 }
 
-/* buttons.css */
+/* buttons.css — only the declarations enhanced-button.css (imported later,
+   same specificity) does not already provide. Everything else that used to
+   live here (padding, font, border, transition, tap highlight, …) is set by
+   the .btn base rule there and would be dead weight. */
 .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-md) var(--spacing-xl);
-  font-family: var(--font-body);
-  font-weight: 600;
-  border-radius: var(--radius-md);
-  border: 1px solid transparent;
-  cursor: pointer;
-  transition: var(--transition-fast); /* Refined to 150ms for balanced feel */
-  text-decoration: none;
-  font-size: var(--font-size-base);
-  position: relative;
-  min-height: var(--touch-target-min);
   min-width: var(--touch-target-min);
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  user-select: none;
   margin: calc(var(--touch-spacing-min) / 2);
+  touch-action: manipulation;
 }
 
 /* .btn sets display, which otherwise overrides the HTML hidden attribute */
 .btn[hidden] {
   display: none !important;
-}
-
-.btn-touch-active {
-  transform: scale(0.96);
-  transition: transform 50ms ease;
 }
 
 .btn::before {
@@ -116,8 +98,9 @@
   box-shadow: var(--shadow-md);
 }
 
+/* transform comes from enhanced-button.css .btn:active; only the
+   brightness dim is unique to this layer */
 .btn:active {
-  transform: scale(0.98);
   filter: brightness(0.9);
 }
 
@@ -300,12 +283,6 @@
     box-shadow var(--transition-fast);
 }
 
-@media (min-device-pixel-ratio: 2), (resolution >= 192dpi) {
-  .btn {
-    border-width: 0.5px;
-  }
-}
-
 @supports (-webkit-touch-callout: none) {
   .btn {
     appearance: none;
@@ -445,106 +422,6 @@
 }
 
 .toast-icon {
-  font-size: 16px;
-  flex-shrink: 0;
-}
-
-.toast-message {
-  flex: 1;
-}
-
-.toast-close {
-  background: none;
-  border: none;
-  color: currentColor;
-  font-size: 18px;
-  cursor: pointer;
-  padding: 0;
-  margin-left: var(--spacing-xs);
-  opacity: 0.8;
-  transition: opacity var(--transition-fast);
-}
-
-.toast-close:hover {
-  opacity: 1;
-}
-
-/* Toast Notification Component Styles */
-.toast-notification {
-  position: fixed;
-  top: var(--spacing-md);
-  right: var(--spacing-md);
-  z-index: var(--z-index-toast, 10000);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-md);
-  box-shadow: var(--shadow-lg);
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-  min-width: 300px;
-  max-width: 400px;
-  transform: translateY(-100%);
-  opacity: 0;
-  transition:
-    transform 0.15s ease-out,
-    opacity 0.15s ease-out;
-  will-change: transform, opacity;
-}
-
-@media (width <= 360px) {
-  .toast-notification {
-    left: var(--spacing-sm);
-    right: var(--spacing-sm);
-    min-width: 0;
-    max-width: 100%;
-  }
-}
-
-.toast-notification.toast-visible {
-  transform: translateY(0);
-  opacity: 1;
-}
-
-.toast-notification.toast-dismissing {
-  transform: translateY(-100%);
-  opacity: 0;
-}
-
-.toast-notification.toast-info {
-  border-color: var(--color-info);
-  background: var(--color-surface);
-}
-
-.toast-notification.toast-success {
-  border-color: var(--color-success);
-  background: linear-gradient(
-    135deg,
-    var(--color-surface) 0%,
-    rgb(34, 197, 94, 0.1) 100%
-  );
-}
-
-.toast-notification.toast-warning {
-  border-color: var(--color-warning);
-  background: linear-gradient(
-    135deg,
-    var(--color-surface) 0%,
-    rgb(234, 179, 8, 0.1) 100%
-  );
-}
-
-.toast-notification.toast-error {
-  border-color: var(--color-error);
-  background: linear-gradient(
-    135deg,
-    var(--color-surface) 0%,
-    rgb(239, 68, 68, 0.1) 100%
-  );
-}
-
-.toast-icon {
   font-size: 20px;
   flex-shrink: 0;
 }
@@ -555,27 +432,6 @@
   font-weight: 500;
   color: var(--color-text-main);
   line-height: var(--line-height-normal);
-}
-
-.toast-action {
-  background: var(--color-primary);
-  color: var(--color-text-main);
-  border: none;
-  padding: var(--spacing-sm) var(--spacing-md);
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  cursor: pointer;
-  transition: var(--transition-hover);
-  white-space: nowrap;
-}
-
-.toast-action:hover {
-  background: var(--color-primary-dark);
-}
-
-.toast-action:active {
-  transform: scale(0.95);
 }
 
 .toast-close {
@@ -599,6 +455,27 @@
 .toast-close:hover {
   opacity: 1;
   background: var(--color-surface-hover);
+}
+
+.toast-action {
+  background: var(--color-primary);
+  color: var(--color-text-main);
+  border: none;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-hover);
+  white-space: nowrap;
+}
+
+.toast-action:hover {
+  background: var(--color-primary-dark);
+}
+
+.toast-action:active {
+  transform: scale(0.95);
 }
 
 /* Success Feedback Highlight */
@@ -986,12 +863,6 @@
   text-align: left;
 }
 
-@media (width < 768px) {
-  .transaction-item-info {
-    gap: var(--spacing-xs);
-  }
-}
-
 .transaction-item-category {
   font-weight: 500;
   font-size: var(--font-size-sm);
@@ -1002,12 +873,6 @@
   white-space: nowrap;
   max-width: 100%;
   cursor: pointer;
-}
-
-@media (width < 768px) {
-  .transaction-item-category {
-    font-size: var(--font-size-base);
-  }
 }
 
 .transaction-item-category--transfer,
@@ -1034,12 +899,6 @@
   cursor: pointer;
 }
 
-@media (width < 768px) {
-  .transaction-item-date {
-    font-size: var(--font-size-sm);
-  }
-}
-
 .transaction-item-date--filtered {
   color: var(--color-primary-light);
 }
@@ -1060,12 +919,6 @@
   white-space: nowrap;
 }
 
-@media (width < 768px) {
-  .transaction-item-description {
-    font-size: var(--font-size-xs);
-  }
-}
-
 .transaction-item-value {
   font-weight: 600;
   font-size: var(--font-size-base);
@@ -1074,12 +927,6 @@
   flex-shrink: 0;
   color: var(--color-text-main);
   min-width: 80px;
-}
-
-@media (width < 768px) {
-  .transaction-item-value {
-    font-size: var(--font-size-lg);
-  }
 }
 
 .transaction-item-value--positive {
@@ -1115,12 +962,6 @@
   font-size: var(--font-size-2xl);
 }
 
-@media (width < 768px) {
-  .dashboard-transactions-title {
-    font-size: var(--font-size-xl);
-  }
-}
-
 .transaction-list-header {
   display: flex;
   justify-content: space-between;
@@ -1139,12 +980,6 @@
   cursor: pointer;
 }
 
-@media (width < 768px) {
-  .click-metrics {
-    font-size: var(--font-size-sm);
-  }
-}
-
 .click-metrics--flash {
   color: var(--color-success);
 }
@@ -1156,12 +991,6 @@
 .click-metrics-time {
   font-size: var(--font-size-sm);
   margin-top: var(--spacing-xxs);
-}
-
-@media (width < 768px) {
-  .click-metrics-time {
-    font-size: var(--font-size-xs);
-  }
 }
 
 .active-filters-row {
@@ -1199,6 +1028,47 @@
   padding: 0;
   margin: 0;
   border-top: var(--border-width) solid var(--color-surface-hover);
+}
+
+/* Mobile overrides for transaction list / dashboard metrics.
+   Consolidated from per-component blocks; `(width < 768px)` matches the
+   --md custom-media boundary. */
+@media (width < 768px) {
+  .transaction-item-info {
+    gap: var(--spacing-xs);
+  }
+
+  .transaction-item-category {
+    font-size: var(--font-size-base);
+  }
+
+  .transaction-item-date {
+    font-size: var(--font-size-sm);
+  }
+
+  .transaction-item-description {
+    font-size: var(--font-size-xs);
+  }
+
+  .transaction-item-value {
+    font-size: var(--font-size-lg);
+  }
+
+  .dashboard-transactions-title {
+    font-size: var(--font-size-xl);
+  }
+
+  .click-metrics {
+    font-size: var(--font-size-sm);
+  }
+
+  .click-metrics-time {
+    font-size: var(--font-size-xs);
+  }
+
+  .network-status {
+    bottom: 80px; /* clears the mobile nav; no token */
+  }
 }
 
 /* Settings Sections */
@@ -1868,12 +1738,6 @@
   text-shadow:
     0 0 10px rgb(255, 159, 67, 0.8),
     0 0 20px rgb(255, 159, 67, 0.4);
-}
-
-@media (width <= 767px) {
-  .network-status {
-    bottom: 80px; /* clears the mobile nav; no token */
-  }
 }
 
 /* DataManagementSection */
