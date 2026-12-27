@@ -39,6 +39,10 @@ input {
   touch-action: manipulation;
 }
 
+input[type='date'] {
+  appearance: auto !important;
+}
+
 input:hover {
   border-color: var(--color-text-muted);
 }
@@ -52,7 +56,7 @@ input:focus {
 input[type='date'],
 input[type='date'].mobile-form-input,
 .date-input-field {
-  appearance: auto !important;
+  appearance: auto;
   color-scheme: dark;
   cursor: pointer;
   position: relative;
@@ -225,11 +229,8 @@ select.input-select:focus {
   width: 80%;
 }
 
-/* AddView/EditView sticky header — was inline styles in the views.
-   Scoped under the view class so these beat .btn's padding/font-size/
-   min-height regardless of stylesheet order (enhanced-button.css loads later). */
-.view-add-header,
-.view-edit-header {
+/* AddView sticky header — was inline styles in AddView.js */
+.view-add-header {
   position: sticky;
   top: 0;
   z-index: 10;
@@ -237,32 +238,26 @@ select.input-select:focus {
   padding: var(--spacing-xs) 0;
 }
 
-.view-edit-header {
-  margin-bottom: var(--spacing-xs);
-}
-
-.view-add-header-row,
-.view-edit-header-row {
+.view-add-header-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.view-add-title,
-.view-edit-title {
+.view-add-title {
   margin: 0;
   margin-right: var(--spacing-md);
 }
 
-.view-add-controls,
-.view-edit-controls {
+.view-add-controls {
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
 }
 
-.view-add .view-add-back-btn,
-.view-edit .view-edit-back-btn {
+/* Scoped under .view-add so these beat .btn's padding/font-size/min-height
+   regardless of stylesheet order (enhanced-button.css loads later). */
+.view-add .view-add-back-btn {
   height: var(--touch-target-standard);
   min-height: var(--touch-target-standard);
   padding: var(--spacing-sm) var(--spacing-md);
@@ -653,6 +648,10 @@ select.input-select:focus {
 
 .category-flag-toggle--on .category-flag-toggle__state {
   color: var(--color-primary-light);
+}
+
+.category-form-modal {
+  color: var(--color-text-main);
 }
 
 @supports (-webkit-touch-callout: none) {
@@ -1136,6 +1135,44 @@ select.input-select:focus {
 
 .confirm-dialog-ok {
   width: 100%;
+}
+
+/* EditView sticky header — mirrors .view-add-header */
+.view-edit-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--color-background);
+  padding: var(--spacing-xs) 0;
+  margin-bottom: var(--spacing-xs);
+}
+
+.view-edit-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.view-edit-title {
+  margin: 0;
+  margin-right: var(--spacing-md);
+}
+
+.view-edit-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+/* Scoped under .view-edit so these beat .btn's padding/font-size/min-height
+   regardless of stylesheet order (enhanced-button.css loads later). */
+.view-edit .view-edit-back-btn {
+  height: var(--touch-target-standard);
+  min-height: var(--touch-target-standard);
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-size: var(--font-size-sm);
+  width: auto;
+  flex-shrink: 0;
 }
 
 /* Amount input (form-utils/amount-input.js) — larger figure text */

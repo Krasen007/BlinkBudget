@@ -1,10 +1,15 @@
-/* WebApp.md Pattern Utilities - Enhanced component patterns and responsive utilities
+/* WebApp.md Pattern Utilities - Enhanced component patterns and responsive utilities */
 
-   Reduced-motion is owned by base.css (`* { animation/transition-duration:
-   0.01ms !important }`); `.card` is owned by components/ui.css; `.flex-center` /
-   `.flex-between` are owned by utilities/view-styles.css. This file used to
-   carry duplicate definitions that main.css imported last, so they silently
-   won the cascade for every consumer. */
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: var(--motion-reduced) !important;
+    transition-duration: var(--motion-reduced) !important;
+    scroll-behavior: auto !important;
+  }
+}
 
 /* Responsive Page Wrapper Pattern */
 
@@ -18,9 +23,35 @@
 
 /* Fluid Typography Classes */
 
-/* Interactive Element States — `.interactive` had no emitters and was removed.
-   The `shimmer` keyframes were unreferenced (only the unused
-   --shimmer-animation token named them) and were removed too. */
+/* Interactive Element States */
+.interactive {
+  transition: var(--transition-hover);
+  cursor: pointer;
+}
+
+/* Hover lift only on devices that support hover */
+@media (hover: hover) and (pointer: fine) {
+  .interactive:hover {
+    transform: var(--hover-lift);
+    box-shadow: var(--hover-lift-shadow);
+  }
+}
+
+.interactive:active {
+  transform: var(--active-scale);
+}
+
+/* Loading Shimmer Pattern */
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
+}
 
 /* Page Transition Animation */
 
@@ -41,7 +72,23 @@
   opacity: 1;
 }
 
-/* Skip Link for Accessibility — owned by performance-accessibility.css */
+/* Skip Link for Accessibility */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 6px;
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+  padding: var(--spacing-sm) var(--spacing-md);
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  z-index: 9999;
+  transition: var(--transition-fast);
+}
+
+.skip-link:focus {
+  top: 6px;
+}
 
 /* Focus Management Utilities */
 
@@ -57,9 +104,29 @@
 
 /* Performance Optimizations */
 
-/* Layout Utilities for Component Patterns — owned by view-styles.css.
+/* Layout Utilities for Component Patterns */
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
-   Mobile-First Responsive Utilities — see the consolidated --sm/--md/--lg
-   block in view-styles.css.
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
 
-   Touch-Friendly Input Utilities — `.touch-input` had no emitters. */
+/* Mobile-First Responsive Utilities */
+
+/* Touch-Friendly Input Utilities */
+.touch-input {
+  min-height: var(--touch-target-min);
+  font-size: var(--font-size-prevent-zoom); /* Prevent iOS zoom */
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text-main);
+  transition: var(--transition-normal);
+}

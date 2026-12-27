@@ -1,9 +1,7 @@
 /* Financial Planning - Replaces inline styles with design-token-based classes */
 
-/* Shared card pattern used by StatsCard, ForecastCard, emergency fund card.
-   .stats-card shares the identical shell (border-width resolves to 1px). */
-.fp-card,
-.stats-card {
+/* Shared card pattern used by StatsCard, ForecastCard, emergency fund card */
+.fp-card {
   padding: var(--spacing-lg);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -148,7 +146,7 @@
 
 .fp-stat-label {
   font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
+  color: hsl(220, 10%, 75%);
   margin-bottom: var(--spacing-xs);
 }
 
@@ -174,19 +172,19 @@
   justify-content: space-between;
   align-items: center;
   padding: var(--spacing-sm);
-  background: var(--color-surface);
+  background: hsl(240, 10%, 10%);
   border-radius: var(--radius-sm);
 }
 
 .fp-goal-name {
   font-weight: 600;
-  color: var(--color-text-main);
+  color: #fff;
   margin-bottom: var(--spacing-xxs);
 }
 
 .fp-target-date {
   font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
+  color: hsl(220, 10%, 75%);
 }
 
 .fp-right-side {
@@ -203,7 +201,7 @@
 }
 
 .fp-progress-text--mid {
-  color: var(--color-primary);
+  color: hsl(250, 84%, 60%);
 }
 
 .fp-progress-text--low {
@@ -212,7 +210,7 @@
 
 .fp-amounts {
   font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
+  color: hsl(220, 10%, 75%);
 }
 
 /* Goal insights block used by GoalsSection */
@@ -806,8 +804,17 @@
   font-weight: 500;
 }
 
-/* StatsCard — reusable planning stat tile.
-   Shell declarations live in the shared .fp-card, .stats-card rule above. */
+/* StatsCard — reusable planning stat tile */
+.stats-card {
+  padding: var(--spacing-lg);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
 .stats-card-header {
   display: flex;
   align-items: center;

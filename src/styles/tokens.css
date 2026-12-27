@@ -293,6 +293,15 @@
     transform var(--duration-normal) var(--ease-out),
     opacity var(--duration-normal) var(--ease-out);
 
+  /* Loading shimmer animation */
+  --shimmer-gradient: linear-gradient(
+    90deg,
+    var(--color-surface) 0%,
+    var(--color-surface-hover) 50%,
+    var(--color-surface) 100%
+  );
+  --shimmer-animation: shimmer 2s infinite;
+
   /* Modal/Drawer animations */
   --modal-mobile-animation: slide-up var(--duration-normal) var(--ease-out);
   --modal-desktop-animation: fade-scale var(--duration-normal) var(--ease-out);

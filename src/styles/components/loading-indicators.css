@@ -59,9 +59,7 @@
 
 /* Enhanced empty states (utils/enhanced-empty-states.js) */
 .empty-state {
-  display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
   text-align: center;
   color: var(--color-text-muted);
@@ -72,17 +70,6 @@
   transition:
     opacity 300ms ease-out,
     transform 300ms ease-out;
-}
-
-.empty-state:focus {
-  outline: var(--focus-width) solid var(--focus-color);
-  outline-offset: var(--focus-offset);
-}
-
-@media (--md) {
-  .empty-state {
-    padding: var(--spacing-4xl);
-  }
 }
 
 .empty-state.is-visible {

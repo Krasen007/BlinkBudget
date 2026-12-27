@@ -46,8 +46,57 @@
 
 /* Fixed Container - For views that should not scroll */
 
-/* Breakpoint overrides for the view utilities above are consolidated in the
-   single --sm / --md / --lg block after .view-dashboard below. */
+/* Mobile padding adjustment for small tablets (>=480px) */
+@media (--sm) {
+  .view-container {
+    padding: 0 var(--spacing-md);
+  }
+
+  .view-header {
+    margin-bottom: var(--spacing-md);
+  }
+}
+
+/* Compact view for smaller screens */
+
+/* Enhanced mobile-specific utilities */
+@media (--sm) {
+  .view-header {
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .view-content {
+    gap: var(--spacing-sm);
+  }
+
+  .view-back-btn {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: 0.875rem;
+  }
+
+  .view-title {
+    font-size: 1.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+}
+
+/* Tablet-specific adjustments */
+@media (--md) {
+  .view-container {
+    padding: 0 var(--spacing-md);
+  }
+
+  .view-header {
+    margin-bottom: var(--spacing-md);
+  }
+
+  .view-stats-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
 
 /* ReportsView layout utilities */
 .reports-header-left {
@@ -95,6 +144,39 @@
   font-size: 2rem;
 }
 
+@media (--sm) {
+  .reports-title-responsive {
+    font-size: 1.5rem;
+  }
+}
+
+@media (--md) {
+  .reports-title-responsive {
+    font-size: 1.75rem;
+  }
+}
+
+@media (--lg) {
+  .reports-title-responsive {
+    font-size: 2rem;
+  }
+}
+
+/* Desktop-specific adjustments */
+@media (--lg) {
+  .view-container {
+    padding: 0 var(--spacing-lg);
+  }
+
+  .view-header {
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .view-stats-container {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  }
+}
+
 /* View Navigation - For views with tab navigation */
 
 /* View Section - For sectioned content within views */
@@ -111,6 +193,20 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--spacing-xs);
   margin-bottom: 0;
+}
+
+@media (--sm) {
+  .view-stats-container {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-xs);
+    margin-bottom: 0;
+  }
+}
+
+@media (--md) {
+  .view-stats-container {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  }
 }
 
 /* View Form Container - For form-based views */
@@ -162,6 +258,20 @@
   border-color: var(--color-primary);
 }
 
+@media (--sm) {
+  #account-filter-select {
+    margin-top: var(--spacing-xs);
+  }
+
+  .view-dashboard .view-stats-container {
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .view-dashboard .btn-primary {
+    margin-bottom: var(--spacing-xs);
+  }
+}
+
 /* Header Grid/Row for Dashboard/Reports */
 .view-header-row {
   display: flex;
@@ -203,6 +313,18 @@
   line-height: var(--line-height-tight);
 }
 
+@media (--lg) {
+  .view-title {
+    font-size: 2rem;
+  }
+}
+
+@media (--sm) {
+  .view-title {
+    font-size: 1.5rem;
+  }
+}
+
 /* View Subtitle - Standard subtitle styling */
 
 /* View Navigation Tabs - For tabbed interfaces */
@@ -228,6 +350,13 @@
   width: 100%;
   min-height: 44px;
   font-family: var(--font-body);
+}
+
+@media (--md) {
+  .view-tab {
+    padding: var(--spacing-md) var(--spacing-xl);
+    font-size: 1rem;
+  }
 }
 
 .view-tab[aria-selected='true'] {
@@ -263,81 +392,6 @@
   flex-direction: column;
 }
 
-/* Consolidated breakpoint overrides for the view utilities above.
-   Order matters: --lg must follow --md must follow --sm so the widest
-   matching query wins on shared properties. */
-@media (--sm) {
-  .view-container {
-    padding: 0 var(--spacing-md);
-  }
-
-  .view-header {
-    margin-bottom: var(--spacing-sm);
-  }
-
-  .view-content {
-    gap: var(--spacing-sm);
-  }
-
-  .view-back-btn {
-    padding: var(--spacing-xs) var(--spacing-sm);
-    font-size: 0.875rem;
-  }
-
-  .reports-title-responsive {
-    font-size: 1.5rem;
-  }
-
-  #account-filter-select {
-    margin-top: var(--spacing-xs);
-  }
-
-  .view-dashboard .view-stats-container {
-    margin-bottom: var(--spacing-xs);
-  }
-
-  .view-dashboard .btn-primary {
-    margin-bottom: var(--spacing-xs);
-  }
-}
-
-@media (--md) {
-  .view-header {
-    margin-bottom: var(--spacing-md);
-  }
-
-  .reports-title-responsive {
-    font-size: 1.75rem;
-  }
-
-  .view-stats-container {
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  }
-
-  .view-tab {
-    padding: var(--spacing-md) var(--spacing-xl);
-    font-size: 1rem;
-  }
-}
-
-@media (--lg) {
-  .view-container {
-    padding: 0 var(--spacing-lg);
-  }
-
-  .view-header {
-    margin-bottom: var(--spacing-lg);
-  }
-
-  .reports-title-responsive {
-    font-size: 2rem;
-  }
-
-  .view-title {
-    font-size: 2rem;
-  }
-}
-
 /* =============================================
    PHASE 1: Utility classes for inline style replacement
    ============================================= */
@@ -351,13 +405,16 @@
 .flex-center {
   display: flex;
   align-items: center;
-  justify-content: center; /* was supplied by the webapp-patterns.css copy */
 }
 
 .flex-between {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.flex-wrap {
+  flex-wrap: wrap;
 }
 
 .flex-shrink-0 {
