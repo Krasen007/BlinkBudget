@@ -28,7 +28,8 @@ describe('DateInput Component', () => {
     expect(label).toBeTruthy();
     expect(label.textContent).toBe('Date');
     expect(label.getAttribute('for')).toBe(realInput.id);
-    expect(label.style.display).toBe('block');
+    // display: block comes from .date-input-label in ui.css
+    expect(label.className).toBe('date-input-label');
   });
 
   it('should hide label when showLabel is false', () => {

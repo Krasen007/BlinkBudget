@@ -207,22 +207,20 @@ describe('Form Validation Utilities', () => {
   describe('showFieldError', () => {
     test('applies error styling to element', () => {
       const mockElement = {
-        style: {},
+        classList: { add: vi.fn(), remove: vi.fn() },
         focus: vi.fn(),
       };
 
       showFieldError(mockElement);
 
-      expect(mockElement.style.border).toBe(
-        'var(--border-width) solid var(--color-error)'
-      );
+      expect(mockElement.classList.add).toHaveBeenCalledWith('field-error');
       expect(mockElement.focus).toHaveBeenCalled();
     });
 
     test('clears error styling after timeout', async () => {
       vi.useFakeTimers();
       const mockElement = {
-        style: { border: '1px solid #ef4444' },
+        classList: { add: vi.fn(), remove: vi.fn() },
         focus: vi.fn(),
       };
 
@@ -231,9 +229,7 @@ describe('Form Validation Utilities', () => {
       // Fast-forward time (TIMING.ANIMATION_NORMAL * 10 = 3000ms)
       vi.advanceTimersByTime(3000);
 
-      expect(mockElement.style.border).toBe(
-        'var(--border-width) solid var(--color-border)'
-      );
+      expect(mockElement.classList.remove).toHaveBeenCalledWith('field-error');
       vi.useRealTimers();
     });
   });
@@ -241,28 +237,26 @@ describe('Form Validation Utilities', () => {
   describe('showContainerError', () => {
     test('applies error styling to container', () => {
       const mockContainer = {
-        style: {},
+        classList: { add: vi.fn(), remove: vi.fn() },
       };
 
       showContainerError(mockContainer);
 
-      expect(mockContainer.style.border).toBe(
-        'var(--border-width) solid var(--color-error)'
-      );
+      expect(mockContainer.classList.add).toHaveBeenCalledWith('field-error');
     });
 
     test('clears container error styling after timeout', async () => {
       vi.useFakeTimers();
       const mockContainer = {
-        style: { border: '1px solid #ef4444' },
+        classList: { add: vi.fn(), remove: vi.fn() },
       };
 
       showContainerError(mockContainer);
 
       vi.advanceTimersByTime(3000);
 
-      expect(mockContainer.style.border).toBe(
-        'var(--border-width) solid var(--color-border)'
+      expect(mockContainer.classList.remove).toHaveBeenCalledWith(
+        'field-error'
       );
       vi.useRealTimers();
     });

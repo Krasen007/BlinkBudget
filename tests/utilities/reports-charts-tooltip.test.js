@@ -202,7 +202,8 @@ describe('category breakdown tooltip percentages', () => {
     expect(legendItems[1].textContent).toContain('25.0%');
     expect(legendItems[1].textContent).toContain('100.0%');
     expect(legendItems[1].textContent).toContain('→');
-    expect(legendItems[0].style.textDecoration).toBe('line-through');
+    // Hidden state is the .legend-item--hidden class (line-through in CSS)
+    expect(legendItems[0].classList.contains('legend-item--hidden')).toBe(true);
 
     // The stat stays on the net total; the visible slice total is separate.
     const totalSpentEl = section.querySelector(
@@ -220,7 +221,9 @@ describe('category breakdown tooltip percentages', () => {
     legendItems[0].click();
     expect(legendItems[1].textContent).toContain('25.0%');
     expect(legendItems[1].textContent).not.toContain('→');
-    expect(legendItems[0].style.textDecoration).toBe('none');
+    expect(legendItems[0].classList.contains('legend-item--hidden')).toBe(
+      false
+    );
     expect(totalSpentEl.textContent).toBe('€200.00');
   });
 });

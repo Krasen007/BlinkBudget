@@ -70,7 +70,7 @@ const dispatchDrag = (el, type, dataTransfer) => {
 };
 
 const cardIdsIn = manager =>
-  [...manager.querySelectorAll('.category-card')].map(card =>
+  [...manager.querySelectorAll('.ccm-category-card')].map(card =>
     card.getAttribute('data-category-id')
   );
 
@@ -119,7 +119,7 @@ describe('CustomCategoryManager - drag to reorder', () => {
 
   it('marks the card as dragging and records the id on dragstart', () => {
     const manager = CustomCategoryManager({ onCategoryChange });
-    const [firstCard] = manager.querySelectorAll('.category-card');
+    const [firstCard] = manager.querySelectorAll('.ccm-category-card');
     const handle = firstCard.querySelector('.category-drag-handle');
     const dataTransfer = createDataTransfer();
 
@@ -132,7 +132,7 @@ describe('CustomCategoryManager - drag to reorder', () => {
 
   it('highlights a card as drop target on dragover and allows the drop', () => {
     const manager = CustomCategoryManager({ onCategoryChange });
-    const [, , thirdCard] = manager.querySelectorAll('.category-card');
+    const [, , thirdCard] = manager.querySelectorAll('.ccm-category-card');
     const firstHandle = manager.querySelector('.category-drag-handle');
     const dataTransfer = createDataTransfer();
 
@@ -149,7 +149,8 @@ describe('CustomCategoryManager - drag to reorder', () => {
 
   it('persists the new order when a card is dropped onto another', () => {
     const manager = CustomCategoryManager({ onCategoryChange });
-    const [firstCard, , thirdCard] = manager.querySelectorAll('.category-card');
+    const [firstCard, , thirdCard] =
+      manager.querySelectorAll('.ccm-category-card');
     const handle = firstCard.querySelector('.category-drag-handle');
     const dataTransfer = createDataTransfer();
 
@@ -168,7 +169,7 @@ describe('CustomCategoryManager - drag to reorder', () => {
 
   it('does not reorder when a card is dropped onto itself', () => {
     const manager = CustomCategoryManager({ onCategoryChange });
-    const [firstCard] = manager.querySelectorAll('.category-card');
+    const [firstCard] = manager.querySelectorAll('.ccm-category-card');
     const handle = firstCard.querySelector('.category-drag-handle');
     const dataTransfer = createDataTransfer();
 
@@ -181,7 +182,7 @@ describe('CustomCategoryManager - drag to reorder', () => {
 
   it('ignores dragover from other sources (e.g. text dragged into the list)', () => {
     const manager = CustomCategoryManager({ onCategoryChange });
-    const [, secondCard] = manager.querySelectorAll('.category-card');
+    const [, secondCard] = manager.querySelectorAll('.ccm-category-card');
 
     dispatchDrag(secondCard, 'dragover', createDataTransfer());
 
@@ -192,7 +193,8 @@ describe('CustomCategoryManager - drag to reorder', () => {
 
   it('cleans up dragging and drop-target state on dragend', () => {
     const manager = CustomCategoryManager({ onCategoryChange });
-    const [firstCard, , thirdCard] = manager.querySelectorAll('.category-card');
+    const [firstCard, , thirdCard] =
+      manager.querySelectorAll('.ccm-category-card');
     const handle = firstCard.querySelector('.category-drag-handle');
     const dataTransfer = createDataTransfer();
 
@@ -210,7 +212,7 @@ describe('CustomCategoryManager - drag to reorder', () => {
   it('keeps the arrow buttons working alongside drag', () => {
     const manager = CustomCategoryManager({ onCategoryChange });
     const downButton = manager.querySelector(
-      '.category-card[data-category-id="cat-1"] button[aria-label="Move category down"]'
+      '.ccm-category-card[data-category-id="cat-1"] button[aria-label="Move category down"]'
     );
 
     downButton.click();

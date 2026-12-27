@@ -1,5 +1,10 @@
 /**
  * Type Toggle Group - Unit Tests
+ *
+ * The component is class-based: visual states (active colors, hover,
+ * touch feedback, responsive grid) live in forms-dialogs.css under
+ * .type-toggle-group / .type-toggle-btn / .is-active / [data-type].
+ * These tests cover the JS contract only.
  */
 
 import { createTypeToggleGroup } from '../../src/utils/form-utils/type-toggle.js';
@@ -18,21 +23,25 @@ vi.spyOn(document, 'createElement').mockImplementation(tag => {
   const element = {
     tagName: tag.toUpperCase(),
     style: {},
+    dataset: {},
     addEventListener: vi.fn(),
     classList: {
       add: vi.fn(),
       remove: vi.fn(),
+      toggle: vi.fn(),
+      contains: vi.fn(() => false),
     },
     appendChild: vi.fn(),
   };
   return element;
 });
 
+const getClickHandler = button =>
+  button.addEventListener.mock.calls.find(([event]) => event === 'click')[1];
+
 describe('Type Toggle Group', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    // Reset window dimensions
-    window.innerWidth = 800;
   });
 
   describe('createTypeToggleGroup', () => {
@@ -42,22 +51,20 @@ describe('Type Toggle Group', () => {
       expect(document.createElement).toHaveBeenCalledWith('fieldset');
       expect(document.createElement).toHaveBeenCalledWith('legend');
       expect(result.container).toBeDefined();
-      expect(result.container.style.display).toBe('grid');
-      expect(result.container.style.gap).toBe('var(--spacing-sm)');
+      expect(result.container.className).toBe('type-toggle-group');
     });
 
-    test('sets responsive grid layout for desktop', () => {
-      window.innerWidth = 800;
+    test('creates a visually-hidden legend', () => {
       const result = createTypeToggleGroup();
 
-      expect(result.container.style.gridTemplateColumns).toBe('repeat(4, 1fr)');
-    });
-
-    test('sets responsive grid layout for mobile', () => {
-      window.innerWidth = 300;
-      const result = createTypeToggleGroup();
-
-      expect(result.container.style.gridTemplateColumns).toBe('repeat(2, 1fr)');
+      const legendCall = document.createElement.mock.results.find(
+        (r, i) => document.createElement.mock.calls[i][0] === 'legend'
+      );
+      expect(legendCall.value.className).toBe('visually-hidden');
+      expect(legendCall.value.textContent).toBe('Transaction Type');
+      expect(result.container.appendChild).toHaveBeenCalledWith(
+        legendCall.value
+      );
     });
 
     test('returns correct API methods', () => {
@@ -77,6 +84,14 @@ describe('Type Toggle Group', () => {
       expect(result.buttons.transfer).toBeDefined();
       expect(result.buttons.refund).toBeDefined();
     });
+
+    test('appends all buttons to the container', () => {
+      const result = createTypeToggleGroup();
+
+      Object.values(result.buttons).forEach(btn => {
+        expect(result.container.appendChild).toHaveBeenCalledWith(btn);
+      });
+    });
   });
 
   describe('initial state', () => {
@@ -92,26 +107,26 @@ describe('Type Toggle Group', () => {
       expect(result.currentType()).toBe('income');
     });
 
-    test('sets expense button as active by default', () => {
+    test('marks only the initial type button as active', () => {
       const result = createTypeToggleGroup();
 
-      expect(result.buttons.expense.style.background).toBe(
-        'var(--color-primary)'
+      // updateAllButtons() runs once at creation: expense on, rest off
+      expect(result.buttons.expense.classList.toggle).toHaveBeenCalledWith(
+        'is-active',
+        true
       );
-      expect(result.buttons.expense.style.border).toBe(
-        'var(--border-width) solid transparent'
+      expect(result.buttons.income.classList.toggle).toHaveBeenCalledWith(
+        'is-active',
+        false
       );
-      expect(result.buttons.expense.style.color).toBe('white');
-    });
-
-    test('sets other buttons as inactive by default', () => {
-      const result = createTypeToggleGroup();
-
-      expect(result.buttons.income.style.background).toBe('transparent');
-      expect(result.buttons.income.style.border).toBe(
-        'var(--border-width) solid var(--color-border)'
+      expect(result.buttons.transfer.classList.toggle).toHaveBeenCalledWith(
+        'is-active',
+        false
       );
-      expect(result.buttons.income.style.color).toBe('var(--color-text-muted)');
+      expect(result.buttons.refund.classList.toggle).toHaveBeenCalledWith(
+        'is-active',
+        false
+      );
     });
   });
 
@@ -124,26 +139,18 @@ describe('Type Toggle Group', () => {
       expect(result.currentType()).toBe('income');
     });
 
-    test('updates button states when type changes', () => {
+    test('updates is-active state on all buttons when type changes', () => {
       const result = createTypeToggleGroup();
 
       result.setType('income');
 
-      // Income button should be active
-      expect(result.buttons.income.style.background).toBe('#10b981');
-      expect(result.buttons.income.style.border).toBe(
-        'var(--border-width) solid transparent'
-      );
-      expect(result.buttons.income.style.color).toBe('white');
+      // Last toggle call for each button reflects the new state
+      const lastToggle = btn => btn.classList.toggle.mock.calls.at(-1);
 
-      // Expense button should be inactive
-      expect(result.buttons.expense.style.background).toBe('transparent');
-      expect(result.buttons.expense.style.border).toBe(
-        'var(--border-width) solid var(--color-border)'
-      );
-      expect(result.buttons.expense.style.color).toBe(
-        'var(--color-text-muted)'
-      );
+      expect(lastToggle(result.buttons.income)).toEqual(['is-active', true]);
+      expect(lastToggle(result.buttons.expense)).toEqual(['is-active', false]);
+      expect(lastToggle(result.buttons.transfer)).toEqual(['is-active', false]);
+      expect(lastToggle(result.buttons.refund)).toEqual(['is-active', false]);
     });
 
     test('calls onTypeChange callback when provided', () => {
@@ -170,13 +177,7 @@ describe('Type Toggle Group', () => {
     test('button click changes type', () => {
       const result = createTypeToggleGroup();
 
-      // Simulate clicking income button
-      const incomeButton = result.buttons.income;
-      const clickHandler = incomeButton.addEventListener.mock.calls.find(
-        ([event]) => event === 'click'
-      )[1];
-
-      clickHandler();
+      getClickHandler(result.buttons.income)();
 
       expect(result.currentType()).toBe('income');
     });
@@ -185,193 +186,30 @@ describe('Type Toggle Group', () => {
       const onTypeChange = vi.fn();
       const result = createTypeToggleGroup({ onTypeChange });
 
-      const transferButton = result.buttons.transfer;
-      const clickHandler = transferButton.addEventListener.mock.calls.find(
-        ([event]) => event === 'click'
-      )[1];
-
-      clickHandler();
+      getClickHandler(result.buttons.transfer)();
 
       expect(onTypeChange).toHaveBeenCalledWith('transfer');
     });
-  });
 
-  describe('touch feedback', () => {
-    test('adds touchstart and touchend listeners to buttons', () => {
-      const result = createTypeToggleGroup();
+    test('clicking the already-active type still notifies', () => {
+      const onTypeChange = vi.fn();
+      const result = createTypeToggleGroup({ onTypeChange });
 
-      const button = result.buttons.expense;
+      getClickHandler(result.buttons.expense)();
 
-      const touchStartCall = button.addEventListener.mock.calls.find(
-        ([event]) => event === 'touchstart'
-      );
-      const touchEndCall = button.addEventListener.mock.calls.find(
-        ([event]) => event === 'touchend'
-      );
-      const touchCancelCall = button.addEventListener.mock.calls.find(
-        ([event]) => event === 'touchcancel'
-      );
-
-      expect(touchStartCall).toBeDefined();
-      expect(touchEndCall).toBeDefined();
-      expect(touchCancelCall).toBeDefined();
-    });
-
-    test('touchstart scales button down', () => {
-      const result = createTypeToggleGroup();
-
-      const button = result.buttons.expense;
-      const touchStartHandler = button.addEventListener.mock.calls.find(
-        ([event]) => event === 'touchstart'
-      )[1];
-
-      touchStartHandler();
-
-      expect(button.style.transform).toBe('scale(0.96)');
-    });
-
-    test('touchend scales button back to normal', () => {
-      const result = createTypeToggleGroup();
-
-      const button = result.buttons.expense;
-      const touchEndHandler = button.addEventListener.mock.calls.find(
-        ([event]) => event === 'touchend'
-      )[1];
-
-      touchEndHandler();
-
-      expect(button.style.transform).toBe('scale(1)');
-    });
-
-    test('touchcancel resets button transform', () => {
-      const result = createTypeToggleGroup();
-
-      const button = result.buttons.expense;
-      const touchCancelHandler = button.addEventListener.mock.calls.find(
-        ([event]) => event === 'touchcancel'
-      )[1];
-
-      touchCancelHandler();
-
-      expect(button.style.transform).toBe('scale(1)');
+      expect(onTypeChange).toHaveBeenCalledWith('expense');
     });
   });
 
-  describe('hover effects', () => {
-    test('adds hover listeners for desktop', () => {
+  describe('button markup', () => {
+    test('sets correct base attributes for each button', () => {
       const result = createTypeToggleGroup();
 
-      const button = result.buttons.expense;
-
-      const mouseEnterCall = button.addEventListener.mock.calls.find(
-        ([event]) => event === 'mouseenter'
-      );
-      const mouseLeaveCall = button.addEventListener.mock.calls.find(
-        ([event]) => event === 'mouseleave'
-      );
-
-      expect(mouseEnterCall).toBeDefined();
-      expect(mouseLeaveCall).toBeDefined();
-    });
-
-    test('mouseenter changes border for inactive buttons', () => {
-      const result = createTypeToggleGroup();
-
-      const button = result.buttons.income; // Inactive button
-      const mouseEnterHandler = button.addEventListener.mock.calls.find(
-        ([event]) => event === 'mouseenter'
-      )[1];
-
-      mouseEnterHandler();
-
-      expect(button.style.border).toBe(
-        'var(--border-width) solid var(--color-text-muted)'
-      );
-      expect(button.style.backgroundColor).toBe('var(--color-surface-hover)');
-    });
-
-    test('mouseleave resets inactive button styles', () => {
-      const result = createTypeToggleGroup();
-
-      const button = result.buttons.income; // Inactive button
-      const mouseLeaveHandler = button.addEventListener.mock.calls.find(
-        ([event]) => event === 'mouseleave'
-      )[1];
-
-      mouseLeaveHandler();
-
-      expect(button.style.border).toBe(
-        'var(--border-width) solid var(--color-border)'
-      );
-      expect(button.style.backgroundColor).toBe('transparent');
-    });
-
-    test('hover effects are ignored for active buttons', () => {
-      const result = createTypeToggleGroup();
-
-      const button = result.buttons.expense; // Active button
-      const mouseEnterHandler = button.addEventListener.mock.calls.find(
-        ([event]) => event === 'mouseenter'
-      )[1];
-
-      mouseEnterHandler();
-
-      // Active button should not change on hover
-      expect(button.style.border).toBe('var(--border-width) solid transparent');
-      expect(button.style.background).toBe('var(--color-primary)');
-    });
-  });
-
-  describe('responsive behavior', () => {
-    test('adds resize listener for responsive layout', () => {
-      createTypeToggleGroup();
-
-      expect(window.addEventListener).toHaveBeenCalledWith(
-        'resize',
-        expect.any(Function)
-      );
-    });
-
-    test('updates grid layout on resize', () => {
-      const result = createTypeToggleGroup();
-
-      // Simulate resize to mobile
-      window.innerWidth = 300;
-      const resizeHandler = window.addEventListener.mock.calls.find(
-        ([event]) => event === 'resize'
-      )[1];
-
-      resizeHandler();
-
-      expect(result.container.style.gridTemplateColumns).toBe('repeat(2, 1fr)');
-    });
-  });
-
-  describe('button styling', () => {
-    test('sets correct base styles for inactive buttons', () => {
-      const result = createTypeToggleGroup();
-
-      const button = result.buttons.income; // Check inactive button
-
-      expect(button.type).toBe('button');
-      expect(button.className).toBe('btn type-toggle-btn');
-      expect(button.style.flex).toBe('1');
-      expect(button.style.border).toBe(
-        'var(--border-width) solid var(--color-border)'
-      );
-      expect(button.style.transition).toBe('all 0.2s ease');
-      expect(button.style.borderRadius).toBe('var(--radius-lg)');
-    });
-
-    test('sets compact sizing for mobile layout', () => {
-      const result = createTypeToggleGroup();
-
-      const button = result.buttons.expense;
-
-      expect(button.style.minHeight).toBe('56px');
-      expect(button.style.padding).toBe('var(--spacing-sm) var(--spacing-md)');
-      expect(button.style.fontSize).toBe('0.9rem');
-      expect(button.style.fontWeight).toBe('500');
+      Object.entries(result.buttons).forEach(([type, button]) => {
+        expect(button.type).toBe('button');
+        expect(button.className).toBe('btn type-toggle-btn');
+        expect(button.dataset.type).toBe(type);
+      });
     });
 
     test('sets correct text content for each button', () => {
@@ -381,6 +219,16 @@ describe('Type Toggle Group', () => {
       expect(result.buttons.income.textContent).toBe('Income');
       expect(result.buttons.transfer.textContent).toBe('Transfer');
       expect(result.buttons.refund.textContent).toBe('Refund');
+    });
+
+    test('uses data-type for per-type active styling', () => {
+      const result = createTypeToggleGroup();
+
+      // CSS keys off .type-toggle-btn[data-type='expense'].is-active etc.
+      expect(result.buttons.expense.dataset.type).toBe('expense');
+      expect(result.buttons.income.dataset.type).toBe('income');
+      expect(result.buttons.transfer.dataset.type).toBe('transfer');
+      expect(result.buttons.refund.dataset.type).toBe('refund');
     });
   });
 

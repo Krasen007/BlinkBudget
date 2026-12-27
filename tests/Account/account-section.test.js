@@ -201,6 +201,9 @@ describe('AccountSection Component Display', () => {
         .find(button => button.textContent === 'Save Changes')
         .click();
 
+      // Save handler is async (await onSave → cleanupOverlay); flush microtasks
+      await vi.advanceTimersByTimeAsync(0);
+
       expect(AccountService.saveAccount).toHaveBeenCalledTimes(1);
       expect(AccountService.saveAccount).toHaveBeenCalledWith({
         ...account,

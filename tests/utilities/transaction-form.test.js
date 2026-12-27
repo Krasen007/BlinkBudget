@@ -99,9 +99,10 @@ describe('TransactionForm', () => {
     // Click refund button to make it active
     refundButton.click();
 
-    // Check that it has the teal/cyan background color for refunds (browser converts hex to rgb)
-    expect(refundButton.style.background).toBe('rgb(6, 182, 212)');
-    expect(refundButton.style.color).toBe('white');
+    // Active styling is CSS: .type-toggle-btn[data-type='refund'].is-active
+    // paints the teal #06b6d4 background (forms-dialogs.css)
+    expect(refundButton.classList.contains('is-active')).toBe(true);
+    expect(refundButton.dataset.type).toBe('refund');
   });
 
   it('should show OK button on mobile when editing an existing transaction', () => {

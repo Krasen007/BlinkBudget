@@ -17,12 +17,13 @@ global.window = {
 vi.spyOn(document, 'createElement').mockImplementation(tag => {
   const element = {
     tagName: tag.toUpperCase(),
-    style: {},
+    style: { setProperty: vi.fn() },
     scrollLeft: 0,
     classList: {
       contains: vi.fn(className => className === 'category-chip'),
       add: vi.fn(),
       remove: vi.fn(),
+      toggle: vi.fn(),
     },
     addEventListener: vi.fn(),
     appendChild: vi.fn(),
@@ -209,15 +210,13 @@ describe('Category Chips', () => {
   });
 
   describe('container styling', () => {
-    test('creates container with proper grid layout', () => {
+    test('creates container with the chip-container class', () => {
+      // Grid layout, scroll-snap and overflow live in
+      // .category-chip-container (forms-dialogs.css), not inline styles.
       const result = createCategorySelector();
 
       const container = result.chipContainer;
-      expect(container.style.display).toBe('grid');
-      expect(container.style.gridTemplateColumns).toBe('none');
-      expect(container.style.gridTemplateRows).toBe('repeat(2, 1fr)');
-      expect(container.style.overflowX).toBe('auto');
-      expect(container.style.scrollSnapType).toBe('x mandatory');
+      expect(container.className).toBe('category-chip-container');
     });
 
     test('handles wheel events for horizontal scrolling', () => {
@@ -311,34 +310,6 @@ describe('Category Chips', () => {
       wheelHandler(wheelEvent2);
 
       expect(container.scrollBy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('chip interactions', () => {
-    test('chips have proper touch feedback', () => {
-      const result = createCategorySelector({ type: 'expense' });
-
-      const firstChip = result.chipContainer.children[0];
-      if (firstChip && firstChip.addEventListener) {
-        const touchStartCall = firstChip.addEventListener.mock.calls.find(
-          ([event]) => event === 'touchstart'
-        );
-
-        expect(touchStartCall).toBeDefined();
-      }
-    });
-
-    test('chips have proper hover effects', () => {
-      const result = createCategorySelector({ type: 'expense' });
-
-      const firstChip = result.chipContainer.children[0];
-      if (firstChip && firstChip.addEventListener) {
-        const mouseEnterCall = firstChip.addEventListener.mock.calls.find(
-          ([event]) => event === 'mouseenter'
-        );
-
-        expect(mouseEnterCall).toBeDefined();
-      }
     });
   });
 

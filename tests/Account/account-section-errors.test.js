@@ -63,7 +63,7 @@ describe('AccountSection rendering failures', () => {
     expect(findButton(section, 'Edit')).toBeDefined();
   });
 
-  it('does not misreport or repeat a successful save when refreshing the list fails', () => {
+  it('does not misreport or repeat a successful save when refreshing the list fails', async () => {
     const section = AccountSection();
     document.body.append(section);
     findButton(section, 'Edit').click();
@@ -75,6 +75,8 @@ describe('AccountSection rendering failures', () => {
     });
 
     findButton(dialog, 'Save Changes').click();
+    // Save handler is async (await onSave → cleanupOverlay); flush microtasks
+    await vi.advanceTimersByTimeAsync(0);
 
     expect(AccountService.saveAccount).toHaveBeenCalledTimes(1);
     expect(document.querySelector('[role="dialog"]')).toBeNull();

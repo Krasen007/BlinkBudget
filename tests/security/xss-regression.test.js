@@ -528,7 +528,7 @@ describe('Tier 2 — non-textContent render surfaces', () => {
 
     const manager = CustomCategoryManager({ onCategoryChange: vi.fn() });
 
-    expect(manager.querySelector('.category-card')).not.toBeNull();
+    expect(manager.querySelector('.ccm-category-card')).not.toBeNull();
     expect(manager.innerHTML).not.toMatch(
       /<img|<script|<svg|<iframe|url\(|javascript:|expression\(/i
     );

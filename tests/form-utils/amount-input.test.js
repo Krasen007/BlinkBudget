@@ -53,7 +53,9 @@ describe('Amount Input Factory', () => {
       expect(result.input.pattern).toBe('[0-9]*');
       expect(result.input.required).toBe(true);
       expect(result.input.autocomplete).toBe('off');
-      expect(result.input.className).toBe('mobile-form-input');
+      expect(result.input.className).toBe(
+        'mobile-form-input amount-input-field'
+      );
     });
 
     test('sets initial value correctly', () => {
@@ -74,9 +76,10 @@ describe('Amount Input Factory', () => {
     });
 
     test('sets font size for amount display', () => {
+      // font-size: 1.5rem lives in .amount-input-field (forms-dialogs.css)
       const result = createAmountInput();
 
-      expect(result.input.style.fontSize).toBe('1.5rem');
+      expect(result.input.className).toContain('amount-input-field');
     });
 
     test('returns utility methods', () => {
@@ -273,9 +276,10 @@ describe('Amount Input Factory', () => {
 
   describe('input attributes and styling', () => {
     test('sets correct width and placeholder', () => {
+      // width: 100% comes from .mobile-form-input in CSS
       const result = createAmountInput();
 
-      expect(result.input.style.width).toBe('100%');
+      expect(result.input.className).toContain('mobile-form-input');
       expect(result.input.placeholder).toBe('0.00');
     });
 
