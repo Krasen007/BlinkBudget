@@ -24,11 +24,13 @@
   justify-content: center;
   z-index: 1000;
   opacity: 0;
+  visibility: hidden;
   transition: var(--animation-smooth);
 }
 
 .modal-overlay.active {
   opacity: 1;
+  visibility: visible;
 }
 
 /* Focus Management Utilities */

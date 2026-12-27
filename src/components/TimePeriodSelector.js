@@ -485,8 +485,6 @@ export const TimePeriodSelector = (options = {}) => {
   function createCustomRangeSelector() {
     const customContainer = document.createElement('div');
     customContainer.className = 'custom-range-selector';
-    // display toggles between none/flex with the open/close animation below
-    customContainer.style.display = 'none';
 
     const title = document.createElement('h4');
     title.textContent = 'Select Custom Date Range';

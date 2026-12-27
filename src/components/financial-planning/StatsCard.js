@@ -81,6 +81,8 @@ export const StatsCard = ({
       helpTitle.setAttribute('aria-expanded', isExpanded.toString());
     };
 
+    setExpanded(false);
+
     const onToggle = () => setExpanded(helpDetails.hidden);
     helpTitle.addEventListener('click', onToggle);
     helpTitle.addEventListener('keydown', e => {
