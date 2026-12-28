@@ -6,11 +6,6 @@
    Note: `.charts-section` (plural) rules were removed — no JS emits that
    class; chart sections use `.chart-section` inside `.view-reports`. */
 
-:root {
-  --tooltip-space: 100px;
-  --tooltip-padding: 80px;
-}
-
 /* =============================================
    Chart sections
    ============================================= */
@@ -273,7 +268,9 @@
 
 /* Applies to both the wrapper (.income-expense-section) and the inner
    chart section (.chart-section.income-expense-section) — ReportsView
-   nests the latter inside the former. */
+   nests the latter inside the former. Only shared layout lives here; the
+   card styling (surface, radius, padding) is on the inner section below so
+   the wrapper doesn't paint a second, square-cornered card around it. */
 .view-reports .income-expense-section {
   /* Layout and positioning */
   position: relative;
@@ -282,22 +279,18 @@
   clear: both;
   box-sizing: border-box;
 
-  /* Spacing */
-  margin-top: calc(var(--spacing-xl) * 2);
-  margin-bottom: calc(var(--spacing-xl) * 3 + var(--tooltip-space));
-  padding: var(--spacing-lg);
-  padding-top: calc(var(--spacing-lg) * 1.5);
-  padding-bottom: calc(var(--spacing-lg) * 2 + var(--tooltip-padding));
-
-  /* Visual styling */
-  background: var(--color-surface);
-  border-top: none;
-
   /* Layout control */
   overflow: visible;
   contain: layout style;
   isolation: isolate;
   transform: translateZ(0);
+}
+
+/* The wrapper is a plain container — use the same spacing rhythm as the
+   sibling report sections instead of the former tooltip-era margins. */
+.view-reports .income-expense-section:not(.chart-section) {
+  margin-top: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
 }
 
 .view-reports .income-expense-section * {

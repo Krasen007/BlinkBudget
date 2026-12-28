@@ -299,9 +299,7 @@ describe('CSS Architecture Foundation', () => {
       for (const [, literal] of source.matchAll(/`([^`]*\$\{[^`]*`)/g)) {
         // A literal can hold several interpolations (`a-${x} b-${y}`); each
         // one contributes its own static head, e.g. `period-arrow--${dir}`.
-        for (const match of literal.matchAll(
-          /([A-Za-z][\w-]*[-_])(?=\$\{)/g
-        )) {
+        for (const match of literal.matchAll(/([A-Za-z][\w-]*[-_])(?=\$\{)/g)) {
           runtimePrefixes.add(match[1]);
         }
       }
