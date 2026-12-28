@@ -180,7 +180,7 @@ export const BackupService = {
       dataAsOf: this.getYesterdayISO(),
       transactions: TransactionService.getAll(),
       accounts: AccountService.getAccounts(),
-      settings: SettingsService.getAllSettings(),
+      settings: SettingsService.getCloudSettings(),
       goals: goalPlanner.getAllGoals(),
       investments: investmentTracker.getAllInvestments(),
     };

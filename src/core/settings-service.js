@@ -10,6 +10,18 @@ import { safeJsonParse } from '../utils/security-utils.js';
 
 const SETTINGS_KEY = STORAGE_KEYS.SETTINGS;
 
+// Keys permitted by firestore.rules `isValidSettings` (hasOnlyAllowedFields).
+// The localStorage blob can carry legacy/experimental keys; sending them to
+// Firestore makes the rules reject the whole write with permission-denied.
+const CLOUD_SETTINGS_KEYS = [
+  'lastBackupDate',
+  'lastBackupDataAsOf',
+  'showQuickPresets',
+  'anomalyWarningThreshold',
+  'dateFormat',
+  'theme',
+];
+
 export const SettingsService = {
   /**
    * Get a specific setting
@@ -30,7 +42,7 @@ export const SettingsService = {
     const settings = safeJsonParse(localStorage.getItem(SETTINGS_KEY) || '{}');
     settings[key] = value;
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-    SyncService.pushToCloudSafe(SETTINGS_KEY, settings);
+    SyncService.pushToCloudSafe(SETTINGS_KEY, this.getCloudSettings());
 
     // Dispatch event for UI re-renders
     window.dispatchEvent(
@@ -54,5 +66,20 @@ export const SettingsService = {
     };
     const stored = safeJsonParse(localStorage.getItem(SETTINGS_KEY) || '{}');
     return { ...defaults, ...stored };
+  },
+
+  /**
+   * Settings subset safe to write to Firestore — only the keys the
+   * security rules allowlist. Local-only keys are dropped so a stray
+   * legacy key can't fail the whole cloud write.
+   * @returns {Object}
+   */
+  getCloudSettings() {
+    const all = this.getAllSettings();
+    const cloud = {};
+    CLOUD_SETTINGS_KEYS.forEach(key => {
+      if (key in all) cloud[key] = all[key];
+    });
+    return cloud;
   },
 };
