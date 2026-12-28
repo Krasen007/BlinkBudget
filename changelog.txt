@@ -1,33 +1,28 @@
-# BlinkBudget v1.54
+# BlinkBudget v1.55
 
-## Year in Review (Wrapped)
+## Security & privacy
 
-- New Wrapped recap: a slide-through review of your year with top categories, biggest and lightest months, weekly spending rhythm, standout transactions, recurring bills, budget/goal/investment summaries, and a closing look at your logging habits.
-- Open it from a "YYYY Wrapped" banner at the top of Reports, with a year switcher, Previous/Next buttons, keyboard arrows, and swipe navigation. Slides without data are skipped automatically.
-- Metrics reuse the same analytics as Reports and Insights, so the numbers always match: transfers are reported separately, refunds are netted per category, and averages use medians alongside means.
+- Firestore security rules were tightened: document access is now strictly owner-scoped, settings writes are validated against an allowlist, and delete rules correctly enforce ownership (covered by tests).
+- All user input handling was hardened against XSS and injection: HTML escaping, input sanitization, color/URL/CSV-cell validators, and prototype-pollution guards — including the unbundled recovery script.
+- Every `JSON.parse` in the app now goes through a safe parser that rejects malformed or non-object data.
+- Signing out or switching accounts now fully isolates sessions: sync markers, caches, and pending backups can no longer leak or overwrite the next user's data.
 
-## Anomaly detection
+## Fixes & stability
 
-- Unusual-spending sensitivity is now configurable in Settings, so you can raise the threshold and stop getting warned about ordinary purchases like coffee.
+- Fixed a cloud sync failure where legacy settings keys left over from older versions caused every settings backup to be rejected with permission-denied.
+- Anomaly dismissals now persist in localStorage instead of sessionStorage, so they survive restarts.
+- Account deletion's cloud cleanup now cancels promptly on timeout instead of continuing to delete documents in the background.
+- Goals and investments storage was consolidated onto shared singletons, eliminating a bug where restored data could be silently overwritten.
+- Analytics cache invalidation was reworked per-key (fixing quota errors) and now clears persisted cache on identity reset.
+- Period navigation and custom date-range selector bugs were fixed, along with a flake in the auth tests.
+- The app no longer reload-loops when a stale service-worker chunk fails to load; it caps retries and shows an error toast instead.
+- CSS variable tokens used only from JavaScript (border widths, animation durations) were added to the PurgeCSS safelist, so borders and transitions no longer silently disappear in production builds.
 
-## Reports & forecasts
+## Interface
 
-- The TIMELINE card gained an "All year" toggle that overlays one cumulative line per month, so you can compare the whole year at a glance.
-- Forecasts now start from the same balance calculation as net worth, so the projected balance no longer drifts from your tracked total.
-- Forecast range charts read the engine's real confidence intervals, and each forecast card now carries a short note explaining what it does and doesn't include (no scheduled bills or paydays).
+- A repo-wide cleanup migrated inline styles to CSS classes across ~78 files and removed provably dead CSS, keeping visuals identical.
+- Wrapped moved into Financial Planning → Insights, and the "Copy summary" button was removed from the Wrapped habits slide.
 
-## Logging & editing
+## Under the hood
 
-- Clicking the already-selected transaction type while editing now saves the transaction when its category is already chosen, instead of doing nothing.
-- Malformed amounts are still rejected, and the category chip grid no longer paginates — it scrolls naturally, and Ctrl+wheel or trackpad pinch keeps its native browser-zoom behavior.
-
-## Settings & support
-
-- Feedback & Support moved into the Advanced settings section.
-
-## Errors & stability
-
-- Error messages now say what failed and what to do next, and raw technical error details no longer leak into the UI.
-- Removed dead sync code; offline queueing and reconnect still work through the realtime listeners.
-- Inline styles across the app were migrated to design tokens, keeping visuals identical while making future theme changes safer.
-- The full test suite (850 tests) now runs green in a shared worker setup.
+- The full test suite now passes: 949 tests across 126 files, with lint, stylelint, Prettier, and docs validation all clean.

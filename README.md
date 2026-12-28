@@ -130,6 +130,7 @@ BlinkBudget turns your 3-click data into actionable insights using statistical h
 - **Large Transaction Warnings** - Notifications for purchases outside your normal range, using statistical detection (average plus 1.5x standard deviation) with a minimum of five expenses per category | src/core/analytics/AnomalyService.js:detectSpendingSpikes() | src/core/analytics-engine.js:transaction validation
 - **Enhanced Anomaly Detection** - Improved AnomalyService with better spending pattern analysis and more accurate alerts | src/core/analytics/AnomalyService.js:enhanced detection logic
 - **Unusual Spending Flags in Chart Tooltips** - Hovering a month or a day in the Trend and Timeline charts tells you how many outlier expenses that period contained, instead of a "percentage of total" that means nothing for a time series | src/core/analytics/AnomalyService.js:buildPeriodMarkers() | src/components/financial-planning/TrendBarChartCard.js:TrendBarChartCard() | src/components/financial-planning/TimelineYoYCard.js:TimelineYoYCard()
+- **Dismissed alerts stay dismissed** - Dismissing an anomaly alert now persists across restarts and app updates, stored in localStorage instead of sessionStorage | src/views/DashboardView.js:_loadDismissedAnomalyIds() | src/views/DashboardView.js:_saveDismissedAnomalyId()
 
 #### **Personal Finance Metrics**
 
@@ -262,10 +263,11 @@ BlinkBudget employs enterprise-grade security measures to protect your sensitive
 
 #### **Data Protection**
 
-- **Firestore Security Rules** - Server-side access controls preventing unauthorized data access | firestore.rules:security rules | Firebase security configuration
+- **Firestore Security Rules** - Server-side access controls with strict owner-scoped document access, an allowlist validator for settings writes, and delete rules that enforce ownership (covered by tests) | firestore.rules:security rules | Firebase security configuration
 - **User Data Isolation** - Complete separation of user data with strict ownership verification | src/core/auth-service.js:getUserId() | firestore.rules:user data rules
+- **Session Isolation** - Signing out or switching accounts fully tears down sync state, clears persisted analytics caches, and prevents pending backups or sync markers from leaking into the next session | src/core/session-reset.js:session reset | src/core/sync-service.js:stopAndReset() | src/core/backup-service.js:init()/teardown()
 - **Encryption in Transit** - All data transmitted over HTTPS/TLS | Firebase HTTPS enforcement | SSL/TLS configuration
-- **Input Sanitization** - Comprehensive XSS protection and input validation | src/utils/security-utils.js:safeJsonParse() | src/utils/form-utils/validation.js:input sanitization
+- **Input Sanitization** - Comprehensive XSS and injection protection: hardened HTML escaping, input sanitization that strips active content, validators for colors/URLs/CSV cells, and a safe JSON parser used at every parse site | src/utils/security-utils.js:escapeHtml() | src/utils/security-utils.js:sanitizeInput() | src/utils/security-utils.js:safeJsonParse() | src/utils/form-utils/validation.js:input sanitization
 
 #### **Privacy Features**
 
@@ -300,6 +302,7 @@ BlinkBudget delivers exceptional performance with modern web technologies:
 
 - **Offline-First Architecture** - Full functionality without internet connection | src/pwa.js:registerSW() | src/core/sync-service.js:offline operations
 - **Service Worker** - Intelligent caching and background sync | src/pwa.js:registerSW() | Service Worker caching strategies
+- **Stale-chunk recovery** - If a cached script fails to load after an update, reload attempts are capped and a readable error toast is shown instead of looping | src/pwa.js:vite:preloadError handler
 - **App Installation** - Install as standalone app on desktop and mobile | src/pwa.js:PWA installation | manifest.webmanifest:PWA configuration
 - **Push Notifications** - Update notifications and important alerts | src/pwa.js:update notifications | Push notification system
 - **Background Sync** - Automatic data synchronization when connection restored | src/core/sync-service.js:pushToCloudSafe() | Service Worker sync API
