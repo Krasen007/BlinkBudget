@@ -297,8 +297,13 @@ describe('CSS Architecture Foundation', () => {
       const source = readFileSync(file, 'utf-8');
       // `prefix-${expr}` — only the literal head is knowable statically.
       for (const [, literal] of source.matchAll(/`([^`]*\$\{[^`]*`)/g)) {
-        const head = literal.split('${')[0].match(/([A-Za-z][\w-]*[-_])$/);
-        if (head) runtimePrefixes.add(head[1]);
+        // A literal can hold several interpolations (`a-${x} b-${y}`); each
+        // one contributes its own static head, e.g. `period-arrow--${dir}`.
+        for (const match of literal.matchAll(
+          /([A-Za-z][\w-]*[-_])(?=\$\{)/g
+        )) {
+          runtimePrefixes.add(match[1]);
+        }
       }
       for (const [, prefix] of source.matchAll(
         /classList\.(?:add|remove|toggle)\(\s*'([a-z-]+[-_])/g

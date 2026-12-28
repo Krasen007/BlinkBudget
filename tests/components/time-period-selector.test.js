@@ -71,9 +71,13 @@ describe('TimePeriodSelector period navigation', () => {
       expect(message.getAttribute('role')).toBe('alert');
       expect(message.style.display).toBe('block');
       expect(message.parentElement).toBe(container);
-      expect(
-        container.querySelector('.custom-range-selector').style.display
-      ).toBe('none');
+      // The custom range panel is hidden by CSS (.custom-range-selector has
+      // display:none; .is-open/.is-visible reveal it), not inline styles, so
+      // jsdom can only observe the absence of those classes.
+      const customSelector =
+        container.querySelector('.custom-range-selector');
+      expect(customSelector.classList.contains('is-open')).toBe(false);
+      expect(customSelector.classList.contains('is-visible')).toBe(false);
       expect(button.classList.contains('active')).toBe(false);
       expect(findTab(container, 'month').classList.contains('active')).toBe(
         true

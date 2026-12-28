@@ -227,6 +227,10 @@ export default defineConfig({
                     /:active/,
                     /^(sm|md|lg|xl):/,
                     /^(checked|invalid|valid)/,
+                    // Direction/variant modifiers built via template literals
+                    // (e.g. `period-arrow--${direction}`) never appear as
+                    // literal class names in the scanned JS.
+                    /^period-arrow--/,
                   ],
                   // Semantic token families referenced from JS inline styles.
                   // Keeps declared tokens alive through the purge so a JS-only

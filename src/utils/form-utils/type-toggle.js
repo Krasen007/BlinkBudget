@@ -18,7 +18,10 @@ const createTypeButton = options => {
   btn.type = 'button';
   btn.textContent = label;
   btn.className = 'btn type-toggle-btn';
-  btn.dataset.type = type;
+  // setAttribute keeps the literal 'data-type' string in the source so
+  // PurgeCSS can verify the [data-type='...'] selectors in forms-dialogs.css
+  // (dataset.type would only emit 'dataset'/'type' and the rules get purged).
+  btn.setAttribute('data-type', type);
 
   // Click handler
   btn.addEventListener('click', () => {

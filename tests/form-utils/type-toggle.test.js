@@ -24,6 +24,15 @@ vi.spyOn(document, 'createElement').mockImplementation(tag => {
     tagName: tag.toUpperCase(),
     style: {},
     dataset: {},
+    // Mirror the DOM: setAttribute('data-x', v) reflects into dataset.x
+    setAttribute: vi.fn((name, value) => {
+      if (name.startsWith('data-')) {
+        const key = name
+          .slice(5)
+          .replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+        element.dataset[key] = value;
+      }
+    }),
     addEventListener: vi.fn(),
     classList: {
       add: vi.fn(),
