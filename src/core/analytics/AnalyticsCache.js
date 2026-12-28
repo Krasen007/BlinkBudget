@@ -13,6 +13,11 @@ import { safeJsonParse } from '../../utils/security-utils.js';
 
 const CACHE_PREFIX = 'blinkbudget_analytics_';
 const CACHE_VERSION = '1.0.0';
+// The persistent layer is a single localStorage value competing with the
+// app's real data (transactions, accounts, ...) for the ~5MB quota. Reports
+// entries embed full analytics payloads, so the map is capped: expired
+// entries are dropped and, past this budget, the oldest entries are evicted.
+const MAX_PERSISTENT_CACHE_CHARS = 1024 * 1024;
 
 export class AnalyticsCache {
   constructor() {
@@ -212,6 +217,45 @@ export class AnalyticsCache {
   }
 
   /**
+   * Bound the persisted map before writing. Drops TTL-expired entries
+   * (dead weight — e.g. reports entries live only 5 minutes) and then the
+   * oldest entries until the serialized map fits MAX_PERSISTENT_CACHE_CHARS.
+   * Always retains at least the newest entry. The in-memory cache is
+   * unaffected; persistence is a best-effort optimization.
+   */
+  _prunePersistentEntries(map) {
+    const now = Date.now();
+    const sized = [];
+    let total = 2; // '{}'
+    for (const [key, entry] of Object.entries(map)) {
+      const ts = entry && typeof entry === 'object' ? entry.timestamp || 0 : 0;
+      const ttl = entry && typeof entry === 'object' ? entry.ttl : 0;
+      if (ttl && now - ts > ttl) continue;
+      const size =
+        JSON.stringify(key).length + JSON.stringify(entry).length + 4;
+      sized.push({ key, entry, ts, size });
+      total += size;
+    }
+    if (total <= MAX_PERSISTENT_CACHE_CHARS) {
+      return Object.fromEntries(sized.map(e => [e.key, e.entry]));
+    }
+    sized.sort((a, b) => b.ts - a.ts);
+    const kept = {};
+    let used = 2;
+    for (const e of sized) {
+      if (
+        used + e.size > MAX_PERSISTENT_CACHE_CHARS &&
+        Object.keys(kept).length
+      ) {
+        break;
+      }
+      kept[e.key] = e.entry;
+      used += e.size;
+    }
+    return kept;
+  }
+
+  /**
    * Remove data from localStorage
    */
   _removeFromStorage(key) {
@@ -237,7 +281,7 @@ export class AnalyticsCache {
     this._expiresAt.set(key, Date.now() + ttl);
 
     // Set in persistent storage asynchronously (fire and forget)
-    this.setToPersistentStorage(key, result).catch(error => {
+    this.setToPersistentStorage(key, result, ttl).catch(error => {
       console.error(
         '[AnalyticsCache] Failed to set persistent storage:',
         error
@@ -271,15 +315,16 @@ export class AnalyticsCache {
     // Check persistent storage (relaxed consistency - no lock)
     const cached = this._getFromStorage('analytics_cache');
     if (cached && cached[key]) {
-      // Update in-memory cache with persistent data
-      this.cache.set(key, cached[key].data);
-      this.cacheTimestamps.set(key, cached[key].timestamp);
-      this._expiresAt.set(
-        key,
-        cached[key].timestamp +
-          (cached[key].ttl || this.PERSISTENT_CACHE_DURATION)
-      );
-      return cached[key].data;
+      const expiresAt =
+        (cached[key].timestamp || 0) +
+        (cached[key].ttl || this.PERSISTENT_CACHE_DURATION);
+      if (Date.now() <= expiresAt) {
+        // Update in-memory cache with persistent data
+        this.cache.set(key, cached[key].data);
+        this.cacheTimestamps.set(key, cached[key].timestamp);
+        this._expiresAt.set(key, expiresAt);
+        return cached[key].data;
+      }
     }
 
     // Only increment miss counter if key is not found in either cache
@@ -341,7 +386,7 @@ export class AnalyticsCache {
       };
       this._setInStorage(
         'analytics_cache',
-        updated,
+        this._prunePersistentEntries(updated),
         this.PERSISTENT_CACHE_DURATION
       );
 
@@ -382,7 +427,7 @@ export class AnalyticsCache {
 
         this._setInStorage(
           'analytics_cache',
-          cached,
+          this._prunePersistentEntries(cached),
           this.PERSISTENT_CACHE_DURATION
         );
 
@@ -478,7 +523,7 @@ export class AnalyticsCache {
 
           this._setInStorage(
             'analytics_cache',
-            cached,
+            this._prunePersistentEntries(cached),
             this.PERSISTENT_CACHE_DURATION
           );
         }

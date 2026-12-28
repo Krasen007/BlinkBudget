@@ -324,13 +324,28 @@ export const DashboardView = (params = {}) => {
   const DISMISSED_ANOMALIES_KEY = STORAGE_KEYS.DISMISSED_ANOMALIES;
   const _loadDismissedAnomalyIds = () => {
     try {
+      const ids = new Set();
+      // Legacy array format plus the per-id flags written by
+      // _saveDismissedAnomalyId (one localStorage key per dismissal so
+      // concurrent tabs never overwrite each other's IDs).
       const persisted = safeJsonParse(
         localStorage.getItem(DISMISSED_ANOMALIES_KEY)
       );
+      if (Array.isArray(persisted)) persisted.forEach(id => ids.add(id));
+      for (let i = 0; i < localStorage.length; i++) {
+        const storageKey = localStorage.key(i);
+        if (
+          storageKey &&
+          storageKey.startsWith(`${DISMISSED_ANOMALIES_KEY}:`)
+        ) {
+          ids.add(storageKey.slice(DISMISSED_ANOMALIES_KEY.length + 1));
+        }
+      }
       const session = safeJsonParse(
         sessionStorage.getItem(DISMISSED_ANOMALIES_KEY)
       );
-      return new Set([...(persisted || []), ...(session || [])]);
+      if (Array.isArray(session)) session.forEach(id => ids.add(id));
+      return ids;
     } catch (error) {
       console.warn(
         '[DashboardView] Failed to parse dismissed anomalies:',
@@ -341,15 +356,24 @@ export const DashboardView = (params = {}) => {
   };
   const _saveDismissedAnomalyId = id => {
     try {
-      const ids = _loadDismissedAnomalyIds();
-      ids.add(id);
-      localStorage.setItem(
-        DISMISSED_ANOMALIES_KEY,
-        JSON.stringify([...ids])
-      );
+      localStorage.setItem(`${DISMISSED_ANOMALIES_KEY}:${id}`, '1');
       sessionStorage.removeItem(DISMISSED_ANOMALIES_KEY);
-    } catch (e) {
-      console.warn('[DashboardView] Failed to save dismissed anomaly:', e);
+    } catch {
+      // localStorage write failed — fall back to sessionStorage with the
+      // combined ID set so the dismissal still applies this session.
+      try {
+        const ids = _loadDismissedAnomalyIds();
+        ids.add(id);
+        sessionStorage.setItem(
+          DISMISSED_ANOMALIES_KEY,
+          JSON.stringify([...ids])
+        );
+      } catch (sessionError) {
+        console.warn(
+          '[DashboardView] Failed to save dismissed anomaly:',
+          sessionError
+        );
+      }
     }
   };
   let selectedTransactionIds = new Set();

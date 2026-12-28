@@ -1,11 +1,11 @@
 /**
  * ChartRenderer Component
  *
- * Handles all chart creation, updates, and interactions using lazy-loaded Chart.js library.
- * Provides a consistent interface for rendering different chart types with
- * BlinkBudget's design system and accessibility features.
- *
- * Requirements: 9.2 - Lazy loading and performance optimization
+ * Thin wrapper around lazy-loaded Chart.js providing:
+ * - Instance lifecycle management (destroy/replace per canvas)
+ * - Consistent BlinkBudget theming and default colors
+ * - Custom `chartSegmentClick` events with subtle click/hover feedback
+ * - Keyboard navigation and screen reader descriptions for `<canvas>` charts
  */
 
 import {
@@ -15,11 +15,71 @@ import {
   createChartOptions,
   createThemedChartOptions,
 } from '../core/chart-config.js';
+import {
+  announceToScreenReader,
+  attachChartKeyboardNavigation,
+  detachChartKeyboardNavigation,
+  focusChartSegment,
+  generateChartAriaLabel,
+  generateChartDescription,
+  removeChartLiveRegions,
+} from './chart-accessibility.js';
+
+const currencyFormatter = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'EUR',
+});
+
+const integerCurrencyFormatter = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'EUR',
+  minimumFractionDigits: 0,
+});
+
+const formatCurrency = (value, { whole = false } = {}) =>
+  (whole ? integerCurrencyFormatter : currencyFormatter).format(value);
+
+const adjustHslLightness = (color, delta, min = 10, max = 90) => {
+  const match =
+    typeof color === 'string' &&
+    color.match(/hsl\((\d+),\s*(\d+)%,\s*(\d+)%\)/);
+  if (!match) return color;
+  const [, h, s, l] = match.map(Number);
+  return `hsl(${h}, ${s}%, ${Math.min(Math.max(l + delta, min), max)}%)`;
+};
+
+const isRadialChart = type => type === 'pie' || type === 'doughnut';
+
+const prefersReducedMotion = () =>
+  Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
+const mergeLineScales = (userScales = {}) => {
+  const defaultScales = {
+    y: {
+      beginAtZero: true,
+      grid: { color: 'rgba(0, 0, 0, 0.1)' },
+      ticks: { callback: value => formatCurrency(value, { whole: true }) },
+    },
+    x: {
+      grid: { color: 'rgba(0, 0, 0, 0.05)' },
+    },
+  };
+  const scales = { ...userScales };
+  for (const axis of ['x', 'y']) {
+    const def = defaultScales[axis];
+    const usr = userScales[axis] || {};
+    scales[axis] = {
+      ...def,
+      ...usr,
+      grid: { ...def.grid, ...usr.grid },
+      ticks: { ...def.ticks, ...usr.ticks },
+    };
+  }
+  return scales;
+};
 
 /**
  * Replace a chart container's contents with a visible, user-facing fallback.
- * Used when a chart cannot be loaded or constructed so users never see a
- * silently blank chart area. Presentation-only: no data is modified.
  * @param {HTMLElement} container - Element that held (or will hold) the canvas
  * @param {string} [message] - Optional custom message
  */
@@ -37,22 +97,17 @@ export function showChartFallback(
 
 export class ChartRenderer {
   constructor() {
-    this.activeCharts = new Map(); // Track active chart instances for cleanup
-    this.chartJSModules = null; // Cache for Chart.js modules
+    this.activeCharts = new Map();
+    this.chartJSModules = null;
     this.isInitialized = false;
     this._initPromise = null;
   }
 
-  /**
-   * Initialize Chart.js if not already loaded
-   * @returns {Promise<Object>} Chart.js modules
-   */
+  /** Lazily initialize and cache Chart.js modules. */
   async ensureChartJSLoaded() {
     if (this.isInitialized && this.chartJSModules) {
       return this.chartJSModules;
     }
-
-    // Return existing promise if initialization is in progress
     if (this._initPromise) {
       return this._initPromise;
     }
@@ -61,347 +116,179 @@ export class ChartRenderer {
       this._initPromise = initializeChartJS();
       this.chartJSModules = await this._initPromise;
       this.isInitialized = true;
-
       return this.chartJSModules;
     } catch (error) {
-      this._initPromise = null; // Allow retry on failure
+      this._initPromise = null;
       console.error('[ChartRenderer] Failed to initialize Chart.js:', error);
 
-      // Enhanced error handling with specific error types
-      let errorMessage = 'Chart rendering unavailable';
+      let reason = 'Chart rendering unavailable';
       if (error.message.includes('network')) {
-        errorMessage = 'Network error loading chart library';
+        reason = 'Network error loading chart library';
       } else if (error.message.includes('module')) {
-        errorMessage = 'Chart library module loading failed';
+        reason = 'Chart library module loading failed';
       } else if (error.message.includes('browser')) {
-        errorMessage = 'Browser compatibility issue with chart library';
+        reason = 'Browser compatibility issue with chart library';
       }
-
-      throw new Error(`${errorMessage}: ${error.message}`, { cause: error });
+      throw new Error(`${reason}: ${error.message}`, { cause: error });
     }
   }
 
-  /**
-   * Create a pie chart for category breakdowns with enhanced BlinkBudget styling
-   * @param {HTMLCanvasElement} canvasElement - Canvas element to render chart
-   * @param {Object} data - Chart data in Chart.js format
-   * @param {Object} options - Custom chart options
-   * @returns {Promise<Chart>} Chart.js instance
-   */
-  async createPieChart(canvasElement, data, options = {}) {
-    // Destroy any existing chart on this canvas first
-    this.destroyChart(canvasElement.id);
-
-    const { ChartJS } = await this.ensureChartJSLoaded();
-    const chartOptions = createThemedChartOptions('pie', {
-      ...options,
-      onHover: (event, activeElements, chart) => {
-        this.handleChartHover(event, activeElements, chart);
-      },
-      onClick: (event, activeElements, chart) => {
-        this.handleChartClick(event, activeElements, chart, 'pie');
-      },
-    });
-
-    // Ensure data has proper colors with enhanced styling
-    if (
-      data.datasets &&
-      data.datasets[0] &&
-      !data.datasets[0].backgroundColor
-    ) {
-      const colors = getChartColors(data.labels.length, false, 'solid');
-      data.datasets[0].backgroundColor = colors;
-      data.datasets[0].borderColor = '#ffffff';
-      data.datasets[0].borderWidth = 3;
-      data.datasets[0].hoverBorderWidth = 4;
-      data.datasets[0].hoverBorderColor = 'hsl(250, 84%, 60%)'; // Primary color
-
-      // Add subtle hover effects
-      data.datasets[0].hoverBackgroundColor = colors.map(color => {
-        // Lighten colors on hover
-        const hslMatch = color.match(/hsl\((\d+),\s*(\d+)%,\s*(\d+)%\)/);
-        if (hslMatch) {
-          const [, h, s, l] = hslMatch.map(Number);
-          return `hsl(${h}, ${s}%, ${Math.min(l + 10, 90)}%)`;
-        }
-        return color;
-      });
-    }
-
+  /** Shared chart creation pipeline used by all create*Chart methods. */
+  async _createChart(
+    type,
+    canvasElement,
+    data,
+    chartOptions,
+    { title, animationType } = {}
+  ) {
     try {
+      const { ChartJS } = await this.ensureChartJSLoaded();
       const chart = new ChartJS(canvasElement, {
-        type: 'pie',
+        type,
         data,
         options: chartOptions,
       });
 
-      // Add keyboard navigation for accessibility
       this.addKeyboardNavigation(chart);
-
-      // Add chart title styling
-      this.addChartTitle(canvasElement, options.title || 'Expense Breakdown');
-
-      // Add entrance animation
-      this.addEntranceAnimation(chart, 'pie');
+      if (title !== undefined) {
+        this.addChartTitle(canvasElement, title);
+      }
+      if (animationType && chart.canvas?.parentElement) {
+        chart.canvas.parentElement.setAttribute(
+          'data-chart-type',
+          animationType
+        );
+      }
 
       this.activeCharts.set(canvasElement.id, chart);
       return chart;
     } catch (error) {
-      console.error('[ChartRenderer] Failed to create pie chart:', error);
+      console.error(`[ChartRenderer] Failed to create ${type} chart:`, error);
       throw error;
     }
   }
 
-  /**
-   * Create a doughnut chart for category breakdowns with center cutout
-   * @param {HTMLCanvasElement} canvasElement - Canvas element to render chart
-   * @param {Object} data - Chart data in Chart.js format
-   * @param {Object} options - Custom chart options
-   * @returns {Promise<Chart>} Chart.js instance
-   */
-  async createDoughnutChart(canvasElement, data, options = {}) {
-    // Destroy any existing chart on this canvas first
-    this.destroyChart(canvasElement.id);
+  _interactionCallbacks(clickType) {
+    return {
+      onHover: (event, activeElements, chart) => {
+        this.handleChartHover(event, activeElements, chart);
+      },
+      onClick: (event, activeElements, chart) => {
+        this.handleChartClick(event, activeElements, chart, clickType);
+      },
+    };
+  }
 
-    const { ChartJS } = await this.ensureChartJSLoaded();
+  async createPieChart(canvasElement, data, options = {}) {
+    this.destroyChart(canvasElement.id);
+    await this.ensureChartJSLoaded();
+
+    const chartOptions = createThemedChartOptions('pie', {
+      ...options,
+      ...this._interactionCallbacks('pie'),
+    });
+
+    const dataset = data.datasets?.[0];
+    if (dataset && !dataset.backgroundColor) {
+      const colors = getChartColors(data.labels.length, false, 'solid');
+      dataset.backgroundColor = colors;
+      dataset.borderColor = '#ffffff';
+      dataset.borderWidth = 3;
+      dataset.hoverBorderWidth = 4;
+      dataset.hoverBorderColor = 'hsl(250, 84%, 60%)';
+      dataset.hoverBackgroundColor = colors.map(c => adjustHslLightness(c, 10));
+    }
+
+    return this._createChart('pie', canvasElement, data, chartOptions, {
+      title: options.title || 'Expense Breakdown',
+      animationType: 'pie',
+    });
+  }
+
+  async createDoughnutChart(canvasElement, data, options = {}) {
+    this.destroyChart(canvasElement.id);
+    await this.ensureChartJSLoaded();
+
     const chartOptions = createThemedChartOptions('pie', {
       cutout: options.cutout || '68%',
       ...options,
-      onHover: (event, activeElements, chart) => {
-        this.handleChartHover(event, activeElements, chart);
-      },
-      onClick: (event, activeElements, chart) => {
-        this.handleChartClick(event, activeElements, chart, 'doughnut');
-      },
+      ...this._interactionCallbacks('doughnut'),
     });
 
-    if (
-      data.datasets &&
-      data.datasets[0] &&
-      !data.datasets[0].backgroundColor
-    ) {
-      const colors = getChartColors(data.labels.length, false, 'solid');
-      data.datasets[0].backgroundColor = colors;
-      data.datasets[0].borderColor = '#ffffff';
-      data.datasets[0].borderWidth = 2;
+    const dataset = data.datasets?.[0];
+    if (dataset && !dataset.backgroundColor) {
+      dataset.backgroundColor = getChartColors(
+        data.labels.length,
+        false,
+        'solid'
+      );
+      dataset.borderColor = '#ffffff';
+      dataset.borderWidth = 2;
     }
 
-    try {
-      const chart = new ChartJS(canvasElement, {
-        type: 'doughnut',
-        data,
-        options: chartOptions,
-      });
-
-      this.addKeyboardNavigation(chart);
-      if (options.title) {
-        this.addChartTitle(canvasElement, options.title);
-      }
-      this.addEntranceAnimation(chart, 'pie');
-
-      this.activeCharts.set(canvasElement.id, chart);
-      return chart;
-    } catch (error) {
-      console.error('[ChartRenderer] Failed to create doughnut chart:', error);
-      throw error;
-    }
+    return this._createChart('doughnut', canvasElement, data, chartOptions, {
+      title: options.title || undefined,
+      animationType: 'pie',
+    });
   }
 
-  /**
-   * Create a mixed chart (diverging bars + line) with custom scales
-   * @param {HTMLCanvasElement} canvasElement - Canvas element to render chart
-   * @param {Object} data - Chart data with per-dataset types ('bar', 'line')
-   * @param {Object} options - Custom chart options
-   * @returns {Promise<Chart>} Chart.js instance
-   */
   async createMixedChart(canvasElement, data, options = {}) {
-    // Destroy any existing chart on this canvas first
     this.destroyChart(canvasElement.id);
+    await this.ensureChartJSLoaded();
 
-    const { ChartJS } = await this.ensureChartJSLoaded();
     const chartOptions = createThemedChartOptions('bar', {
       ...options,
-      onHover: (event, activeElements, chart) => {
-        this.handleChartHover(event, activeElements, chart);
-      },
-      onClick: (event, activeElements, chart) => {
-        this.handleChartClick(event, activeElements, chart, 'mixed');
-      },
+      ...this._interactionCallbacks('mixed'),
     });
 
-    try {
-      const chart = new ChartJS(canvasElement, {
-        type: 'bar',
-        data,
-        options: chartOptions,
-      });
-
-      this.addKeyboardNavigation(chart);
-      if (options.title) {
-        this.addChartTitle(canvasElement, options.title);
-      }
-
-      this.activeCharts.set(canvasElement.id, chart);
-      return chart;
-    } catch (error) {
-      console.error('[ChartRenderer] Failed to create mixed chart:', error);
-      throw error;
-    }
+    return this._createChart('bar', canvasElement, data, chartOptions, {
+      title: options.title || undefined,
+    });
   }
 
-  /**
-   * Create a bar chart for comparisons with enhanced BlinkBudget styling
-   * @param {HTMLCanvasElement} canvasElement - Canvas element to render chart
-   * @param {Object} data - Chart data in Chart.js format
-   * @param {Object} options - Custom chart options
-   * @returns {Promise<Chart>} Chart.js instance
-   */
   async createBarChart(canvasElement, data, options = {}) {
-    // Destroy any existing chart on this canvas first
     this.destroyChart(canvasElement.id);
+    await this.ensureChartJSLoaded();
 
-    const { ChartJS } = await this.ensureChartJSLoaded();
     const chartOptions = createThemedChartOptions('bar', {
       ...options,
-      onHover: (event, activeElements, chart) => {
-        this.handleChartHover(event, activeElements, chart);
-      },
-      onClick: (event, activeElements, chart) => {
-        this.handleChartClick(event, activeElements, chart, 'bar');
-      },
+      ...this._interactionCallbacks('bar'),
     });
 
-    // Ensure data has proper colors with enhanced styling
-    if (data.datasets) {
-      data.datasets.forEach((dataset, _index) => {
-        if (!dataset.backgroundColor) {
-          const colors = getChartColors(data.labels.length, false, 'solid');
-          dataset.backgroundColor = colors;
-          dataset.borderColor = colors.map(color => {
-            // Darken border colors slightly
-            const hslMatch = color.match(/hsl\((\d+),\s*(\d+)%,\s*(\d+)%\)/);
-            if (hslMatch) {
-              const [, h, s, l] = hslMatch.map(Number);
-              return `hsl(${h}, ${s}%, ${Math.max(l - 15, 10)}%)`;
-            }
-            return color;
-          });
-          dataset.borderWidth = 2;
-          dataset.borderRadius = 8; // Rounded corners
-          dataset.borderSkipped = false;
-
-          // Enhanced hover effects
-          dataset.hoverBackgroundColor = colors.map(color => {
-            const hslMatch = color.match(/hsl\((\d+),\s*(\d+)%,\s*(\d+)%\)/);
-            if (hslMatch) {
-              const [, h, s, l] = hslMatch.map(Number);
-              return `hsl(${h}, ${s}%, ${Math.min(l + 8, 85)}%)`;
-            }
-            return color;
-          });
-          dataset.hoverBorderWidth = 3;
-        }
-      });
-    }
-
-    try {
-      const chart = new ChartJS(canvasElement, {
-        type: 'bar',
-        data,
-        options: chartOptions,
-      });
-
-      // Add keyboard navigation for accessibility
-      this.addKeyboardNavigation(chart);
-
-      // Add chart title styling (only if title is explicitly provided, not default)
-      if (options.title !== undefined) {
-        this.addChartTitle(canvasElement, options.title);
+    data.datasets?.forEach(dataset => {
+      if (!dataset.backgroundColor) {
+        const colors = getChartColors(data.labels.length, false, 'solid');
+        dataset.backgroundColor = colors;
+        dataset.borderColor = colors.map(c => adjustHslLightness(c, -15));
+        dataset.borderWidth = 2;
+        dataset.borderRadius = 8;
+        dataset.borderSkipped = false;
+        dataset.hoverBackgroundColor = colors.map(c =>
+          adjustHslLightness(c, 8, 10, 85)
+        );
+        dataset.hoverBorderWidth = 3;
       }
+    });
 
-      // Add entrance animation
-      this.addEntranceAnimation(chart, 'bar');
-
-      this.activeCharts.set(canvasElement.id, chart);
-      return chart;
-    } catch (error) {
-      console.error('[ChartRenderer] Failed to create bar chart:', error);
-      throw error;
-    }
+    return this._createChart('bar', canvasElement, data, chartOptions, {
+      title: options.title,
+      animationType: 'bar',
+    });
   }
 
-  /**
-   * Create a line chart for trends over time
-   * @param {HTMLCanvasElement} canvasElement - Canvas element to render chart
-   * @param {Object} data - Chart data in Chart.js format
-   * @param {Object} options - Custom chart options
-   * @returns {Promise<Chart>} Chart.js instance
-   */
   async createLineChart(canvasElement, data, options = {}) {
-    // Destroy any existing chart on this canvas first
     this.destroyChart(canvasElement.id);
+    await this.ensureChartJSLoaded();
 
-    const { ChartJS } = await this.ensureChartJSLoaded();
-
-    // Merge caller-provided scales/tooltips over the line defaults instead of
-    // dropping them (previously the explicit literals below won every time,
-    // so custom tooltip callbacks and themed scales were silently ignored).
     const defaultTooltip = defaultChartOptions().plugins.tooltip || {};
     const userTooltip = options.plugins?.tooltip || {};
-    const userScales = options.scales || {};
-    const defaultScales = {
-      y: {
-        beginAtZero: true,
-        grid: {
-          color: 'rgba(0, 0, 0, 0.1)',
-        },
-        ticks: {
-          callback: function (value) {
-            return new Intl.NumberFormat('en-US', {
-              style: 'currency',
-              currency: 'EUR',
-              minimumFractionDigits: 0,
-            }).format(value);
-          },
-        },
-      },
-      x: {
-        grid: {
-          color: 'rgba(0, 0, 0, 0.05)',
-        },
-      },
-    };
-    const mergeScaleConfig = (defaultScale = {}, userScale = {}) => ({
-      ...defaultScale,
-      ...userScale,
-      grid: {
-        ...(defaultScale.grid || {}),
-        ...(userScale.grid || {}),
-      },
-      ticks: {
-        ...(defaultScale.ticks || {}),
-        ...(userScale.ticks || {}),
-      },
-    });
-    const scales = { ...userScales };
-    for (const axis of ['x', 'y']) {
-      scales[axis] = mergeScaleConfig(
-        defaultScales[axis],
-        userScales[axis] || {}
-      );
-    }
 
     const chartOptions = createChartOptions({
       ...options,
-      scales,
+      scales: mergeLineScales(options.scales),
       elements: {
-        line: {
-          tension: 0.4, // Smooth curves
-        },
-        point: {
-          radius: 4,
-          hoverRadius: 6,
-        },
+        line: { tension: 0.4 },
+        point: { radius: 4, hoverRadius: 6 },
       },
       plugins: {
         ...options.plugins,
@@ -410,714 +297,180 @@ export class ChartRenderer {
           ...userTooltip,
           callbacks: {
             ...(defaultTooltip.callbacks || {}),
-            label: context => {
-              const label = context.dataset.label || '';
-              const value = context.parsed.y;
-              const formattedValue = new Intl.NumberFormat('en-US', {
-                style: 'currency',
-                currency: 'EUR',
-              }).format(value);
-
-              return `${label}: ${formattedValue}`;
-            },
+            label: ctx =>
+              `${ctx.dataset.label || ''}: ${formatCurrency(ctx.parsed.y)}`,
             ...(userTooltip.callbacks || {}),
           },
         },
       },
-      onHover: (event, activeElements, chart) => {
-        this.handleChartHover(event, activeElements, chart);
-      },
-      onClick: (event, activeElements, chart) => {
-        this.handleChartClick(event, activeElements, chart, 'line');
-      },
+      ...this._interactionCallbacks('line'),
     });
 
-    // Ensure data has proper colors and styling
-    if (data.datasets) {
-      data.datasets.forEach((dataset, _index) => {
-        const colors = getChartColors(data.datasets.length);
-        if (!dataset.borderColor) {
-          dataset.borderColor = colors[_index];
-          // Convert to HSLA with alpha, handling HSL format
-          const color = colors[_index];
-          if (color.startsWith('hsl(')) {
-            dataset.backgroundColor = color
-              .replace('hsl(', 'hsla(')
-              .replace(')', ', 0.1)');
-          } else {
-            // Fallback for other formats - use transparent version or keep original
-            dataset.backgroundColor = 'transparent';
-          }
-          dataset.borderWidth = 3;
-          dataset.fill = false;
-        }
-      });
-    }
+    data.datasets?.forEach((dataset, index) => {
+      if (!dataset.borderColor) {
+        const color = getChartColors(data.datasets.length)[index];
+        dataset.borderColor = color;
+        dataset.backgroundColor = color.startsWith('hsl(')
+          ? color.replace('hsl(', 'hsla(').replace(')', ', 0.1)')
+          : 'transparent';
+        dataset.borderWidth = 3;
+        dataset.fill = false;
+      }
+    });
 
-    try {
-      const chart = new ChartJS(canvasElement, {
-        type: 'line',
-        data,
-        options: chartOptions,
-      });
-
-      // Add keyboard navigation for accessibility
-      this.addKeyboardNavigation(chart);
-
-      this.activeCharts.set(canvasElement.id, chart);
-      return chart;
-    } catch (error) {
-      console.error('[ChartRenderer] Failed to create line chart:', error);
-      throw error;
-    }
+    return this._createChart('line', canvasElement, data, chartOptions);
   }
 
-  /**
-   * Destroy a chart instance and clean up resources
-   * @param {Chart|string} chartInstanceOrId - Chart instance or canvas ID
-   */
+  /** Destroy a chart instance (or by canvas ID) and clean up DOM handlers. */
   destroyChart(chartInstanceOrId) {
     let chart;
-
     if (typeof chartInstanceOrId === 'string') {
       chart = this.activeCharts.get(chartInstanceOrId);
       this.activeCharts.delete(chartInstanceOrId);
     } else {
       chart = chartInstanceOrId;
-      // Find and remove from active charts
-      for (const [id, activeChart] of this.activeCharts.entries()) {
-        if (activeChart === chart) {
+      for (const [id, active] of this.activeCharts.entries()) {
+        if (active === chart) {
           this.activeCharts.delete(id);
           break;
         }
       }
     }
 
-    if (chart && chart.canvas) {
-      const canvas = chart.canvas;
-
-      // Clean up keyboard event handlers
-      if (canvas._keyboardHandlers) {
-        canvas.removeEventListener('keydown', canvas._keyboardHandlers.keydown);
-        canvas.removeEventListener('focus', canvas._keyboardHandlers.focus);
-        canvas.removeEventListener('blur', canvas._keyboardHandlers.blur);
-
-        // Remove description element
-        if (canvas._keyboardHandlers.descriptionElement) {
-          canvas._keyboardHandlers.descriptionElement.remove();
-        }
-
-        delete canvas._keyboardHandlers;
-      }
-
-      // Clean up touch event handlers
-      if (canvas._touchHandlers) {
-        canvas.removeEventListener(
-          'touchstart',
-          canvas._touchHandlers.touchstart
-        );
-        canvas.removeEventListener(
-          'touchmove',
-          canvas._touchHandlers.touchmove
-        );
-        canvas.removeEventListener('touchend', canvas._touchHandlers.touchend);
-        delete canvas._touchHandlers;
-      }
-
-      // Remove accessibility attributes
-      canvas.removeAttribute('aria-describedby');
-      canvas.removeAttribute('aria-label');
-      canvas.removeAttribute('role');
-      canvas.removeAttribute('tabindex');
-
-      // Reset touch styles
+    const canvas = chart?.canvas;
+    if (canvas) {
+      detachChartKeyboardNavigation(canvas);
       canvas.style.touchAction = '';
       canvas.style.opacity = '';
     }
 
-    if (chart) {
-      chart.destroy();
-    }
+    chart?.destroy();
   }
 
-  /**
-   * Handle chart hover interactions with simplified micro-interactions
-   * @param {Event} event - Mouse event
-   * @param {Array} activeElements - Active chart elements
-   * @param {Chart} chart - Chart.js instance
-   */
-  handleChartHover(event, activeElements, chart) {
+  handleChartHover(_event, activeElements, chart) {
     const canvas = chart.canvas;
+    const isHovering = Boolean(activeElements?.length);
+    canvas.style.cursor = isHovering ? 'pointer' : 'default';
 
-    if (activeElements && activeElements.length > 0) {
-      // Change cursor
-      canvas.style.cursor = 'pointer';
-    } else {
-      canvas.style.cursor = 'default';
+    if (!prefersReducedMotion()) {
+      canvas.style.opacity = isHovering ? '0.95' : '1';
+      canvas.style.transition = 'opacity 0.2s ease-out';
     }
-
-    // Simplified canvas hover animation
-    this.addSimpleCanvasHoverAnimation(canvas, activeElements.length > 0);
   }
 
-  /**
-   * Handle chart click interactions with enhanced feedback animations
-   * @param {Event} event - Click event
-   * @param {Array} activeElements - Active chart elements
-   * @param {Chart} chart - Chart.js instance
-   * @param {string} chartType - Type of chart (pie, bar, line)
-   */
-  handleChartClick(event, activeElements, chart, chartType) {
-    if (!activeElements || activeElements.length === 0) return;
+  handleChartClick(_event, activeElements, chart, chartType) {
+    if (!activeElements?.length) return;
 
     const activeElement = activeElements[0];
-    const datasetIndex = activeElement.datasetIndex;
-    const index = activeElement.index;
-
-    // Get the clicked data
+    const { datasetIndex, index } = activeElement;
     const dataset = chart.data.datasets[datasetIndex];
-    const label = chart.data.labels[index];
     const value = dataset.data[index];
 
-    // Create click event data
-    const clickData = {
+    const detail = {
       chartType,
-      label,
+      label: chart.data.labels[index],
       value,
       datasetIndex,
       index,
       dataset: dataset.label || 'Dataset',
-      formattedValue: new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD',
-      }).format(value),
+      formattedValue: formatCurrency(value),
     };
 
-    // For pie and doughnut charts, calculate percentage
-    if (chartType === 'pie' || chartType === 'doughnut') {
+    if (isRadialChart(chartType)) {
       const total = dataset.data.reduce((sum, val) => sum + val, 0);
-      clickData.percentage = ((value / total) * 100).toFixed(1);
+      detail.percentage = ((value / total) * 100).toFixed(1);
     }
 
-    // Add enhanced click animations
-    this.addClickAnimation(chart, activeElement, chartType);
-
-    // Haptic feedback disabled
-
-    // Dispatch custom event for other components to listen to
-    const customEvent = new CustomEvent('chartSegmentClick', {
-      detail: clickData,
-      bubbles: true,
-    });
-
-    chart.canvas.dispatchEvent(customEvent);
+    this._animateClick(chart, activeElement, chartType);
+    chart.canvas.dispatchEvent(
+      new CustomEvent('chartSegmentClick', { detail, bubbles: true })
+    );
   }
 
-  /**
-   * Add simplified click animation with subtle effects
-   * @param {Chart} chart - Chart.js instance
-   * @param {Object} activeElement - The clicked element
-   * @param {string} chartType - Type of chart
-   */
-  addClickAnimation(chart, activeElement, chartType) {
+  _animateClick(chart, activeElement, chartType) {
     const canvas = chart.canvas;
-
-    // Simple pulse animation for the entire canvas
     canvas.style.transform = 'scale(0.99)';
     canvas.style.transition = 'transform 0.1s ease-out';
-
     setTimeout(() => {
       canvas.style.transform = 'scale(1)';
       canvas.style.transition = 'transform 0.15s ease-out';
     }, 100);
 
-    // Simplified chart-specific animations
     if (chartType === 'pie') {
-      this.addSimplePieClickAnimation(chart, activeElement);
-    }
-  }
-
-  /**
-   * Add simplified pie chart click animation
-   * @param {Chart} chart - Chart.js instance
-   * @param {Object} activeElement - The clicked element
-   */
-  addSimplePieClickAnimation(chart, activeElement) {
-    const dataset = chart.data.datasets[activeElement.datasetIndex];
-    const originalOffset = dataset.hoverOffset || 0;
-
-    // Brief segment separation
-    dataset.hoverOffset = 10;
-    chart.update('active');
-
-    setTimeout(() => {
-      dataset.hoverOffset = originalOffset;
+      const dataset = chart.data.datasets[activeElement.datasetIndex];
+      const originalOffset = dataset.hoverOffset || 0;
+      dataset.hoverOffset = 10;
       chart.update('active');
-    }, 200);
-  }
-
-  /**
-   * Add simplified canvas hover animation
-   * @param {HTMLCanvasElement} canvas - Canvas element
-   * @param {boolean} isHovering - Whether currently hovering
-   */
-  addSimpleCanvasHoverAnimation(canvas, isHovering) {
-    if (
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return; // Skip animations for users who prefer reduced motion
-    }
-
-    if (isHovering) {
-      canvas.style.opacity = '0.95';
-      canvas.style.transition = 'opacity 0.2s ease-out';
-    } else {
-      canvas.style.opacity = '1';
-      canvas.style.transition = 'opacity 0.2s ease-out';
+      setTimeout(() => {
+        dataset.hoverOffset = originalOffset;
+        chart.update('active');
+      }, 200);
     }
   }
 
-  /**
-   * Add haptic feedback for mobile devices
-   */
-  addHapticFeedback() {
-    // Haptic feedback disabled
-  }
-
-  /**
-   * Provide visual feedback when a chart segment is clicked (legacy method, enhanced)
-   * @param {Chart} chart - Chart.js instance
-   * @param {Object} activeElement - The clicked element
-   * @param {string} chartType - Type of chart
-   */
-  highlightSegment(chart, activeElement, _chartType) {
-    const originalBorderWidth =
-      chart.data.datasets[activeElement.datasetIndex].borderWidth;
-
-    // Temporarily increase border width for visual feedback
-    chart.data.datasets[activeElement.datasetIndex].borderWidth = Array.isArray(
-      originalBorderWidth
-    )
-      ? originalBorderWidth.map((width, i) =>
-          i === activeElement.index ? width + 2 : width
-        )
-      : originalBorderWidth + 2;
-
-    chart.update('none');
-
-    // Reset after a short delay
-    setTimeout(() => {
-      chart.data.datasets[activeElement.datasetIndex].borderWidth =
-        originalBorderWidth;
-      chart.update('none');
-    }, 200);
-  }
-
-  /**
-   * Add keyboard navigation support to a chart
-   * @param {Chart} chart - Chart.js instance
-   */
+  /** Attach keyboard navigation and ARIA metadata to a chart canvas. */
   addKeyboardNavigation(chart) {
-    const canvas = chart.canvas;
-
-    // Guard against null canvas (e.g., in test environments)
-    if (!canvas) return;
-
-    // Make canvas focusable and add accessibility attributes
-    canvas.setAttribute('tabindex', '0');
-    canvas.setAttribute('role', 'img');
-
-    // Generate comprehensive aria-label based on chart data
-    const ariaLabel = this.generateChartAriaLabel(chart);
-    canvas.setAttribute('aria-label', ariaLabel);
-
-    // Add detailed description for screen readers
-    const description = this.generateChartDescription(chart);
-    const descriptionId = `chart-desc-${Date.now()}`;
-
-    // Create description element
-    const descElement = document.createElement('div');
-    descElement.id = descriptionId;
-    descElement.className = 'sr-only';
-    descElement.textContent = description;
-    document.body.appendChild(descElement);
-
-    canvas.setAttribute('aria-describedby', descriptionId);
-
-    let currentIndex = 0;
-    const maxIndex = chart.data.labels.length - 1;
-
-    // Enhanced keyboard event handling
-    const keydownHandler = event => {
-      let handled = false;
-
-      switch (event.key) {
-        case 'ArrowRight':
-        case 'ArrowDown':
-          event.preventDefault();
-          currentIndex = Math.min(currentIndex + 1, maxIndex);
-          this.focusSegment(chart, currentIndex);
-          handled = true;
-          break;
-
-        case 'ArrowLeft':
-        case 'ArrowUp':
-          event.preventDefault();
-          currentIndex = Math.max(currentIndex - 1, 0);
-          this.focusSegment(chart, currentIndex);
-          handled = true;
-          break;
-
-        case 'Home':
-          event.preventDefault();
-          currentIndex = 0;
-          this.focusSegment(chart, currentIndex);
-          handled = true;
-          break;
-
-        case 'End':
-          event.preventDefault();
-          currentIndex = maxIndex;
-          this.focusSegment(chart, currentIndex);
-          handled = true;
-          break;
-
-        case 'Enter':
-        case ' ':
-          event.preventDefault();
-          // Simulate click on focused segment
-          {
-            const activeElements = [
-              {
-                datasetIndex: 0,
-                index: currentIndex,
-              },
-            ];
-            this.handleChartClick(
-              event,
-              activeElements,
-              chart,
-              chart.config.type
-            );
-          }
-          handled = true;
-          break;
-
-        case 'Escape':
-          event.preventDefault();
-          canvas.blur();
-          handled = true;
-          break;
-      }
-
-      if (handled) {
-        // Announce keyboard navigation instructions
-        this.announceKeyboardInstructions(chart, currentIndex);
-      }
-    };
-
-    canvas.addEventListener('keydown', keydownHandler);
-
-    // Enhanced focus/blur handlers
-    const focusHandler = () => {
-      canvas.style.outline = 'none';
-      canvas.style.outlineOffset = '0';
-      this.focusSegment(chart, currentIndex);
-
-      // Announce chart entry
-      this.announceChartEntry(chart);
-    };
-
-    const blurHandler = () => {
-      canvas.style.outline = 'none';
-      canvas.style.outlineOffset = '0';
-      try {
-        chart.setActiveElements([]);
-        chart.update('none');
-      } catch (error) {
-        console.warn(
-          '[ChartRenderer] Failed to clear active elements on blur:',
-          error
-        );
-      }
-    };
-
-    canvas.addEventListener('focus', focusHandler);
-    canvas.addEventListener('blur', blurHandler);
-
-    // Store event handlers for cleanup
-    canvas._keyboardHandlers = {
-      keydown: keydownHandler,
-      focus: focusHandler,
-      blur: blurHandler,
-      descriptionElement: descElement,
-    };
+    attachChartKeyboardNavigation(chart, {
+      formatCurrency,
+      onFocusSegment: (c, idx) => this.focusSegment(c, idx),
+      onSelectSegment: (event, idx) =>
+        this.handleChartClick(
+          event,
+          [{ datasetIndex: 0, index: idx }],
+          chart,
+          chart.config.type
+        ),
+      announce: (text, priority) => this.announceToScreenReader(text, priority),
+    });
   }
 
-  /**
-   * Focus a specific segment for keyboard navigation
-   * @param {Chart} chart - Chart.js instance
-   * @param {number} index - Index of segment to focus
-   */
+  /** Visually highlight and announce a specific data segment. */
   focusSegment(chart, index) {
-    // Safety check: ensure chart and data exist
-    if (
-      !chart ||
-      !chart.data ||
-      !chart.data.datasets ||
-      !chart.data.datasets[0]
-    ) {
-      return;
-    }
-
-    // Safety check: ensure index is within bounds
-    if (index < 0 || index >= chart.data.datasets[0].data.length) {
-      return;
-    }
-
-    const activeElements = [
-      {
-        datasetIndex: 0,
-        index: index,
-      },
-    ];
-
-    try {
-      chart.setActiveElements(activeElements);
-      chart.update('none');
-    } catch (error) {
-      console.warn('[ChartRenderer] Failed to focus segment:', error);
-      return; // Abort execution to prevent screen reader announcement with out-of-sync data
-    }
-
-    // Announce to screen readers with enhanced information
-    const label = chart.data.labels[index];
-    const value = chart.data.datasets[0].data[index];
-    const formattedValue = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'EUR',
-    }).format(value);
-
-    let announcement = `${label}: ${formattedValue}`;
-
-    // Add percentage for pie and doughnut charts
-    if (chart.config.type === 'pie' || chart.config.type === 'doughnut') {
-      const total = chart.data.datasets[0].data.reduce(
-        (sum, val) => sum + val,
-        0
-      );
-      const percentage = ((value / total) * 100).toFixed(1);
-      announcement += ` (${percentage}% of total)`;
-    }
-
-    // Add position information
-    const totalItems = chart.data.labels.length;
-    announcement += `. Item ${index + 1} of ${totalItems}`;
-
-    // Create temporary element for screen reader announcement
-    this.announceToScreenReader(announcement, 'polite');
+    focusChartSegment(chart, index, formatCurrency, (text, priority) =>
+      this.announceToScreenReader(text, priority)
+    );
   }
 
-  /**
-   * Generate comprehensive ARIA label for chart
-   * @param {Chart} chart - Chart.js instance
-   * @returns {string} ARIA label text
-   */
   generateChartAriaLabel(chart) {
-    const chartType = chart.config.type;
-    const datasetCount = chart.data.datasets.length;
-    const itemCount = chart.data.labels.length;
-
-    let label = `${chartType} chart with ${itemCount} data point${itemCount !== 1 ? 's' : ''}`;
-
-    if (datasetCount > 1) {
-      label += ` across ${datasetCount} datasets`;
-    }
-
-    label += '. Use arrow keys to navigate, Enter to select, Escape to exit.';
-
-    return label;
+    return generateChartAriaLabel(chart);
   }
 
-  /**
-   * Generate detailed description for screen readers
-   * @param {Chart} chart - Chart.js instance
-   * @returns {string} Detailed description
-   */
   generateChartDescription(chart) {
-    const chartType = chart.config.type;
-    const labels = chart.data.labels;
-    const dataset = chart.data.datasets[0];
-
-    if (!dataset || !labels) return 'Chart data unavailable';
-
-    let description = `This ${chartType} chart shows `;
-
-    // Add summary based on chart type
-    if (chartType === 'pie' || chartType === 'doughnut') {
-      const total = dataset.data.reduce((sum, val) => sum + val, 0);
-      description += `spending breakdown across ${labels.length} categories. `;
-
-      // Add top categories
-      const sortedData = labels
-        .map((label, index) => ({
-          label,
-          value: dataset.data[index],
-          percentage: ((dataset.data[index] / total) * 100).toFixed(1),
-        }))
-        .sort((a, b) => b.value - a.value);
-
-      description += `Top categories: `;
-      sortedData.slice(0, 3).forEach((item, index) => {
-        if (index > 0) description += ', ';
-        description += `${item.label} at ${item.percentage}%`;
-      });
-    } else if (chartType === 'bar') {
-      description += `comparison across ${labels.length} categories. `;
-      const maxValue = Math.max(...dataset.data);
-      const maxIndex = dataset.data.indexOf(maxValue);
-      description += `Highest value is ${labels[maxIndex]} at ${new Intl.NumberFormat(
-        'en-US',
-        {
-          style: 'currency',
-          currency: 'EUR',
-        }
-      ).format(maxValue)}.`;
-    } else if (chartType === 'line') {
-      description += `trends over ${labels.length} time periods. `;
-      const firstValue = dataset.data[0];
-      const lastValue = dataset.data[dataset.data.length - 1];
-      const trend =
-        lastValue > firstValue
-          ? 'increasing'
-          : lastValue < firstValue
-            ? 'decreasing'
-            : 'stable';
-      description += `Overall trend is ${trend}.`;
-    }
-
-    return description;
+    return generateChartDescription(chart, formatCurrency);
   }
 
-  /**
-   * Announce chart entry to screen readers
-   * @param {Chart} chart - Chart.js instance
-   */
-  announceChartEntry(chart) {
-    const announcement = `Entered ${chart.config.type} chart. Use arrow keys to navigate between data points, Enter to select, Escape to exit.`;
-    this.announceToScreenReader(announcement, 'polite');
-  }
-
-  /**
-   * Announce keyboard navigation instructions
-   * @param {Chart} chart - Chart.js instance
-   * @param {number} currentIndex - Current focused index
-   */
-  announceKeyboardInstructions(chart, currentIndex) {
-    const totalItems = chart.data.labels.length;
-    const announcement = `Navigating chart. Currently on item ${currentIndex + 1} of ${totalItems}. Use arrow keys to move, Enter to select.`;
-    this.announceToScreenReader(announcement, 'polite');
-  }
-
-  /**
-   * Announce text to screen readers using ARIA live regions
-   * @param {string} text - Text to announce
-   * @param {string} priority - 'polite' or 'assertive'
-   */
   announceToScreenReader(text, priority = 'polite') {
-    const liveRegionId = `chart-live-region-${priority}`;
-    let liveRegion = document.getElementById(liveRegionId);
-
-    if (!liveRegion) {
-      liveRegion = document.createElement('div');
-      liveRegion.id = liveRegionId;
-      liveRegion.setAttribute('aria-live', priority);
-      liveRegion.setAttribute('aria-atomic', 'true');
-      liveRegion.className = 'sr-only';
-      document.body.appendChild(liveRegion);
-    }
-
-    // Clear and set new text
-    liveRegion.textContent = '';
-    setTimeout(() => {
-      liveRegion.textContent = text;
-    }, 100);
+    announceToScreenReader(text, priority);
   }
 
-  /**
-   * Add styled chart title above the canvas
-   * @param {HTMLCanvasElement} canvasElement - Canvas element
-   * @param {string} title - Chart title
-   */
   addChartTitle(canvasElement, title) {
-    // Skip if no title provided or canvas has no parent
     if (!title || !canvasElement.parentElement) return;
 
-    // Check if title already exists
-    const existingTitle =
-      canvasElement.parentElement.querySelector('.chart-title');
-    if (existingTitle) {
-      existingTitle.textContent = title;
+    const existing = canvasElement.parentElement.querySelector('.chart-title');
+    if (existing) {
+      existing.textContent = title;
       return;
     }
 
-    const titleElement = document.createElement('h3');
-    titleElement.className = 'chart-title';
-    titleElement.textContent = title;
-    titleElement.setAttribute('id', `chart-title-${canvasElement.id}`);
-
-    // Insert title before canvas
-    canvasElement.parentElement.insertBefore(titleElement, canvasElement);
-
-    // Update canvas aria-labelledby
-    canvasElement.setAttribute('aria-labelledby', titleElement.id);
+    const titleEl = document.createElement('h3');
+    titleEl.className = 'chart-title';
+    titleEl.textContent = title;
+    titleEl.id = `chart-title-${canvasElement.id}`;
+    canvasElement.parentElement.insertBefore(titleEl, canvasElement);
+    canvasElement.setAttribute('aria-labelledby', titleEl.id);
   }
 
-  /**
-   * Add simplified entrance animation to newly created charts
-   * @param {Chart} chart - Chart.js instance
-   * @param {string} chartType - Type of chart
-   */
-  addEntranceAnimation(chart, chartType) {
-    if (!chart.canvas) return;
-
-    const canvas = chart.canvas;
-    const container = canvas.parentElement;
-
-    // Set chart type data attribute for CSS animations
-    if (container) {
-      container.setAttribute('data-chart-type', chartType);
-    }
-  }
-
-  /**
-   * Clean up all active charts and accessibility elements
-   * Call this when navigating away from reports view
-   */
   destroyAllCharts() {
     for (const chart of this.activeCharts.values()) {
       this.destroyChart(chart);
     }
     this.activeCharts.clear();
-
-    // Clean up any remaining ARIA live regions
-    const liveRegions = document.querySelectorAll('[id^="chart-live-region"]');
-    liveRegions.forEach(region => {
-      if (region.parentNode) {
-        region.parentNode.removeChild(region);
-      }
-    });
+    removeChartLiveRegions();
   }
 
-  /**
-   * Get all active chart instances
-   * @returns {Map} Map of canvas IDs to chart instances
-   */
   getActiveCharts() {
     return new Map(this.activeCharts);
   }
 }
 
-// Export a singleton instance for use across the application
 export const chartRenderer = new ChartRenderer();

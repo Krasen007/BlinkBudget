@@ -121,6 +121,30 @@ describe('TimePeriodSelector period navigation', () => {
     expect(container.getCurrentPeriod().label).toBe('Today');
   });
 
+  it('preserves the selected local calendar dates for custom ranges', () => {
+    vi.setSystemTime(new Date('2026-12-28T12:00:00.000Z'));
+    const onChange = vi.fn();
+    const container = TimePeriodSelector({ onChange });
+    document.body.append(container);
+
+    findTab(container, 'custom').click();
+
+    const inputs = container.querySelectorAll('input[type="date"]');
+    inputs[0].value = '2026-12-01';
+    inputs[0].dispatchEvent(new Event('change'));
+    inputs[1].value = '2026-12-02';
+    inputs[1].dispatchEvent(new Event('change'));
+
+    container.querySelector('.custom-range-actions .btn-primary').click();
+
+    const period = container.getCurrentPeriod();
+    expect(period.type).toBe('custom');
+    // Local calendar dates: start at local midnight, end at local 23:59:59.999
+    // (in UTC-08:00 the end instant is 2026-12-03T07:59:59.999Z).
+    expect(period.startDate).toEqual(new Date(2026, 11, 1));
+    expect(period.endDate).toEqual(new Date(2026, 11, 2, 23, 59, 59, 999));
+  });
+
   it('restores a daily label from the recalculated offset instead of stale period data', () => {
     const container = TimePeriodSelector();
     const todayButton = findTab(container, 'today');

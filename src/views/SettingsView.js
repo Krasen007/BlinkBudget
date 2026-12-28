@@ -1,4 +1,5 @@
 import { ButtonComponent } from '../components/Button.js';
+import { FlagToggle } from '../components/FlagToggle.js';
 import {
   showSuccessToast,
   showInfoToast,
@@ -204,84 +205,25 @@ export const SettingsView = () => {
   // Toggle for Quick Amount Presets
   const isPresetsEnabled = SettingsService.getSetting('showQuickPresets');
 
-  const presetsToggleGroup = document.createElement('label');
-  presetsToggleGroup.className = `category-flag-toggle ${isPresetsEnabled ? 'category-flag-toggle--on' : ''}`;
-  presetsToggleGroup.classList.add('settings-toggle-group');
-
-  const presetsCheckboxInput = document.createElement('input');
-  presetsCheckboxInput.type = 'checkbox';
-  presetsCheckboxInput.id = 'settings-show-quick-presets';
-  presetsCheckboxInput.name = 'showQuickPresets';
-  presetsCheckboxInput.className = 'category-flag-toggle__input';
-  presetsCheckboxInput.checked = isPresetsEnabled;
-
-  const presetsCopyContainer = document.createElement('div');
-  presetsCopyContainer.className = 'category-flag-toggle__copy';
-
-  const presetsLabelSpan = document.createElement('span');
-  presetsLabelSpan.className = 'category-flag-toggle__label';
-  presetsLabelSpan.textContent = 'Show Quick Amount Presets';
-
-  const presetsHintSpan = document.createElement('span');
-  presetsHintSpan.className = 'category-flag-toggle__hint';
-  presetsHintSpan.textContent =
-    'Show quick amount presets on dashboard based on recent transactions for quick entry';
-
-  presetsCopyContainer.appendChild(presetsLabelSpan);
-  presetsCopyContainer.appendChild(presetsHintSpan);
-
-  const presetsSwitchContainer = document.createElement('div');
-  presetsSwitchContainer.className = 'category-flag-toggle__switch';
-
-  const presetsTrackDiv = document.createElement('div');
-  presetsTrackDiv.className = 'category-flag-toggle__track';
-
-  const presetsThumbDiv = document.createElement('div');
-  presetsThumbDiv.className = 'category-flag-toggle__thumb';
-
-  presetsTrackDiv.appendChild(presetsThumbDiv);
-
-  const presetsStateSpan = document.createElement('span');
-  presetsStateSpan.className = 'category-flag-toggle__state';
-  presetsStateSpan.textContent = isPresetsEnabled ? 'ON' : 'OFF';
-
-  presetsSwitchContainer.appendChild(presetsTrackDiv);
-  presetsSwitchContainer.appendChild(presetsStateSpan);
-
-  presetsToggleGroup.appendChild(presetsCheckboxInput);
-  presetsToggleGroup.appendChild(presetsCopyContainer);
-  presetsToggleGroup.appendChild(presetsSwitchContainer);
-
-  const syncPresetsToggleVisual = () => {
-    const checked = presetsCheckboxInput.checked;
-    presetsToggleGroup.classList.toggle('category-flag-toggle--on', checked);
-    presetsStateSpan.textContent = checked ? 'ON' : 'OFF';
-  };
-
-  presetsCheckboxInput.addEventListener('change', () => {
-    syncPresetsToggleVisual();
-    SettingsService.saveSetting(
-      'showQuickPresets',
-      presetsCheckboxInput.checked
-    );
-    showSuccessToast(
-      presetsCheckboxInput.checked
-        ? 'Quick amount presets enabled'
-        : 'Quick amount presets disabled',
-      { duration: 2000 }
-    );
+  const presetsToggle = FlagToggle({
+    id: 'settings-show-quick-presets',
+    name: 'showQuickPresets',
+    label: 'Show Quick Amount Presets',
+    hint: 'Show quick amount presets on dashboard based on recent transactions for quick entry',
+    checked: isPresetsEnabled,
+    className: 'settings-toggle-group',
+    onChange: checked => {
+      SettingsService.saveSetting('showQuickPresets', checked);
+      showSuccessToast(
+        checked
+          ? 'Quick amount presets enabled'
+          : 'Quick amount presets disabled',
+        { duration: 2000 }
+      );
+    },
   });
 
-  // Support click interaction for label wrapping in custom toggles
-  presetsToggleGroup.addEventListener('click', e => {
-    // Avoid double trigger if clicking directly on input
-    if (e.target !== presetsCheckboxInput) {
-      presetsCheckboxInput.checked = !presetsCheckboxInput.checked;
-      presetsCheckboxInput.dispatchEvent(new Event('change'));
-    }
-  });
-
-  advancedFeaturesSection.appendChild(presetsToggleGroup);
+  advancedFeaturesSection.appendChild(presetsToggle);
   advancedSettingsSection.appendChild(advancedFeaturesSection);
 
   // Data Management Section

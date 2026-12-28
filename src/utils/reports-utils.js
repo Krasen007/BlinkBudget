@@ -8,6 +8,90 @@
 import { formatDateForDisplay } from './date-utils.js';
 import { safeJsonParse } from './security-utils.js';
 
+const MONTH_YEAR_FORMATTER = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  year: 'numeric',
+});
+const MS_PER_DAY = 86400000;
+
+/**
+ * Return a copy of a date set to the last millisecond of that day.
+ */
+export function endOfDay(date) {
+  const result = new Date(date);
+  result.setHours(23, 59, 59, 999);
+  return result;
+}
+
+/**
+ * Get a specific month period (for navigation)
+ */
+export function getSpecificMonthPeriod(monthsOffset = 0) {
+  const now = new Date();
+  const startDate = new Date(
+    now.getFullYear(),
+    now.getMonth() + monthsOffset,
+    1
+  );
+  const endDate = endOfDay(
+    new Date(startDate.getFullYear(), startDate.getMonth() + 1, 0)
+  );
+  return {
+    type: 'monthly',
+    startDate,
+    endDate,
+    label: MONTH_YEAR_FORMATTER.format(startDate),
+  };
+}
+
+/**
+ * Get a specific year period (for navigation)
+ */
+export function getSpecificYearPeriod(yearsOffset = 0) {
+  const year = new Date().getFullYear() + yearsOffset;
+  return {
+    type: 'yearly',
+    startDate: new Date(year, 0, 1),
+    endDate: endOfDay(new Date(year, 11, 31)),
+    label: year.toString(),
+  };
+}
+
+/**
+ * Whole-day offset between a date and today (0 = today, -1 = yesterday, ...)
+ */
+export function getDayOffsetFromDate(date) {
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+  const targetStart = new Date(date);
+  targetStart.setHours(0, 0, 0, 0);
+  return Math.round((targetStart - todayStart) / MS_PER_DAY);
+}
+
+/**
+ * Get a specific day period (for navigation)
+ */
+export function getSpecificDayPeriod(daysOffset = 0) {
+  const now = new Date();
+  const startDate = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + daysOffset
+  );
+  const label =
+    daysOffset === 0
+      ? 'Today'
+      : daysOffset === -1
+        ? 'Yesterday'
+        : formatDateForDisplay(startDate);
+  return {
+    type: 'daily',
+    startDate,
+    endDate: endOfDay(startDate),
+    label,
+  };
+}
+
 /**
  * Get today's time period
  */
