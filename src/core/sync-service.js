@@ -279,9 +279,12 @@ export const SyncService = {
           detail: { dataType, state: 'syncing', timestamp: Date.now() },
         })
       );
-      await setDoc(doc(userDocRef, dataType, 'data'), safePayload, {
-        merge: true,
-      });
+      // Settings is a single doc that may still carry legacy keys written
+      // under older, broader rules. merge:true can never remove fields, so
+      // those strays would keep failing isValidSettings forever — a full
+      // replace both satisfies the rules and self-heals the cloud doc.
+      const merge = dataType !== STORAGE_KEYS.SETTINGS;
+      await setDoc(doc(userDocRef, dataType, 'data'), safePayload, { merge });
       // Notify UI that push completed
       window.dispatchEvent(
         new CustomEvent('sync-state', {

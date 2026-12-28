@@ -317,14 +317,20 @@ export const DashboardView = (params = {}) => {
   // Multi-select state
   let isSelectionMode = false;
 
-  // Dismissed anomaly IDs — persisted in sessionStorage so dismissals survive
-  // filter changes and storage-updated re-renders within the same session.
+  // Dismissed anomaly IDs — persisted in localStorage so dismissals survive
+  // app restarts, not just re-renders and filter changes within a session.
+  // sessionStorage entries (written before this change) are unioned in so
+  // in-flight dismissals aren't lost on upgrade.
   const DISMISSED_ANOMALIES_KEY = STORAGE_KEYS.DISMISSED_ANOMALIES;
   const _loadDismissedAnomalyIds = () => {
     try {
-      return new Set(
-        safeJsonParse(sessionStorage.getItem(DISMISSED_ANOMALIES_KEY)) || []
+      const persisted = safeJsonParse(
+        localStorage.getItem(DISMISSED_ANOMALIES_KEY)
       );
+      const session = safeJsonParse(
+        sessionStorage.getItem(DISMISSED_ANOMALIES_KEY)
+      );
+      return new Set([...(persisted || []), ...(session || [])]);
     } catch (error) {
       console.warn(
         '[DashboardView] Failed to parse dismissed anomalies:',
@@ -337,7 +343,11 @@ export const DashboardView = (params = {}) => {
     try {
       const ids = _loadDismissedAnomalyIds();
       ids.add(id);
-      sessionStorage.setItem(DISMISSED_ANOMALIES_KEY, JSON.stringify([...ids]));
+      localStorage.setItem(
+        DISMISSED_ANOMALIES_KEY,
+        JSON.stringify([...ids])
+      );
+      sessionStorage.removeItem(DISMISSED_ANOMALIES_KEY);
     } catch (e) {
       console.warn('[DashboardView] Failed to save dismissed anomaly:', e);
     }
