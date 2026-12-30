@@ -82,24 +82,10 @@ export const createSkeletonStates = () => {
     });
   };
 
-  const removeAll = () => {
-    Object.values(states).forEach(skeleton => {
-      if (skeleton && skeleton.parentNode) {
-        skeleton.parentNode.removeChild(skeleton);
-      }
-    });
-    Object.keys(states).forEach(key => {
-      states[key] = null;
-    });
-  };
-
-  return { show, hide, clear, resetAll, removeAll, states };
+  return { show, hide, clear, resetAll };
 };
 
-/**
- * Create the chart region container (aria-labelled, full width).
- */
-export const createChartContainer = () => {
+const createChartContainer = () => {
   const chartContainer = document.createElement('section');
   chartContainer.setAttribute('role', 'region');
   chartContainer.setAttribute('aria-labelledby', 'chart-section-title');

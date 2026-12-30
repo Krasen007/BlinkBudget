@@ -1,7 +1,8 @@
 /* Reports view styles.
-   Sources: src/views/ReportsView.js, src/utils/reports-charts.js,
-   src/utils/reports-ui.js, src/components/CategorySelector.js,
-   src/components/CategoryCard.js, src/components/AccountTypeCard.js.
+   Sources: src/views/ReportsView.js, src/views/reports/*.js,
+   src/utils/reports-charts.js, src/utils/reports-ui.js,
+   src/components/CategorySelector.js, src/components/CategoryCard.js,
+   src/components/AccountTypeCard.js.
 
    Note: `.charts-section` (plural) rules were removed — no JS emits that
    class; chart sections use `.chart-section` inside `.view-reports`. */

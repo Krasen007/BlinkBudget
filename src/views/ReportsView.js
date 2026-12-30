@@ -125,8 +125,12 @@ export const ReportsView = (params = {}) => {
     );
   };
 
+  const isReportsErrorSource = text =>
+    typeof text === 'string' &&
+    (text.includes('ReportsView') || text.includes('/views/reports/'));
+
   window.onerror = (message, source, lineno, colno, error) => {
-    if (source && source.includes('ReportsView')) {
+    if (isReportsErrorSource(source)) {
       handleGlobalError(error || new Error(message), 'JavaScript execution');
       return true;
     }
@@ -136,11 +140,7 @@ export const ReportsView = (params = {}) => {
   };
 
   window.onunhandledrejection = event => {
-    if (
-      event.reason &&
-      event.reason.stack &&
-      event.reason.stack.includes('ReportsView')
-    ) {
+    if (isReportsErrorSource(event.reason?.stack)) {
       handleGlobalError(event.reason, 'Promise rejection');
       event.preventDefault();
     } else if (originalOnUnhandledRejection) {
@@ -464,7 +464,7 @@ export const ReportsView = (params = {}) => {
     cleanupCharts();
 
     // Remove skeleton elements from DOM
-    skeletons.removeAll();
+    skeletons.resetAll();
 
     document.documentElement.style.removeProperty('--visual-viewport-height');
 
