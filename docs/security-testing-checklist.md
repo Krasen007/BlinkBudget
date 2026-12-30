@@ -304,10 +304,10 @@ npm install -g audit-ci
 The project has a GitHub Actions CI pipeline in `.github/workflows/ci.yml` that runs on every push/PR to `main`:
 
 - **Dependency Audit**: `yarn npm audit --all` blocks on known vulnerabilities
-- **Quality Checks**: `yarn run check` (ESLint, Stylelint, Prettier, docs validation)
+- **Quality Checks**: `yarn run check` (ESLint, Stylelint, Prettier)
 - **Unit Tests**: Full Vitest suite (`yarn test`)
 - **Production Build**: `yarn run build` with output verification
-- **Release Gate**: `node scripts/verify-release.js` — rejects sourcemaps in `dist/`, unsafe service-worker caching (Firebase endpoints, CDN scripts, precached recovery pages), telemetry analytics references (GA/GTM/`gtag`/`VITE_FIREBASE_MEASUREMENT_ID`), wildcard proxy targets, Node/Yarn version drift, and inline handlers/scripts in `index.html`; emits `dist-manifest-sha256.txt` as an uploaded checksum artifact
+- **Release Gate**: `node config/verify-release.js` — rejects sourcemaps in `dist/`, unsafe service-worker caching (Firebase endpoints, CDN scripts, precached recovery pages), telemetry analytics references (GA/GTM/`gtag`/`VITE_FIREBASE_MEASUREMENT_ID`), wildcard proxy targets, Node/Yarn version drift, and inline handlers/scripts in `index.html`; emits `dist-manifest-sha256.txt` as an uploaded checksum artifact
 - **Snyk Scan**: `snyk test --severity-threshold=high` (requires `SNYK_TOKEN` secret; the skip is announced via a `::warning` annotation when the token is absent)
 - **Snyk Monitor**: Continuous dependency monitoring on main pushes
 
@@ -328,7 +328,7 @@ Dependabot (`.github/dependabot.yml`) provides weekly dependency update PRs; Dep
 ## Current Testing Tools
 
 - **yarn npm audit**: Built-in dependency vulnerability scanner (via Yarn; used by CI)
-- **Release gate**: `scripts/verify-release.js` — post-build security assertions and dist checksum (run in CI)
+- **Release gate**: `config/verify-release.js` — post-build security assertions and dist checksum (run in CI)
 - **Snyk**: Automated vulnerability monitoring (configured)
 - **Environment Validation**: `config/validate-env.cjs`
 - **Security Headers**: Configured in netlify.toml

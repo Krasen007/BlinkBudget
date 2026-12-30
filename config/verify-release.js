@@ -17,7 +17,7 @@
  * On success, writes dist-manifest-sha256.txt (SHA-256 of every shipped
  * file plus an overall digest) as a release checksum artifact.
  *
- * Usage: node scripts/verify-release.js   (requires `yarn run build` first)
+ * Usage: node config/verify-release.js   (requires `yarn run build` first)
  */
 
 import fs from 'fs';

@@ -6,7 +6,7 @@
  * errors due to missing configuration.
  *
  * NOTE: This file uses CommonJS (.cjs) to ensure compatibility when run
- * directly via 'node scripts/validate-env.cjs' regardless of the project's
+ * directly via 'node config/validate-env.cjs' regardless of the project's
  * "type": "module" setting in package.json.
  */
 

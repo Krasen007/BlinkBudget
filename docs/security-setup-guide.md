@@ -112,10 +112,10 @@ service firebase.storage {
 1. **GitHub Actions CI** (`.github/workflows/ci.yml`):
 
 - Automated `npm audit` on every push/PR to main
-- Quality checks (`yarn run check`) — lint, stylelint, prettier, docs validation
+- Quality checks (`yarn run check`) — lint, stylelint, prettier
 - Unit test suite (`yarn test`)
 - Production build verification
-- Release gate (`node scripts/verify-release.js`) — fails on sourcemaps in `dist/`, unsafe service-worker caching rules, telemetry analytics references (GA/GTM/`gtag`/`VITE_FIREBASE_MEASUREMENT_ID`), wildcard proxy targets, Node/Yarn version drift, and inline handlers/scripts in `index.html`; emits `dist-manifest-sha256.txt` as a checksum artifact
+- Release gate (`node config/verify-release.js`) — fails on sourcemaps in `dist/`, unsafe service-worker caching rules, telemetry analytics references (GA/GTM/`gtag`/`VITE_FIREBASE_MEASUREMENT_ID`), wildcard proxy targets, Node/Yarn version drift, and inline handlers/scripts in `index.html`; emits `dist-manifest-sha256.txt` as a checksum artifact
 - Snyk dependency scan (requires `SNYK_TOKEN` secret; emits an explicit `::warning` annotation when the token is absent so the skip is visible on PRs)
 
 2. **Snyk Integration**:
@@ -145,7 +145,7 @@ yarn npm audit --all
 yarn snyk
 
 # Verify a production build (run `yarn run build` first)
-node scripts/verify-release.js
+node config/verify-release.js
 ```
 
 ### Yarn resolutions

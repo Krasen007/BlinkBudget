@@ -60,7 +60,7 @@ jobs:
       - name: Install Dependencies
         run: yarn install --immutable
 
-      - name: Run Checks (lint, stylelint, prettier, validate-docs)
+      - name: Run Checks (lint, stylelint, prettier)
         run: yarn run check
 
   # ─── Unit Tests ────────────────────────────────────────────────────────────
@@ -113,7 +113,7 @@ jobs:
         run: test -f dist/index.html && echo "✅ Build output verified"
 
       - name: Verify Release (security gate + checksum)
-        run: node scripts/verify-release.js
+        run: node config/verify-release.js
 
       - name: Upload Release Checksum
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

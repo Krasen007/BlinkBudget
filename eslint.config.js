@@ -524,7 +524,7 @@ export default [
     },
   },
   {
-    files: ['**/*.config.js', 'scripts/**/*.js', '**/*.cjs'],
+    files: ['**/*.config.js', 'config/**/*.js', '**/*.cjs'],
     languageOptions: {
       globals: {
         process: 'readonly',
