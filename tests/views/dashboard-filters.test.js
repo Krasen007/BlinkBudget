@@ -125,6 +125,57 @@ describe('dashboard-filters', () => {
     );
   });
 
+  it('clears a stale day filter when opening a monthly Reports category drill', () => {
+    sessionMock.setItem(STORAGE_KEYS.DASHBOARD_DATE_FILTER, '2026-05-20');
+    NavigationState.restoreDashboardFilter.mockReturnValue({
+      source: 'reports',
+      category: 'Food',
+      timePeriod: {
+        type: 'monthly',
+        startDate: '2026-06-01T00:00:00.000Z',
+        endDate: '2026-06-30T23:59:59.999Z',
+        label: 'June 2026',
+      },
+    });
+
+    const state = createDashboardFilterState();
+    const snapshot = state.getSnapshot();
+
+    expect(snapshot.category).toBe('Food');
+    expect(snapshot.month).toBe('2026-06-01T00:00:00.000Z');
+    expect(snapshot.date).toBeNull();
+    expect(sessionMock.getItem(STORAGE_KEYS.DASHBOARD_DATE_FILTER)).toBeNull();
+  });
+
+  it('clears persisted category and tag filters on an account-only drill-in', () => {
+    sessionMock.setItem(STORAGE_KEYS.DASHBOARD_CATEGORY_FILTER, 'Food');
+    sessionMock.setItem(STORAGE_KEYS.DASHBOARD_TAG_FILTER, 'coffee');
+    sessionMock.setItem(STORAGE_KEYS.DASHBOARD_DATE_FILTER, '2026-05-20');
+    NavigationState.restoreDashboardFilter.mockReturnValue({
+      source: 'reports',
+      accountId: 'acc-checking',
+      timePeriod: {
+        type: 'monthly',
+        startDate: '2026-06-01T00:00:00.000Z',
+        endDate: '2026-06-30T23:59:59.999Z',
+        label: 'June 2026',
+      },
+    });
+
+    const state = createDashboardFilterState();
+    const snapshot = state.getSnapshot();
+
+    expect(snapshot.account).toBe('acc-checking');
+    expect(snapshot.category).toBeNull();
+    expect(snapshot.tag).toBeNull();
+    expect(snapshot.date).toBeNull();
+    expect(
+      sessionMock.getItem(STORAGE_KEYS.DASHBOARD_CATEGORY_FILTER)
+    ).toBeNull();
+    expect(sessionMock.getItem(STORAGE_KEYS.DASHBOARD_TAG_FILTER)).toBeNull();
+    expect(sessionMock.getItem(STORAGE_KEYS.DASHBOARD_DATE_FILTER)).toBeNull();
+  });
+
   it('returns false from saveReportsReturnContext when month cannot be parsed', () => {
     const state = createDashboardFilterState();
     state.setMonth('invalid-month');

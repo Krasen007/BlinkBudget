@@ -93,8 +93,10 @@ export const createBulkSelectionController = ({
 
   const handleBulkEdit = () => {
     if (selectedTransactionIds.size === 0) return;
+    // Pass a snapshot so synchronous storage-updated pruning during bulk
+    // updates cannot mutate the Set while BulkEditDialog iterates it.
     BulkEditDialog({
-      selectedIds: selectedTransactionIds,
+      selectedIds: new Set(selectedTransactionIds),
       onClose: appliedAccountId => {
         // If the edit moved transactions to another wallet, follow them so the
         // dashboard switches to the newly selected account.

@@ -72,6 +72,7 @@ vi.mock('../../src/core/router.js', () => ({
 
 vi.mock('../../src/core/navigation-state.js', () => ({
   NavigationState: {
+    saveTimePeriod: vi.fn(),
     restoreTimePeriod: vi.fn(() => null),
     restoreReportsCategoryFilter: vi.fn(() => null),
     clearReportsCategoryFilter: vi.fn(),
@@ -181,6 +182,7 @@ vi.mock('../../src/core/budget-planner.js', () => ({
 }));
 
 import { ReportsView } from '../../src/views/ReportsView.js';
+import { TransactionService } from '../../src/core/transaction-service.js';
 import { TimePeriodSelector } from '../../src/components/TimePeriodSelector.js';
 import { CategorySelector } from '../../src/components/CategorySelector.js';
 import { NavigationState } from '../../src/core/navigation-state.js';
@@ -318,5 +320,46 @@ describe('ReportsView skeleton loading', () => {
       'income'
     );
     expect(NavigationState.clearDashboardTypeFilter).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows empty state visibly on container while keeping previous report content hidden', async () => {
+    const getAllMock = vi.mocked(TransactionService.getAll);
+    getAllMock.mockReturnValue(mockTransactions);
+    const view = ReportsView();
+    document.body.appendChild(view);
+
+    // Flush past both showContentState() and the trailing `isLoading = false`.
+    for (let i = 0; i < 12; i += 1) {
+      await Promise.resolve();
+    }
+
+    const contentEl = view.querySelector('#reports-content');
+    expect(contentEl.style.display).toBe('flex');
+
+    getAllMock.mockReturnValue([]);
+    try {
+      const selectorOptions = vi
+        .mocked(TimePeriodSelector)
+        .mock.calls.at(-1)[0];
+      selectorOptions.onChange({
+        type: 'monthly',
+        startDate: new Date(2026, 0, 1),
+        endDate: new Date(2026, 0, 31, 23, 59, 59, 999),
+        label: 'January 2026',
+      });
+
+      for (let i = 0; i < 6; i += 1) {
+        await Promise.resolve();
+      }
+
+      expect(view.querySelector('.loading-state')).toBeNull();
+      expect(contentEl.style.display).toBe('none');
+      const emptyState = view.querySelector('.empty-state');
+      expect(emptyState).not.toBeNull();
+      expect(emptyState.parentNode).toBe(view);
+      expect(emptyState.style.display).toBe('flex');
+    } finally {
+      getAllMock.mockReturnValue(mockTransactions);
+    }
   });
 });

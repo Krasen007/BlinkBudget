@@ -96,12 +96,20 @@ export const createDashboardFilterState = () => {
       sessionStorage.setItem(STORAGE_KEYS.DASHBOARD_TAG_FILTER, incoming.tag);
       category = null;
       sessionStorage.removeItem(STORAGE_KEYS.DASHBOARD_CATEGORY_FILTER);
+    } else if (incoming.accountType || incoming.accountId) {
+      category = null;
+      tag = null;
+      sessionStorage.removeItem(STORAGE_KEYS.DASHBOARD_CATEGORY_FILTER);
+      sessionStorage.removeItem(STORAGE_KEYS.DASHBOARD_TAG_FILTER);
     }
 
     // Apply time period filter if available.
     // Category/tag drills from a monthly Reports period become a month filter
     // so the Spent-card arrows stay available (same UX as date filtering).
     if (incoming.timePeriod) {
+      // Clear any stale day filter so the destination period isn't narrowed.
+      date = null;
+      sessionStorage.removeItem(STORAGE_KEYS.DASHBOARD_DATE_FILTER);
       const period = incoming.timePeriod;
       const isCategoryOrTagDrill =
         !!incoming.category ||

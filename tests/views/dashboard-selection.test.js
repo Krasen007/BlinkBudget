@@ -1,4 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+
+vi.mock('../../src/components/BulkEditDialog.js', () => ({
+  BulkEditDialog: vi.fn(),
+}));
+
+import { BulkEditDialog } from '../../src/components/BulkEditDialog.js';
 import { CURRENCY_SYMBOL } from '../../src/utils/constants.js';
 import { createBulkSelectionController } from '../../src/views/dashboard/dashboard-selection.js';
 
@@ -9,6 +15,7 @@ describe('createBulkSelectionController', () => {
   let controller;
 
   beforeEach(() => {
+    vi.clearAllMocks();
     content = document.createElement('div');
     visibleTransactions = [
       { id: 'tx-1', amount: 25, type: 'expense' },
@@ -71,5 +78,25 @@ describe('createBulkSelectionController', () => {
 
     expect([...controller.selectedTransactionIds]).toEqual(['tx-2']);
     expect(querySpy).not.toHaveBeenCalled();
+  });
+
+  it('passes a snapshot Set to BulkEditDialog so pruning cannot interrupt moving both transactions', () => {
+    controller.enterSelectionMode('tx-1');
+    controller.toggleSelection('tx-2');
+
+    content.querySelector('.bulk-edit-btn').click();
+
+    expect(BulkEditDialog).toHaveBeenCalledTimes(1);
+    const { selectedIds } = vi.mocked(BulkEditDialog).mock.calls[0][0];
+    expect(selectedIds).not.toBe(controller.selectedTransactionIds);
+
+    const moved = [];
+    selectedIds.forEach(id => {
+      moved.push(id);
+      // Simulate synchronous storage-updated -> pruneSelection after first move
+      controller.pruneSelection(new Set(id === 'tx-1' ? ['tx-2'] : []));
+    });
+
+    expect(moved).toEqual(['tx-1', 'tx-2']);
   });
 });

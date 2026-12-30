@@ -357,7 +357,7 @@ Publish three demos:
 - Spreadsheet vs BlinkBudget
 - Capture → category → plan loop
 
-Measure watch completion and guest-mode session starts.
+Measure watch completion on the platform and link click-throughs via per-creative links; in-app guest-mode session starts cannot be attributed per creative without adding explicit, privacy-preserving opt-in measurement (see [Metrics that matter](#metrics-that-matter)).
 
 ## Week 3: Solution-aware
 
@@ -367,7 +367,7 @@ Publish promise-led videos:
 - "No spreadsheet maintenance"
 - "See the month while you can still change it"
 
-Measure click-through and guest-mode activation (first session started without signup).
+Measure click-through on the platform via per-creative links; guest-mode activation (first session started without signup) requires explicit, privacy-preserving opt-in measurement if you want creative-level attribution (see [Metrics that matter](#metrics-that-matter)).
 
 ## Week 4: Unaware/story
 
@@ -396,9 +396,11 @@ Do not judge every creative by purchases or sign-ups alone. Each awareness level
 
 - **Unaware:** shares, saves, comments, profile visits
 - **Problem-aware:** saves, comments naming the pain, site clicks
-- **Solution-aware:** click-through, guest-mode session starts
-- **Product-aware:** guest session completion, account creation, first expense added
-- **Warm:** return visits, repeat expense logging, retention
+- **Solution-aware:** click-through (platform analytics with per-creative links); guest-mode session starts (only if opt-in measurement is added)
+- **Product-aware:** guest session completion and first expense added (only if opt-in measurement is added); account creation (aggregate Firebase Auth count only — not tied to guest creative source without explicit opt-in attribution)
+- **Warm:** return visits, repeat expense logging, retention (only measurable at creative level if opt-in measurement is added)
+
+**Measurement & privacy note:** BlinkBudget is local-first with no third-party analytics SDK or client-side behavioral tracking. Today, creative-level attribution covers platform-side signals only (watch completion, saves, shares, comments, profile visits, click-throughs via per-creative URLs or UTM links). Because guest data lives strictly in `localStorage`, guest-mode session starts, guest session completion, first expense added, and repeat logging cannot be read or attributed per creative unless you explicitly add a privacy-preserving, opt-in first-party event (e.g. a cookieless event endpoint storing only `{ event, creativeId }`, never financial data) and keep the privacy claim accurate.
 
 The key activation event should be concrete, for example:
 **first expense added in a guest session, no signup required.**

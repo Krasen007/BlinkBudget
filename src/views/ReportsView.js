@@ -197,13 +197,14 @@ export const ReportsView = (params = {}) => {
     if (noDataStateEl && noDataStateEl.parentNode) {
       noDataStateEl.remove();
     }
+    content.style.display = 'none';
     noDataStateEl = createEnhancedEmptyState(scenario, {
       onAction: handleEmptyStateAction,
       showTips: false,
       title,
       message,
     });
-    content.appendChild(noDataStateEl);
+    container.appendChild(noDataStateEl);
     noDataStateEl.style.display = 'flex';
   }
 
@@ -347,8 +348,7 @@ export const ReportsView = (params = {}) => {
    */
   function showLoadingState() {
     content.style.display = 'none';
-    if (noDataStateEl && content.contains(noDataStateEl))
-      content.removeChild(noDataStateEl);
+    if (noDataStateEl && noDataStateEl.parentNode) noDataStateEl.remove();
     if (container.contains(errorState)) container.removeChild(errorState);
     if (!container.contains(loadingState)) {
       container.appendChild(loadingState);

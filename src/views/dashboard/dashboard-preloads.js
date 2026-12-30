@@ -12,6 +12,7 @@ let hasPreloadedReports = false;
 let hasPreloadedFinancialPlanning = false;
 let hasScheduledDashboardPreloads = false;
 let financialPlanningPreloadPromise = null;
+let preloadGeneration = 0;
 
 // Preload reports data in background when user is on dashboard
 const preloadReportsData = () => {
@@ -80,21 +81,26 @@ const preloadFinancialPlanningData = async () => {
     return financialPlanningPreloadPromise;
   }
 
+  const generation = preloadGeneration;
   financialPlanningPreloadPromise = (async () => {
     try {
       // Check if already cached
       const cacheKey = FINANCIAL_PLANNING_CACHE_KEY;
       if (analyticsCache.get(cacheKey)) {
-        hasPreloadedFinancialPlanning = true;
+        if (generation === preloadGeneration) {
+          hasPreloadedFinancialPlanning = true;
+        }
         return;
       }
 
       // Import dynamically to avoid circular dependencies
       const { planningDataManager } =
         await import('../../core/financial-planning/PlanningDataManager.js');
+      if (generation !== preloadGeneration) return;
 
-      // Load and cache planning data
+      // Load and cache planning data unless auth state changed while awaiting.
       const planningData = await planningDataManager.loadData();
+      if (generation !== preloadGeneration) return;
       analyticsCache.set(cacheKey, planningData, 5 * 60 * 1000);
       hasPreloadedFinancialPlanning = true;
     } catch (error) {
@@ -104,7 +110,9 @@ const preloadFinancialPlanningData = async () => {
       );
       // Don't block dashboard if preloading fails
     } finally {
-      financialPlanningPreloadPromise = null;
+      if (generation === preloadGeneration) {
+        financialPlanningPreloadPromise = null;
+      }
     }
   })();
 
@@ -146,6 +154,7 @@ export const scheduleDashboardPreloads = () => {
  */
 export const resetDashboardPreloadsAndCache = () => {
   // Reset preload state so the next authenticated user schedules fresh preloads
+  preloadGeneration += 1;
   hasScheduledDashboardPreloads = false;
   hasPreloadedFinancialPlanning = false;
   financialPlanningPreloadPromise = null;

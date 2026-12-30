@@ -123,6 +123,34 @@ describe('computeDashboardData', () => {
     expect(cash.totalExpense).toBe(0);
   });
 
+  it('does not count internal transfers between accounts of the same filtered type as spending', () => {
+    const cashAccounts = [
+      { id: 'cash-1', name: 'Wallet', type: 'cash' },
+      { id: 'cash-2', name: 'Jar', type: 'cash' },
+    ];
+    const internalTransferOnly = [
+      {
+        id: 'tx-internal',
+        amount: 120,
+        category: 'Transfer',
+        type: 'transfer',
+        accountId: 'cash-1',
+        toAccountId: 'cash-2',
+        timestamp: '2026-06-15T09:00:00.000Z',
+      },
+    ];
+
+    const result = computeDashboardData(
+      internalTransferOnly,
+      cashAccounts,
+      { ...baseFilters, account: 'type:cash' },
+      juneNow
+    );
+
+    expect(result.filteredAvailableBalance).toBe(0);
+    expect(result.totalExpense).toBe(0);
+  });
+
   it('filters by tag include/exclude and custom date range', () => {
     const included = computeDashboardData(
       sampleTransactions,

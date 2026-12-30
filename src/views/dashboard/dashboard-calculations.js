@@ -168,10 +168,11 @@ export const computeDashboardData = (
       if (t.type === 'refund') totalExpense -= t.amount;
     } else {
       const isSource = filterAccountIds.has(t.accountId);
+      const isDest = filterAccountIds.has(t.toAccountId);
       if (t.type === 'expense' && isSource) totalExpense += t.amount;
       if (t.type === 'refund' && isSource) totalExpense -= t.amount;
-      if (t.type === 'transfer') {
-        if (isSource) totalExpense += t.amount;
+      if (t.type === 'transfer' && isSource && !isDest) {
+        totalExpense += t.amount;
       }
     }
   });
