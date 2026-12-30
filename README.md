@@ -49,7 +49,7 @@ yarn run dev   # http://localhost:3000
 ### Transaction Management
 
 - **Multiple transaction types**: Support for Expenses, Income, Transfers, and Refunds, with enhanced validation and error reporting. Typing `-` in the amount field automatically switches to Refund | src/utils/form-utils/type-toggle.js:createTypeToggleGroup() | src/utils/form-utils/validation.js:validateAmount() | src/utils/form-utils/validation.js:validateCategory()
-- **Undo for Deleted Transactions**: Accidentally deleted a transaction? An undo toast appears at the bottom of the screen, giving you a chance to restore it. Works for both single and bulk deletions | src/utils/transaction-undo.js:notifyTransactionDeleted() | src/utils/toast-notifications.js:showUndoToast() | src/views/EditView.js:delete with undo | src/views/DashboardView.js:handleBulkDelete()
+- **Undo for Deleted Transactions**: Accidentally deleted a transaction? An undo toast appears at the bottom of the screen, giving you a chance to restore it. Works for both single and bulk deletions | src/utils/transaction-undo.js:notifyTransactionDeleted() | src/utils/toast-notifications.js:showUndoToast() | src/views/EditView.js:delete with undo | src/views/dashboard/dashboard-selection.js:handleBulkDelete()
 - **Spending spike insights**: Each purchase is now judged against its own category (mean + 1.5σ, minimum 5 expenses), so a €15.83 lunch isn't marked "unusually large" just because the month also has €1.65 bus tickets. Single-purchase categories no longer report "100.0% of category spending."
 - **Category drill-downs**: Clicking a category opens a history strip showing 12-month spending trends. Tapping a month re-filters the transaction list using the same state as the Spent-card arrows. Account filter is honored while period filters are deliberately bypassed.
 - **Save by re-tapping the type**: While editing, clicking the already-selected transaction type saves the transaction once its category (or transfer destination) is chosen, instead of doing nothing | src/components/TransactionForm.js:type toggle click handler | src/components/TransactionForm.js:submitEditForm
@@ -130,7 +130,7 @@ BlinkBudget turns your 3-click data into actionable insights using statistical h
 - **Large Transaction Warnings** - Notifications for purchases outside your normal range, using statistical detection (average plus 1.5x standard deviation) with a minimum of five expenses per category | src/core/analytics/AnomalyService.js:detectSpendingSpikes() | src/core/analytics-engine.js:transaction validation
 - **Enhanced Anomaly Detection** - Improved AnomalyService with better spending pattern analysis and more accurate alerts | src/core/analytics/AnomalyService.js:enhanced detection logic
 - **Unusual Spending Flags in Chart Tooltips** - Hovering a month or a day in the Trend and Timeline charts tells you how many outlier expenses that period contained, instead of a "percentage of total" that means nothing for a time series | src/core/analytics/AnomalyService.js:buildPeriodMarkers() | src/components/financial-planning/TrendBarChartCard.js:TrendBarChartCard() | src/components/financial-planning/TimelineYoYCard.js:TimelineYoYCard()
-- **Dismissed alerts stay dismissed** - Dismissing an anomaly alert now persists across restarts and app updates, stored in localStorage instead of sessionStorage | src/views/DashboardView.js:_loadDismissedAnomalyIds() | src/views/DashboardView.js:_saveDismissedAnomalyId()
+- **Dismissed alerts stay dismissed** - Dismissing an anomaly alert now persists across restarts and app updates, stored in localStorage instead of sessionStorage | src/views/dashboard/dashboard-anomalies.js:loadDismissedAnomalyIds() | src/views/dashboard/dashboard-anomalies.js:saveDismissedAnomalyId()
 
 #### **Personal Finance Metrics**
 
@@ -289,9 +289,9 @@ BlinkBudget delivers exceptional performance with modern web technologies:
 
 #### **Performance Optimization**
 
-- **Instant Loading** - Background data preloading and intelligent caching | src/views/DashboardView.js:preloadReportsData() | src/core/analytics/AnalyticsCache.js:cache management
+- **Instant Loading** - Background data preloading and intelligent caching | src/views/dashboard/dashboard-preloads.js:scheduleDashboardPreloads() | src/core/analytics/AnalyticsCache.js:cache management
 - **5-Minute Cache System** - Fresh data with instant app startup | src/core/analytics/AnalyticsCache.js:setToPersistentStorage() | Cache TTL management
-- **Incremental Rendering** - Progressive content loading for smooth UX | src/views/DashboardView.js:preloadReportsData() | src/components/TransactionList.js:progressive loading
+- **Incremental Rendering** - Progressive content loading for smooth UX | src/views/dashboard/dashboard-preloads.js:scheduleDashboardPreloads() | src/components/TransactionList.js:progressive loading
 - **Background Data Refresh** - Automatic updates without blocking the UI | src/core/sync-service.js:startRealtimeSync() | src/views/DashboardView.js:background refresh
 - **Performance Monitoring** - Built-in performance tracking and optimization | src/core/analytics-engine.js:performance tracking | Performance metrics collection
 - **No Leaked Charts** - Chart instances are destroyed when you switch financial-planning sections or leave the view, so long sessions no longer pile up dead charts in memory | src/components/NetBalanceChart.js:createNetBalanceChart() | src/views/FinancialPlanningView.js:renderSection
