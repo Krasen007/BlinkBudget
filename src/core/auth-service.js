@@ -438,6 +438,15 @@ export const AuthService = {
     void this._resetSession('guest');
   },
 
+  /**
+   * Full guest entry: mark the session, then await the deduplicated session
+   * reset so callers can navigate without flashing the previous user's data.
+   */
+  async enterGuestSession() {
+    this.startGuestSession();
+    await this._resetSession('guest');
+  },
+
   isGuestSession() {
     return localStorage.getItem(GUEST_SESSION_KEY) === 'true';
   },

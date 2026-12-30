@@ -3,6 +3,7 @@
  */
 
 import { Router } from '../core/router.js';
+import { AuthService } from '../core/auth-service.js';
 import { ButtonComponent } from '../components/Button.js';
 import '../styles/hero.css';
 
@@ -35,24 +36,36 @@ const initScrollReveal = (container, observers) => {
   observers.push(observer);
 };
 
-const createGetStartedButton = (extraClass, timers) => {
-  const getStartedBtn = ButtonComponent({
-    text: 'Get Started Free',
+// Guest mode is the primary CTA: the app is free and local-first, so the
+// lowest-friction path is straight into the dashboard. Sign-in stays
+// available as a secondary link for users who want cloud sync.
+const createGuestButton = extraClass => {
+  const guestBtn = ButtonComponent({
+    text: 'Start free — no account needed',
     variant: 'primary',
-    onClick: () => {
-      const instance = getStartedBtn.buttonInstance;
+    onClick: async () => {
+      const instance = guestBtn.buttonInstance;
       if (instance) instance.setLoading(true);
-      const timerId = setTimeout(() => Router.navigate('login'), 300);
-      if (timers) timers.push(timerId);
+      await AuthService.enterGuestSession();
+      Router.navigate('dashboard');
     },
   });
   if (extraClass) {
-    getStartedBtn.classList.add(extraClass);
+    guestBtn.classList.add(extraClass);
   }
-  return getStartedBtn;
+  return guestBtn;
 };
 
-const createHeroSection = timers => {
+const createSignInLink = className => {
+  const link = document.createElement('button');
+  link.type = 'button';
+  link.className = className;
+  link.textContent = 'Have an account? Sign in';
+  link.addEventListener('click', () => Router.navigate('login'));
+  return link;
+};
+
+const createHeroSection = () => {
   const section = document.createElement('section');
   section.className = 'hero-section';
   section.setAttribute('aria-label', 'Hero');
@@ -90,10 +103,10 @@ const createHeroSection = timers => {
   const buttonContainer = document.createElement('div');
   buttonContainer.className = 'hero-button-container';
 
-  const getStartedBtn = createGetStartedButton('hero-button--large', timers);
+  const guestBtn = createGuestButton('hero-button--large');
 
   const learnMoreLink = document.createElement('a');
-  learnMoreLink.className = 'hero-learn-more';
+  learnMoreLink.className = 'landing-text-link';
   learnMoreLink.textContent = 'See how it works';
   learnMoreLink.href = '#preview';
   learnMoreLink.addEventListener('click', e => {
@@ -103,8 +116,9 @@ const createHeroSection = timers => {
       ?.scrollIntoView({ behavior: 'smooth' });
   });
 
-  buttonContainer.appendChild(getStartedBtn);
+  buttonContainer.appendChild(guestBtn);
   buttonContainer.appendChild(learnMoreLink);
+  buttonContainer.appendChild(createSignInLink('landing-text-link'));
 
   heroContent.appendChild(heroIcon);
   heroContent.appendChild(title);
@@ -311,7 +325,7 @@ const createCapabilitiesSection = () => {
   return section;
 };
 
-const createCTASection = timers => {
+const createCTASection = () => {
   const section = document.createElement('section');
   section.className = 'cta-section landing-section';
   section.setAttribute('aria-label', 'Call to Action');
@@ -335,9 +349,10 @@ const createCTASection = timers => {
   const buttonContainer = document.createElement('div');
   buttonContainer.className = 'cta-button-container';
 
-  const ctaBtn = createGetStartedButton('cta-button--large', timers);
+  const ctaBtn = createGuestButton('cta-button--large');
 
   buttonContainer.appendChild(ctaBtn);
+  buttonContainer.appendChild(createSignInLink('landing-text-link'));
 
   content.appendChild(heading);
   content.appendChild(description);
@@ -406,12 +421,11 @@ export const LandingView = () => {
   container.className = 'view-landing';
 
   const observers = [];
-  const timers = [];
 
-  container.appendChild(createHeroSection(timers));
+  container.appendChild(createHeroSection());
   container.appendChild(createPreviewSection());
   container.appendChild(createCapabilitiesSection());
-  container.appendChild(createCTASection(timers));
+  container.appendChild(createCTASection());
   container.appendChild(createFooter());
 
   requestAnimationFrame(() => initScrollReveal(container, observers));
@@ -419,8 +433,6 @@ export const LandingView = () => {
   container.cleanup = () => {
     observers.forEach(obs => obs.disconnect());
     observers.length = 0;
-    timers.forEach(t => clearTimeout(t));
-    timers.length = 0;
   };
 
   return container;

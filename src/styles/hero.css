@@ -90,12 +90,15 @@
   min-width: 220px;
 }
 
-.hero-learn-more {
+.landing-text-link {
   color: var(--color-text-muted);
+  font-family: inherit;
   font-size: 1.125rem;
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
+  background: none;
+  border: none;
   transition: color var(--transition-fast);
   display: flex;
   align-items: center;
@@ -104,11 +107,11 @@
   padding: var(--spacing-xs) var(--spacing-md);
 }
 
-.hero-learn-more:hover {
+.landing-text-link:hover {
   color: var(--color-text-main);
 }
 
-.hero-learn-more:focus-visible {
+.landing-text-link:focus-visible {
   outline: var(--focus-width) solid var(--focus-color);
   outline-offset: var(--focus-offset);
   border-radius: var(--radius-md);
