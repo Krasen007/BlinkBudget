@@ -105,49 +105,28 @@ export const computeDashboardData = (
     dateRange !== null ||
     type !== null;
 
-  // All-time net worth for the "Total Available" card.
-  let allTimeIncome = 0;
-  let allTimeExpense = 0;
+  // Net worth over the already-filtered transactions: expenses subtract,
+  // refunds and income add, transfers move money between the filtered
+  // accounts. All-time and filtered balances are equal because the transaction
+  // set is filtered upstream; both field names are kept for the stats card.
+  let availableBalance = 0;
   validTransactionsForStats.forEach(t => {
     if (!filterAccountIds) {
-      if (t.type === 'income') allTimeIncome += t.amount;
-      if (t.type === 'expense') allTimeExpense += t.amount;
-      if (t.type === 'refund') allTimeExpense -= t.amount;
+      if (t.type === 'income') availableBalance += t.amount;
+      if (t.type === 'expense') availableBalance -= t.amount;
+      if (t.type === 'refund') availableBalance += t.amount;
     } else {
       const isSource = filterAccountIds.has(t.accountId);
       const isDest = filterAccountIds.has(t.toAccountId);
-      if (t.type === 'income' && isSource) allTimeIncome += t.amount;
-      if (t.type === 'expense' && isSource) allTimeExpense += t.amount;
-      if (t.type === 'refund' && isSource) allTimeExpense -= t.amount;
+      if (t.type === 'income' && isSource) availableBalance += t.amount;
+      if (t.type === 'expense' && isSource) availableBalance -= t.amount;
+      if (t.type === 'refund' && isSource) availableBalance += t.amount;
       if (t.type === 'transfer') {
-        if (isSource) allTimeExpense += t.amount;
-        if (isDest) allTimeIncome += t.amount;
+        if (isSource) availableBalance -= t.amount;
+        if (isDest) availableBalance += t.amount;
       }
     }
   });
-  const totalAvailableBalance = allTimeIncome - allTimeExpense;
-
-  // Filtered net worth when any filter is active.
-  let filteredAvailableBalance = totalAvailableBalance;
-  if (hasActiveFilters) {
-    let filteredIncome = 0;
-    let filteredExpense = 0;
-    validTransactionsForStats.forEach(t => {
-      const isSource = !filterAccountIds || filterAccountIds.has(t.accountId);
-      if (t.type === 'income' && isSource) filteredIncome += t.amount;
-      if (t.type === 'expense' && isSource) filteredExpense += t.amount;
-      if (t.type === 'refund' && isSource) filteredExpense -= t.amount;
-      if (t.type === 'transfer') {
-        if (!filterAccountIds || filterAccountIds.has(t.accountId)) {
-          filteredExpense += t.amount;
-        }
-        if (!filterAccountIds || filterAccountIds.has(t.toAccountId)) {
-          filteredIncome += t.amount;
-        }
-      }
-    });
-    filteredAvailableBalance = filteredIncome - filteredExpense;
-  }
 
   // Spent calculation for the selected period (date range or month).
   let periodTransactions;
@@ -168,8 +147,8 @@ export const computeDashboardData = (
       filterMonth = filterDate?.month;
       filterYear = filterDate?.year;
     } else {
-      filterMonth = now.getMonth();
-      filterYear = now.getFullYear();
+      filterMonth = now.getUTCMonth();
+      filterYear = now.getUTCFullYear();
     }
     spentLabel = `${MONTH_NAMES[filterMonth]} Spent`;
     periodTransactions = validTransactionsForStats.filter(t => {
@@ -201,8 +180,8 @@ export const computeDashboardData = (
     transactions,
     visibleTransactionIds: new Set(transactions.map(t => t.id)),
     hasActiveFilters,
-    totalAvailableBalance,
-    filteredAvailableBalance,
+    totalAvailableBalance: availableBalance,
+    filteredAvailableBalance: availableBalance,
     spentLabel,
     totalExpense,
     matchesAccountFilter,

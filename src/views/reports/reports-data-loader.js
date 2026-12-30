@@ -130,18 +130,15 @@ export const loadReportAnalytics = (timePeriod, { analyticsEngine }) => {
   }
 
   try {
-    const insights = analyticsEngine.generateSpendingInsights(
-      transactions,
-      timePeriod
-    );
-    analyticsData.insights = insights;
-
     const predictions = analyticsEngine.predictFutureSpending(transactions, 3);
     if (predictions.hasEnoughData) {
       analyticsData.predictions = predictions;
     }
-  } catch (insightsError) {
-    console.warn('[ReportsView] Failed to generate insights:', insightsError);
+  } catch (predictionsError) {
+    console.warn(
+      '[ReportsView] Failed to generate predictions:',
+      predictionsError
+    );
   }
 
   // Store enriched data in cache so re-visits don't recalculate.

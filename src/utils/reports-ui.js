@@ -198,10 +198,14 @@ export function showBrowserWarning(container, limitedFeatures) {
   const closeBtn = document.createElement('button');
   closeBtn.textContent = '×';
   closeBtn.className = 'reports-warning-close';
-  closeBtn.addEventListener('click', () => warning.remove());
+  closeBtn.addEventListener('click', () => {
+    warning.dataset.dismissed = 'true';
+    warning.remove();
+  });
 
   warning.appendChild(closeBtn);
   container.appendChild(warning);
+  return warning;
 }
 
 /**
@@ -226,7 +230,7 @@ export function showPerformanceWarning(container, processingTime) {
   closeBtn.addEventListener('click', () => warning.remove());
 
   // Insert after header
-  const header = container.querySelector('.reports-header');
+  const header = container.querySelector('.view-header');
   if (header && header.nextSibling) {
     container.insertBefore(warning, header.nextSibling);
   } else {

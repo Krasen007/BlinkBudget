@@ -69,8 +69,12 @@ export const ReportsView = (params = {}) => {
     return container;
   }
 
+  let browserWarningEl = null;
   if (browserSupport.hasLimitedSupport) {
-    showBrowserWarning(container, browserSupport.limitedFeatures);
+    browserWarningEl = showBrowserWarning(
+      container,
+      browserSupport.limitedFeatures
+    );
   }
 
   preloadChartJS().catch(error => {
@@ -116,12 +120,25 @@ export const ReportsView = (params = {}) => {
   const originalOnError = window.onerror;
   const originalOnUnhandledRejection = window.onunhandledrejection;
 
+  // Mount the error state into `target`, clearing any loading indicator. The
+  // global error handler and the render path both need this; without appending
+  // the error state an error caught before it is mounted would fail silently.
+  const mountErrorState = (target, message) => {
+    showErrorState(errorState, message, () => loadReportData());
+    if (container.contains(loadingState)) {
+      container.removeChild(loadingState);
+    }
+    if (!target.contains(errorState)) {
+      target.appendChild(errorState);
+    }
+    errorState.style.display = 'flex';
+  };
+
   const handleGlobalError = (error, context = 'Unknown') => {
     console.error(`[ReportsView] Global error in ${context}:`, error);
-    showErrorState(
-      errorState,
-      'Reports hit an error while loading. Your data is safe. Try again.',
-      () => loadReportData()
+    mountErrorState(
+      container,
+      'Reports hit an error while loading. Your data is safe. Try again.'
     );
   };
 
@@ -244,6 +261,11 @@ export const ReportsView = (params = {}) => {
         container.replaceChildren();
         container.appendChild(buildHeader());
         container.appendChild(content);
+        // The banner must survive the header rebuild; a dismissed banner
+        // stays dismissed.
+        if (browserWarningEl && browserWarningEl.dataset.dismissed !== 'true') {
+          container.prepend(browserWarningEl);
+        }
       }
 
       showLoadingState();
@@ -284,9 +306,7 @@ export const ReportsView = (params = {}) => {
       console.error('Error loading report data:', error);
 
       const userMessage = mapErrorToUserMessage(error);
-      showErrorState(errorState, userMessage, () => loadReportData());
-      if (!container.contains(errorState)) container.appendChild(errorState);
-      errorState.style.display = 'flex';
+      mountErrorState(container, userMessage);
       isLoading = false;
     }
   }
@@ -309,9 +329,7 @@ export const ReportsView = (params = {}) => {
       getTimePeriodSelector: () => timePeriodSelectorComponent,
       trackTimeout,
       showError: message => {
-        showErrorState(errorState, message, () => loadReportData());
-        if (!content.contains(errorState)) content.appendChild(errorState);
-        errorState.style.display = 'flex';
+        mountErrorState(container, message);
       },
       showNoData,
       showContentLoaded: showContentState,
@@ -331,7 +349,7 @@ export const ReportsView = (params = {}) => {
     content.style.display = 'none';
     if (noDataStateEl && content.contains(noDataStateEl))
       content.removeChild(noDataStateEl);
-    if (content.contains(errorState)) content.removeChild(errorState);
+    if (container.contains(errorState)) container.removeChild(errorState);
     if (!container.contains(loadingState)) {
       container.appendChild(loadingState);
     }

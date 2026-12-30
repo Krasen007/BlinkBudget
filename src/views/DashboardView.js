@@ -41,6 +41,21 @@ export const DashboardView = (params = {}) => {
   content.id = 'dashboard-content';
   container.appendChild(content);
 
+  // Run and clear any stored destroy functions (e.g. quick amount presets) so
+  // a re-render doesn't leak the previous window listener and DOM closure.
+  const runCleanupFunctions = () => {
+    if (content && Array.isArray(content._cleanupFunctions)) {
+      content._cleanupFunctions.forEach(fn => {
+        try {
+          if (typeof fn === 'function') fn();
+        } catch (error) {
+          console.error('Failed to run cleanup function:', error);
+        }
+      });
+      content._cleanupFunctions = [];
+    }
+  };
+
   let currentVisibleTransactions = [];
 
   const selection = createBulkSelectionController({
@@ -67,6 +82,7 @@ export const DashboardView = (params = {}) => {
   };
 
   const renderDashboard = () => {
+    runCleanupFunctions();
     // Security: clearing content, no user input involved
     content.innerHTML = '';
     updateTitle();
@@ -255,18 +271,7 @@ export const DashboardView = (params = {}) => {
     window.removeEventListener('auth-state-changed', handleAuthChange);
     window.removeEventListener('anomaly-dismissed', handleAnomalyDismissed);
 
-    // Run any stored destroy functions (e.g. quick amount presets) to
-    // prevent memory leaks when the view is destroyed.
-    if (content && Array.isArray(content._cleanupFunctions)) {
-      content._cleanupFunctions.forEach(fn => {
-        try {
-          if (typeof fn === 'function') fn();
-        } catch (error) {
-          console.error('Failed to run cleanup function:', error);
-        }
-      });
-      content._cleanupFunctions = [];
-    }
+    runCleanupFunctions();
   };
 
   return container;

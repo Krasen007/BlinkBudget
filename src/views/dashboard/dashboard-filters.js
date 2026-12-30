@@ -223,7 +223,7 @@ export const createDashboardFilterState = () => {
             calMonth = { year, month: monthNumber - 1 };
           } else {
             const now = new Date();
-            calMonth = { year: now.getFullYear(), month: now.getMonth() };
+            calMonth = { year: now.getUTCFullYear(), month: now.getUTCMonth() };
           }
           month = createMonthFilter(calMonth.year, calMonth.month);
           sessionStorage.setItem(STORAGE_KEYS.DASHBOARD_MONTH_FILTER, month);
@@ -291,6 +291,7 @@ export const createDashboardFilterState = () => {
       month = null;
       dateRange = null;
       type = null;
+      dashboardFilter = null;
 
       sessionStorage.removeItem(STORAGE_KEYS.DASHBOARD_FILTER);
       sessionStorage.removeItem(STORAGE_KEYS.DASHBOARD_DATE_FILTER);
@@ -329,12 +330,15 @@ export const createDashboardFilterState = () => {
       category = null;
       tag = null;
       month = null;
+      dateRange = null;
       type = null;
+      dashboardFilter = null;
       sessionStorage.removeItem(STORAGE_KEYS.DASHBOARD_FILTER);
       sessionStorage.removeItem(STORAGE_KEYS.DASHBOARD_DATE_FILTER);
       sessionStorage.removeItem(STORAGE_KEYS.DASHBOARD_CATEGORY_FILTER);
       sessionStorage.removeItem(STORAGE_KEYS.DASHBOARD_TAG_FILTER);
       sessionStorage.removeItem(STORAGE_KEYS.DASHBOARD_MONTH_FILTER);
+      sessionStorage.removeItem(STORAGE_KEYS.DASHBOARD_DATE_RANGE_FILTER);
       NavigationState.clearDashboardTypeFilter();
     },
 
