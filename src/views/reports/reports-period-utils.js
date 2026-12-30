@@ -136,10 +136,26 @@ export function getPeriodParamFromTimePeriod(timePeriod) {
         periodStart.getDate() === todayStart.getDate();
       return isToday ? 'today' : null;
     }
-    case 'quarterly':
-      return 'quarter';
-    case 'yearly':
-      return 'year';
+    case 'quarterly': {
+      // Only the current quarter maps to a URL parameter — 'quarter' always
+      // resolves relative to now, so past quarters must fall through to
+      // NavigationState.restoreTimePeriod() like historical months do.
+      const currentStart = new Date(getCurrentQuarterPeriod().startDate);
+      const periodStart = new Date(timePeriod.startDate);
+      const isCurrentQuarter =
+        periodStart.getFullYear() === currentStart.getFullYear() &&
+        Math.floor(periodStart.getMonth() / 3) ===
+          Math.floor(currentStart.getMonth() / 3);
+      return isCurrentQuarter ? 'quarter' : null;
+    }
+    case 'yearly': {
+      // Same rule as quarters: 'year' resolves to the current year, so
+      // historical years rely on the saved absolute period instead.
+      const isCurrentYear =
+        new Date(timePeriod.startDate).getFullYear() ===
+        new Date().getFullYear();
+      return isCurrentYear ? 'year' : null;
+    }
     default:
       return null;
   }

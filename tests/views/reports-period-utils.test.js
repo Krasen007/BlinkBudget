@@ -87,8 +87,31 @@ describe('reports-period-utils', () => {
         startDate: new Date(2026, 5, 14),
       })
     ).toBeNull();
-    expect(getPeriodParamFromTimePeriod({ type: 'quarterly' })).toBe('quarter');
-    expect(getPeriodParamFromTimePeriod({ type: 'yearly' })).toBe('year');
+    // System time is 2026-06-15: Q2 2026 and year 2026 are "current".
+    expect(
+      getPeriodParamFromTimePeriod({
+        type: 'quarterly',
+        startDate: new Date(2026, 3, 1),
+      })
+    ).toBe('quarter');
+    expect(
+      getPeriodParamFromTimePeriod({
+        type: 'quarterly',
+        startDate: new Date(2026, 0, 1),
+      })
+    ).toBeNull();
+    expect(
+      getPeriodParamFromTimePeriod({
+        type: 'yearly',
+        startDate: new Date(2026, 0, 1),
+      })
+    ).toBe('year');
+    expect(
+      getPeriodParamFromTimePeriod({
+        type: 'yearly',
+        startDate: new Date(2025, 0, 1),
+      })
+    ).toBeNull();
     expect(getPeriodParamFromTimePeriod(null)).toBeNull();
   });
 
@@ -114,8 +137,26 @@ describe('reports-period-utils', () => {
       })
     ).toEqual({});
 
-    expect(buildRouteParamsForPeriod({ type: 'yearly' })).toEqual({
-      period: 'year',
-    });
+    expect(
+      buildRouteParamsForPeriod({
+        type: 'yearly',
+        startDate: new Date(2026, 0, 1),
+      })
+    ).toEqual({ period: 'year' });
+
+    // Historical quarters/years carry no URL param so the absolute period
+    // survives via NavigationState instead of resolving to the current one.
+    expect(
+      buildRouteParamsForPeriod({
+        type: 'quarterly',
+        startDate: new Date(2026, 0, 1),
+      })
+    ).toEqual({});
+    expect(
+      buildRouteParamsForPeriod({
+        type: 'yearly',
+        startDate: new Date(2025, 0, 1),
+      })
+    ).toEqual({});
   });
 });
