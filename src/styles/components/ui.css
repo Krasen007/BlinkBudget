@@ -1201,6 +1201,23 @@
   border-top: var(--border-width) solid var(--color-surface-hover);
 }
 
+.transaction-list-sentinel {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: var(--spacing-md) 0;
+  min-height: 2rem;
+}
+
+.transaction-list-sentinel-text {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.transaction-list-load-more {
+  font-size: var(--font-size-sm);
+}
+
 /* Settings Sections */
 .settings-section {
   background: var(--color-surface);

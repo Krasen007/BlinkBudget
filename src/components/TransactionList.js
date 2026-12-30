@@ -30,6 +30,10 @@ export const TransactionList = ({
   currentTagFilter = null,
   onTagClick = () => {},
   onFilterClear = () => {}, // New callback for clearing general filter
+  // Rolling window: when older transactions exist beyond the rendered set
+  hasMoreTransactions = false,
+  hiddenTransactionCount = 0,
+  onLoadMoreTransactions = null,
   // Multi-select support
   selectionMode = false,
   selectedIds = new Set(),
@@ -248,7 +252,58 @@ export const TransactionList = ({
     });
 
     listContainer.appendChild(list);
+
+    if (hasMoreTransactions && onLoadMoreTransactions) {
+      const sentinel = createLoadMoreSentinel({
+        hiddenTransactionCount,
+        onLoadMore: onLoadMoreTransactions,
+      });
+      listContainer.appendChild(sentinel);
+      if (typeof sentinel.cleanup === 'function') {
+        listContainer.cleanup = sentinel.cleanup;
+      }
+    }
   }
 
   return listContainer;
+};
+
+const createLoadMoreSentinel = ({ hiddenTransactionCount, onLoadMore }) => {
+  const sentinel = document.createElement('div');
+  sentinel.className = 'transaction-list-sentinel';
+
+  if (typeof IntersectionObserver === 'function') {
+    const status = document.createElement('span');
+    status.className = 'transaction-list-sentinel-text';
+    status.setAttribute('role', 'status');
+    status.textContent =
+      hiddenTransactionCount > 0
+        ? `${hiddenTransactionCount.toLocaleString()} older transaction${hiddenTransactionCount === 1 ? '' : 's'}`
+        : 'Older transactions';
+    sentinel.appendChild(status);
+
+    // Load once per rendered sentinel; the next render creates a fresh one.
+    let loadRequested = false;
+    const observer = new IntersectionObserver(
+      entries => {
+        if (!loadRequested && entries.some(e => e.isIntersecting)) {
+          loadRequested = true;
+          onLoadMore();
+        }
+      },
+      { rootMargin: '0px 0px 400px 0px' }
+    );
+    observer.observe(sentinel);
+    sentinel.cleanup = () => observer.disconnect();
+  } else {
+    // Fallback for browsers without IntersectionObserver.
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-secondary transaction-list-load-more';
+    button.textContent = 'Load older transactions';
+    button.addEventListener('click', onLoadMore);
+    sentinel.appendChild(button);
+  }
+
+  return sentinel;
 };

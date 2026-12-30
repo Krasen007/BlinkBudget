@@ -1,6 +1,58 @@
 import { resolveAccountIdsForFilter } from '../../utils/account-filter-utils.js';
 import { getCalendarMonth } from './dashboard-filters.js';
 
+export const LIST_WINDOW_DEFAULT_DAYS = 30;
+export const LIST_WINDOW_STEP_DAYS = 30;
+export const LIST_WINDOW_DAY_MS = 24 * 60 * 60 * 1000;
+
+// Newest valid timestamp in a timestamp-desc sorted list. Returns null when
+// every transaction has an unparseable timestamp.
+export const getLatestTransactionTime = transactions => {
+  for (const t of transactions) {
+    const ms = new Date(t.timestamp).getTime();
+    if (!Number.isNaN(ms)) return ms;
+  }
+  return null;
+};
+
+// Rolling time window over an already-filtered, timestamp-desc sorted list.
+// Transactions with unparseable timestamps are always kept visible so the
+// window can never hide data. `anchorMs` is the reference "now" for the
+// window — captured once per filter state so newly arriving transactions
+// don't shift the loaded range.
+export const applyTransactionListWindow = (
+  sortedTransactions,
+  windowDays,
+  anchorMs
+) => {
+  if (
+    !Number.isFinite(windowDays) ||
+    windowDays <= 0 ||
+    sortedTransactions.length === 0
+  ) {
+    return {
+      transactions: sortedTransactions,
+      hasMore: false,
+      hiddenCount: 0,
+      cutoffMs: null,
+    };
+  }
+
+  const anchor = Number.isFinite(anchorMs) ? anchorMs : Date.now();
+  const cutoffMs = anchor - windowDays * LIST_WINDOW_DAY_MS;
+  const visible = sortedTransactions.filter(t => {
+    const ms = new Date(t.timestamp).getTime();
+    return Number.isNaN(ms) || ms >= cutoffMs;
+  });
+
+  return {
+    transactions: visible,
+    hasMore: visible.length < sortedTransactions.length,
+    hiddenCount: sortedTransactions.length - visible.length,
+    cutoffMs,
+  };
+};
+
 const MONTH_NAMES = [
   'January',
   'February',

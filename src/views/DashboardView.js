@@ -8,7 +8,14 @@ import {
   createDashboardFilterState,
   syncAccountSelectOptions,
 } from './dashboard/dashboard-filters.js';
-import { computeDashboardData } from './dashboard/dashboard-calculations.js';
+import {
+  computeDashboardData,
+  applyTransactionListWindow,
+  getLatestTransactionTime,
+  LIST_WINDOW_DEFAULT_DAYS,
+  LIST_WINDOW_STEP_DAYS,
+  LIST_WINDOW_DAY_MS,
+} from './dashboard/dashboard-calculations.js';
 import { createBulkSelectionController } from './dashboard/dashboard-selection.js';
 import {
   createDashboardHeader,
@@ -57,6 +64,11 @@ export const DashboardView = (params = {}) => {
   };
 
   let currentVisibleTransactions = [];
+  let currentFilteredTransactions = [];
+  let listWindowDays = LIST_WINDOW_DEFAULT_DAYS;
+  let listWindowAnchorMs = null;
+  let lastListFilterSignature = null;
+  let lastWindowResult = null;
 
   const selection = createBulkSelectionController({
     content,
@@ -81,6 +93,32 @@ export const DashboardView = (params = {}) => {
     );
   };
 
+  const loadMoreTransactions = () => {
+    if (!lastWindowResult || !lastWindowResult.hasMore) return;
+
+    // Fast-forward through empty 30-day gaps in one step so sparse histories
+    // don't trigger a full re-render per empty chunk.
+    const { cutoffMs } = lastWindowResult;
+    const nextTx = Number.isFinite(cutoffMs)
+      ? currentFilteredTransactions.find(t => {
+          const ms = new Date(t.timestamp).getTime();
+          return !Number.isNaN(ms) && ms < cutoffMs;
+        })
+      : null;
+    if (nextTx) {
+      const needed =
+        Math.ceil(
+          ((listWindowAnchorMs ?? Date.now()) -
+            new Date(nextTx.timestamp).getTime()) /
+            LIST_WINDOW_DAY_MS
+        ) + 1;
+      listWindowDays = Math.max(listWindowDays + LIST_WINDOW_STEP_DAYS, needed);
+    } else {
+      listWindowDays += LIST_WINDOW_STEP_DAYS;
+    }
+    renderDashboard();
+  };
+
   const renderDashboard = () => {
     runCleanupFunctions();
     // Security: clearing content, no user input involved
@@ -96,8 +134,76 @@ export const DashboardView = (params = {}) => {
       currentAccounts,
       snapshot
     );
-    currentVisibleTransactions = data.transactions;
-    selection.pruneSelection(data.visibleTransactionIds);
+    currentFilteredTransactions = data.transactions;
+
+    // Success highlights are for recently saved transactions (subtle green
+    // pulse); anomaly highlights are kept separate so newly logged
+    // transactions don't appear flagged as unusual.
+    const successHighlightIds = [...(getTransactionToHighlight() || [])];
+    if (params.highlightTransactionId) {
+      successHighlightIds.push(params.highlightTransactionId);
+    }
+    const anomalyHighlightIds = getAnomalyHighlightIds(allTransactions);
+
+    // The transaction list shows a rolling window of recent days by default;
+    // explicit day/month/range filters show the whole selected period.
+    const hasTimeFilter = !!(
+      snapshot.month ||
+      snapshot.dateRange ||
+      snapshot.date
+    );
+    const filterSignature = JSON.stringify([
+      snapshot.account,
+      snapshot.date,
+      snapshot.category,
+      snapshot.tag,
+      snapshot.month,
+      snapshot.dateRange
+        ? [
+            snapshot.dateRange.startDate,
+            snapshot.dateRange.endDate,
+            snapshot.dateRange.label,
+            snapshot.dateRange.type,
+          ]
+        : null,
+      snapshot.type,
+    ]);
+    if (filterSignature !== lastListFilterSignature) {
+      lastListFilterSignature = filterSignature;
+      listWindowDays = LIST_WINDOW_DEFAULT_DAYS;
+      listWindowAnchorMs =
+        getLatestTransactionTime(data.transactions) ?? Date.now();
+    }
+
+    // Expand the window so highlighted transactions (e.g. unusual-spending
+    // drill-ins or split copies of old transactions) are actually rendered.
+    if (!hasTimeFilter) {
+      const idsToReveal = new Set(successHighlightIds);
+      for (const tx of data.transactions) {
+        if (!idsToReveal.has(tx.id)) continue;
+        const ms = new Date(tx.timestamp).getTime();
+        if (Number.isNaN(ms)) continue;
+        const needed =
+          Math.ceil((listWindowAnchorMs - ms) / LIST_WINDOW_DAY_MS) + 1;
+        if (needed > listWindowDays) listWindowDays = needed;
+      }
+    }
+
+    const listWindow = hasTimeFilter
+      ? {
+          transactions: data.transactions,
+          hasMore: false,
+          hiddenCount: 0,
+          cutoffMs: null,
+        }
+      : applyTransactionListWindow(
+          data.transactions,
+          listWindowDays,
+          listWindowAnchorMs
+        );
+    lastWindowResult = listWindow;
+    currentVisibleTransactions = listWindow.transactions;
+    selection.pruneSelection(new Set(listWindow.transactions.map(t => t.id)));
 
     content.appendChild(
       buildStatsSection({
@@ -167,20 +273,14 @@ export const DashboardView = (params = {}) => {
     });
     if (historyCard) content.appendChild(historyCard);
 
-    // Success highlights are for recently saved transactions (subtle green
-    // pulse); anomaly highlights are kept separate so newly logged
-    // transactions don't appear flagged as unusual.
-    const successHighlightIds = [...(getTransactionToHighlight() || [])];
-    if (params.highlightTransactionId) {
-      successHighlightIds.push(params.highlightTransactionId);
-    }
-    const highlightTransactionIds = getAnomalyHighlightIds(allTransactions);
-
     const transactionList = TransactionList({
-      transactions: data.transactions,
+      transactions: listWindow.transactions,
+      hasMoreTransactions: listWindow.hasMore,
+      hiddenTransactionCount: listWindow.hiddenCount,
+      onLoadMoreTransactions: listWindow.hasMore ? loadMoreTransactions : null,
       currentAccountFilter: snapshot.account,
       accounts: currentAccounts,
-      highlightTransactionIds,
+      highlightTransactionIds: anomalyHighlightIds,
       successHighlightIds,
       selectionMode: selection.isSelectionMode,
       selectedIds: selection.selectedTransactionIds,
@@ -212,6 +312,10 @@ export const DashboardView = (params = {}) => {
     if (bulkToolbar) content.appendChild(bulkToolbar);
 
     content.appendChild(transactionList);
+    if (typeof transactionList.cleanup === 'function') {
+      if (!content._cleanupFunctions) content._cleanupFunctions = [];
+      content._cleanupFunctions.push(transactionList.cleanup);
+    }
 
     // Scroll to highlighted transaction if provided
     if (params.highlightTransactionId) {

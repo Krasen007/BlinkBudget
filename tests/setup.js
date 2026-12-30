@@ -87,12 +87,16 @@ global.ResizeObserver = class {
   disconnect() {}
 };
 
-// Mock IntersectionObserver
-global.IntersectionObserver = vi.fn().mockImplementation(() => ({
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-}));
+// Mock IntersectionObserver (must be constructable — callers use `new`)
+global.IntersectionObserver = vi.fn().mockImplementation(
+  class IntersectionObserverMock {
+    constructor() {
+      this.observe = vi.fn();
+      this.unobserve = vi.fn();
+      this.disconnect = vi.fn();
+    }
+  }
+);
 
 // Mock crypto.randomUUID
 Object.defineProperty(global, 'crypto', {

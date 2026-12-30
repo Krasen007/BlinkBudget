@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { computeDashboardData } from '../../src/views/dashboard/dashboard-calculations.js';
+import {
+  computeDashboardData,
+  applyTransactionListWindow,
+  getLatestTransactionTime,
+  LIST_WINDOW_DEFAULT_DAYS,
+  LIST_WINDOW_STEP_DAYS,
+  LIST_WINDOW_DAY_MS,
+} from '../../src/views/dashboard/dashboard-calculations.js';
 
 const accounts = [
   { id: 'checking', name: 'Checking', type: 'checking' },
@@ -204,5 +211,93 @@ describe('computeDashboardData', () => {
       juneNow
     );
     expect(invalid.transactions).toEqual([]);
+  });
+});
+
+describe('applyTransactionListWindow', () => {
+  const anchor = new Date('2026-06-20T12:00:00.000Z').getTime();
+  const txDaysAgo = days => ({
+    id: `tx-${days}`,
+    timestamp: new Date(anchor - days * LIST_WINDOW_DAY_MS).toISOString(),
+  });
+  // Timestamp-desc sorted: newest first.
+  const sorted = [0, 10, 35, 40, 70, 100].map(txDaysAgo);
+
+  it('keeps only transactions within the window and reports the hidden count', () => {
+    const result = applyTransactionListWindow(sorted, 30, anchor);
+    expect(result.transactions.map(t => t.id)).toEqual(['tx-0', 'tx-10']);
+    expect(result.hasMore).toBe(true);
+    expect(result.hiddenCount).toBe(4);
+    expect(result.cutoffMs).toBe(anchor - 30 * LIST_WINDOW_DAY_MS);
+  });
+
+  it('expands the window to include older transactions', () => {
+    const result = applyTransactionListWindow(sorted, 45, anchor);
+    expect(result.transactions.map(t => t.id)).toEqual([
+      'tx-0',
+      'tx-10',
+      'tx-35',
+      'tx-40',
+    ]);
+    expect(result.hasMore).toBe(true);
+    expect(result.hiddenCount).toBe(2);
+  });
+
+  it('returns everything when the window covers all transactions', () => {
+    const result = applyTransactionListWindow(sorted, 120, anchor);
+    expect(result.transactions).toHaveLength(6);
+    expect(result.hasMore).toBe(false);
+    expect(result.hiddenCount).toBe(0);
+  });
+
+  it('returns everything for non-positive or invalid window sizes', () => {
+    for (const days of [0, -5, NaN, Infinity]) {
+      const result = applyTransactionListWindow(sorted, days, anchor);
+      expect(result.transactions).toHaveLength(6);
+      expect(result.hasMore).toBe(false);
+    }
+  });
+
+  it('always keeps transactions with unparseable timestamps visible', () => {
+    const withBad = [
+      txDaysAgo(0),
+      { id: 'tx-bad', timestamp: 'not-a-date' },
+      txDaysAgo(200),
+    ];
+    const result = applyTransactionListWindow(withBad, 30, anchor);
+    expect(result.transactions.map(t => t.id)).toEqual(['tx-0', 'tx-bad']);
+    expect(result.hasMore).toBe(true);
+    expect(result.hiddenCount).toBe(1);
+  });
+
+  it('uses the provided anchor instead of the current time', () => {
+    const result = applyTransactionListWindow(sorted, 30, anchor);
+    // tx-35 is 35 days before the anchor, so it stays hidden even though it
+    // may be within 30 days of "now" in real time.
+    expect(result.transactions.some(t => t.id === 'tx-35')).toBe(false);
+  });
+
+  it('exposes the default and step window sizes', () => {
+    expect(LIST_WINDOW_DEFAULT_DAYS).toBe(30);
+    expect(LIST_WINDOW_STEP_DAYS).toBe(30);
+  });
+});
+
+describe('getLatestTransactionTime', () => {
+  it('returns the newest valid timestamp and skips invalid ones', () => {
+    // Input is timestamp-desc sorted, matching computeDashboardData output.
+    const txs = [
+      { id: 'a', timestamp: 'not-a-date' },
+      { id: 'c', timestamp: '2026-06-15T00:00:00.000Z' },
+      { id: 'b', timestamp: '2026-06-10T00:00:00.000Z' },
+    ];
+    expect(getLatestTransactionTime(txs)).toBe(
+      new Date('2026-06-15T00:00:00.000Z').getTime()
+    );
+  });
+
+  it('returns null for empty or fully invalid input', () => {
+    expect(getLatestTransactionTime([])).toBeNull();
+    expect(getLatestTransactionTime([{ timestamp: 'bad' }])).toBeNull();
   });
 });
