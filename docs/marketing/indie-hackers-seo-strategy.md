@@ -1,5 +1,7 @@
 # Indie Hackers SEO Strategy for BlinkBudget
 
+> **Reality check (December 2026, v1.55):** BlinkBudget is free and open source with **no paid plans or premium tiers** — the revenue/premium-feature content below is a hypothetical scenario, not current fact. All user counts, revenue, and retention numbers in post templates are placeholders: replace with real analytics before publishing. Live URL: https://blinkbudget.netlify.app.
+
 ## 🎯 Platform Overview
 
 **Domain Authority**: DR 88  
@@ -148,6 +150,8 @@
 **Key Lesson**: Privacy can be a powerful marketing advantage, not just a technical requirement.
 
 ## 💰 First Revenue Strategy
+
+> NOTE: BlinkBudget currently has **no paid plans** — everything is free. The pricing below is a hypothetical template for a future monetization discussion, not a launched feature. Do not present it as fact.
 
 ### Premium Features Launched
 
@@ -528,7 +532,7 @@ _What's your app's 3-click revolution?_
 # Help Me Decide: Should BlinkBudget Build Native Apps?
 
 ## 🎯 Current Situation
-**BlinkBudget**: 10,000+ users, PWA-only, 98% retention rate
+**BlinkBudget**: [real user count] users, PWA-only + Android TWA, [real retention]
 **User Feedback**: "Love the app, but wish it was native"
 **Technical Challenge**: PWA works well but users expect native
 
@@ -630,12 +634,14 @@ _What's your app's 3-click revolution?_
 ## 💰 Business Impact Analysis
 
 ### Revenue Projections
-**Current**: $127 MRR (PWA only)
-**With Native Apps**: $500-1,000 MRR (app store distribution)
+> NOTE: BlinkBudget has no revenue today (free, open source, no paid plans). These figures are illustrative only — replace with real numbers or reframe as a "what if we monetized" thought experiment.
+
+**Current**: $0 MRR (free, open source)
+**Hypothetical**: [model only if monetization is actually planned]
 
 ### User Acquisition
-**Current**: 500 new users/month (organic)
-**With Native Apps**: 2,000+ new users/month (app store)
+**Current**: [real number] new users/month
+**Hypothetical**: [estimate if native apps launched]
 
 ### Competitive Advantage
 **Current**: Fastest web-based budgeting

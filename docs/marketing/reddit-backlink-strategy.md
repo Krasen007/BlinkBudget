@@ -1,5 +1,7 @@
 # Reddit Backlink Strategy for BlinkBudget
 
+> **Reality check (December 2026, v1.55):** Live URL is https://blinkbudget.netlify.app. Warning: adding widget links to subreddits you do not own/moderate violates Reddit's self-promotion rules and gets accounts banned — pursue this only for communities you genuinely run, and expect most finance subs to remove drive-by links.
+
 ## 🎯 DR 95 Backlink Implementation
 
 **Target**: Reddit (DR 95) - High-authority dofollow backlinks  
@@ -16,7 +18,7 @@
 
 - **Purpose**: Official community for BlinkBudget users
 - **Description**: "The fastest way to track expenses. Log purchases in 3 clicks with our free budget app. Share tips, success stories, and get support."
-- **Widget Link**: "BlinkBudget - 3-Click Expense Tracking" → https://blinkbudget.app
+- **Widget Link**: "BlinkBudget - 3-Click Expense Tracking" → https://blinkbudget.netlify.app
 
 **Secondary Subreddits**:
 
@@ -32,13 +34,13 @@
 ```
 Widget Name: BlinkBudget - 3-Click Budgeting
 Text Content: Track expenses faster than any other app. Free, privacy-first, works offline.
-Link: https://blinkbudget.app
+Link: https://blinkbudget.netlify.app
 ```
 
 **Widget HTML** (for text widget):
 
 ```html
-<a href="https://blinkbudget.app" target="_blank" rel="noopener">
+<a href="https://blinkbudget.netlify.app" target="_blank" rel="noopener">
   <strong>BlinkBudget - 3-Click Budgeting</strong><br />
   <em>Track expenses in 3 clicks. Free, privacy-first, works offline.</em>
 </a>

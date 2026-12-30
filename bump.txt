@@ -11,15 +11,14 @@ update the changelog.txt file itself.
 
 5. Update @readme.md with the new features from the changelog.txt, in the readme do not add a what's new section, just update the readme itself to contain the features
 
-6. WAIT for commit bump with message "bump version %VERSION%"
+6. Read @netlify-free.txt and report the remaining credit balance and expiry date. If the balance is low (under 50 credits), warn before proceeding — production deploys consume credits. If there is enough credits then lower the value x of / 300 credits remaining with 15 - e.g. 160.4 / 300 credits remaining to 145.4 / 300 credits remaining.
 
-7. WAIT for confirmation before you push all changes to remote repository
+7. WAIT for commit bump with message "bump version %VERSION%"
+
+8. WAIT for confirmation before you push all changes to remote repository
 
 Deffer and ignore the below:
 Update @gradle.properties with the new version
 org.gradle.jvmargs=-Xmx1024m -Xms512m
 
 #18171F
-
-178.7 / 300 credits remaining
-Expires October 19, 2026

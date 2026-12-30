@@ -1,5 +1,7 @@
 # Multi-Platform SEO Strategy for BlinkBudget
 
+> **Reality check (December 2026, v1.55):** BlinkBudget is live, free, and open source at https://blinkbudget.netlify.app — no paid plans. Headline examples like "How we got 10K users without ads" are placeholders; substitute real numbers. Follow each platform's self-promotion rules.
+
 ## 🎯 High-Authority Backlink Sources
 
 ### 1. Quora (DR 89)

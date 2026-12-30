@@ -1,5 +1,7 @@
 # Medium SEO Strategy for BlinkBudget
 
+> **Reality check (December 2026, v1.55):** Live URL is https://blinkbudget.netlify.app (no custom domain yet). User stories, savings figures, and metrics inside the article templates below are illustrative placeholders — replace with real, verifiable stories before publishing; fabricated testimonials damage credibility on Medium.
+
 ## 🎯 Platform Overview
 
 **Domain Authority**: DR 95  
@@ -177,14 +179,18 @@ Over 30 days, here's what happened:
 
 Speed isn't just a convenience - it's the difference between budgeting that works and budgeting that fails.
 
-**Try BlinkBudget**: [blinkbudget.app](https://blinkbudget.app) - It's free, private, and actually works because it's fast enough to use consistently.
+**Try BlinkBudget**: [blinkbudget.netlify.app](https://blinkbudget.netlify.app) - It's free, private, and actually works because it's fast enough to use consistently.
 
 ---
 
 _Data from 30-day testing period, January 2026. All apps tested under identical conditions._
+
+> ⚠️ FABRICATED DATA — the compliance rates, time savings, and dollar figures above are invented placeholders. Either run a real test and publish real numbers, or rewrite as clearly-labeled opinion/estimates. Publishing invented "data" on Medium damages credibility.
 ```
 
 ### Template 2: Personal Story + Data
+
+> ⚠️ This is a fictional narrative template. Rewrite with a real user's story (with permission) or clearly frame it as a hypothetical/ composite example — Medium readers and the founder's own credibility depend on it.
 
 **Title**: "How I Went From Budgeting Failure to Financial Freedom in 90 Days"
 
@@ -324,7 +330,7 @@ Want to transform your finances like I did?
 
 ## The Tools That Made It Possible
 
-**Primary Tool**: [BlinkBudget](https://blinkbudget.app) - Free, 3-click expense tracking
+**Primary Tool**: [BlinkBudget](https://blinkbudget.netlify.app) - Free, 3-click expense tracking
 **Secondary Tool**: Simple spreadsheet for monthly reviews
 **Mindset Tool**: Progress over perfection
 
@@ -334,7 +340,7 @@ Budgeting doesn't have to be complicated. It just has to be fast enough that you
 
 **My 90-day transformation wasn't about willpower - it was about removing friction.**
 
-**Start your 90-day challenge**: [blinkbudget.app](https://blinkbudget.app)
+**Start your 90-day challenge**: [blinkbudget.netlify.app](https://blinkbudget.netlify.app)
 
 ---
 
@@ -449,7 +455,7 @@ If budgeting takes more than 10 seconds per expense, you won't do it consistentl
 - **Works offline**: Track expenses anywhere
 - **Simple interface**: No learning curve
 
-**Get started**: [blinkbudget.app](https://blinkbudget.app)
+**Get started**: [blinkbudget.netlify.app](https://blinkbudget.netlify.app)
 
 ### Optional Tools
 
@@ -521,6 +527,8 @@ If budgeting takes more than 10 seconds per expense, you won't do it consistentl
 
 **Real results from beginners**:
 
+> ⚠️ These named testimonials are invented placeholders — replace with real user stories (with permission) or remove the section.
+
 - **Sarah, 22**: Saved $200 in first month by cutting coffee purchases
 - **Mike, 35**: Found $150/month in forgotten subscriptions
 - **Lisa, 28**: Reduced dining out by 40%, saved $300/month
@@ -531,7 +539,7 @@ Budgeting doesn't have to be complicated. It just has to be fast enough that you
 
 **The 3-click method removes friction, builds habits, and delivers results.**
 
-**Start your journey**: [blinkbudget.app](https://blinkbudget.app)
+**Start your journey**: [blinkbudget.netlify.app](https://blinkbudget.netlify.app)
 
 ---
 

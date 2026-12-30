@@ -1,8 +1,10 @@
 # Reddit Content Calendar for BlinkBudget
 
+> **Reality check (December 2026, v1.55):** BlinkBudget is free and open source — there is no premium tier, so posts offering "premium features" or "lifetime premium" giveaways (see flagged entries) cannot be published as written. Replace with real community rewards or remove.
+
 ## 📅 30-Day Launch Content Strategy
 
-**Goal**: Build r/BlinkBudget community and drive traffic to BlinkBudget.app  
+**Goal**: Build r/BlinkBudget community and drive traffic to blinkbudget.netlify.app  
 **Strategy**: Provide value first, promote second  
 **Tone**: Helpful, educational, community-focused
 
@@ -82,7 +84,7 @@ Today's challenge: Time your current expense tracking app!
 - Mint: ~15 seconds (8+ clicks)
 - YNAB: ~20 seconds (10+ clicks)
 
-I'll personally gift our premium features (when they launch) to anyone who can beat our 3-click time!
+I'll personally thank (and feature) anyone who can beat our 3-click time!
 
 Ready, set, GO!
 ```
@@ -193,7 +195,7 @@ Amazing first week, everyone! Here's what we discovered:
 - Average improvement: 70% faster with 3-click method
 
 💡 **Best Tips Shared**:
-- "Set a daily reminder to track expenses immediately" - u/FrugalMaster
+- "Set a daily reminder to track expenses immediately" - [real community member]
 - "Use categories that make sense for YOUR life" - u/BudgetNinja
 - "Start with just tracking, don't judge yourself" - u/MindfulSpender
 
@@ -337,7 +339,7 @@ I'll share mine:
 - Monthly budget: $3,500
 - Unique method: "Future self" category - 10% of income goes to future me
 
-Best/most inspiring setup gets a premium feature lifetime pass when we launch!
+Best/most inspiring setup gets a shout-out next week — and your idea may shape the roadmap!
 
 Remember to blur any sensitive information before sharing screenshots.
 ```
@@ -369,54 +371,49 @@ P.S. I'm not here to sell anything - just to share what I've learned from helpin
 
 ## 🔥 Week 4: Conversion & Growth
 
-### Day 22: Exclusive Offer
+### Day 22: Community Thank-You
 
-**Post Title**: "Free lifetime premium for r/BlinkBudget members (first 100 people)"
+> NOTE: BlinkBudget has no premium tier — everything is already free. Do not run a "premium giveaway" post. This slot works better as a genuine thank-you or roadmap-vote post.
+
+**Post Title**: "r/BlinkBudget month one — thank you, and help us pick what to build next"
 
 **Content**:
 
 ```
-🎉 EXCLUSIVE: First 100 r/BlinkBudget members get FREE lifetime premium!
+One month in and this community is already more active than I expected. Thank you all. 🙏
 
-What you'll get:
-- Advanced analytics and insights
-- Custom categories and tags
-- Export to Excel/CSV
-- Priority support
-- Early access to new features
+Since BlinkBudget is free and open source (GPL-3.0), there's no premium tier to give away — but I can offer something better: your votes decide the roadmap.
 
-Normally: $9.99/month
-Today: FREE (for life)
+Top requests so far:
+- [Feature A] — [X] votes
+- [Feature B] — [X] votes
+- [Feature C] — [X] votes
 
-How to claim:
-1. Go to [blinkbudget.app](https://blinkbudget.app)
-2. Create your free account
-3. Comment "I'm in!" below
-4. I'll upgrade your account manually
+Comment your #1 request below. The top-voted item gets prioritized.
 
-Why are we doing this? Because this community has been amazing, and we want to thank our early supporters.
+Also: if you've been using BlinkBudget, tell us your story — what made you stick with it (or what made you quit)? That feedback shapes everything.
 
-Once we hit 100 claims, this offer disappears forever.
-
-Ready to transform your expense tracking?
+Try it free, no account needed: [blinkbudget.netlify.app](https://blinkbudget.netlify.app)
 ```
 
 ### Day 25: Success Story Showcase
 
-**Post Title**: "How u/FrugalMaster saved $500 in their first month with BlinkBudget"
+**Post Title**: "Member spotlight: [real username]'s first-month results with BlinkBudget"
 
 **Content**:
 
 ```
 Real results from our community! 🌟
 
-Meet u/FrugalMaster - one of our earliest users who's killing it:
+> TEMPLATE — replace every number and quote below with a real member's story (with their permission). Never publish invented testimonials.
+
+Meet u/[username] - one of our members who's killing it:
 
 💰 **Results**:
-- Saved $523 in first month
-- Reduced dining out by 40%
-- Identified $87/month in forgotten subscriptions
-- Built emergency fund of $1,000
+- Saved $[X] in first month
+- Reduced [category] spending by [X]%
+- Identified $[X]/month in forgotten subscriptions
+- Built emergency fund of $[X]
 
 🔧 **How they did it**:
 - Used BlinkBudget for every expense (3-click habit)
@@ -425,7 +422,7 @@ Meet u/FrugalMaster - one of our earliest users who's killing it:
 - Used our insights to find patterns
 
 💡 **Their advice**:
-"The key was making it so easy I couldn't say no. 3 clicks means I never skip logging expenses. Seeing the patterns was eye-opening."
+"[Real quote from the member]"
 
 Want to be our next success story? Start tracking today and share your results!
 ```
@@ -437,31 +434,24 @@ Want to be our next success story? Start tracking today and share your results!
 **Content**:
 
 ```
+> TEMPLATE — fill in real numbers from Reddit analytics and GitHub before posting. Never invent community stats.
+
 Wow! What an incredible first month. Here's what we built together:
 
 📊 **Community Growth**:
-- 1,247 members (and growing!)
-- 15,678 upvotes on posts
-- 3,421 comments and discussions
-- Members from 47 countries
+- [X] members (and growing!)
+- [X] upvotes on posts
+- [X] comments and discussions
 
-💰 **Real Impact**:
-- $12,450 saved by community members (that we know of)
-- 234 people quit expensive budgeting apps
-- 89 people built their first emergency fund
-- 156 people identified forgotten subscriptions
+💰 **Real Impact** (only include what members have actually shared):
+- [Real stories/numbers — e.g. "u/name saved $X" with permission]
+- [X] people tried BlinkBudget this month
 
 🚀 **Product Improvements**:
-- Added 5 new features based on your feedback
-- Improved speed by 15% (now under 3 seconds!)
-- Fixed 23 bugs you reported
-- Launched mobile PWA
+- [Real shipped features/fixes from changelog.txt this month]
 
 🎯 **Next Month**:
-- Expert AMAs with financial advisors
-- Budgeting challenges with prizes
-- Advanced analytics launch
-- Native apps announcement
+- [Real planned work — check changelog.txt / GitHub issues]
 
 Thank you for being part of this journey. Together, we're making budgeting accessible for everyone.
 
@@ -493,7 +483,7 @@ const postMetrics = {
 
 - **Upvote Rate**: 10%+ of community size
 - **Comment Rate**: 5%+ of community size
-- **Click-through**: 3%+ to blinkbudget.app
+- **Click-through**: 3%+ to blinkbudget.netlify.app
 - **New Users**: 5+ per post
 - **Sentiment**: 80%+ positive
 

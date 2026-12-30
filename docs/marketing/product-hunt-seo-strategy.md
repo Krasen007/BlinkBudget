@@ -1,5 +1,7 @@
 # Product Hunt SEO Strategy for BlinkBudget
 
+> **Reality check (December 2026, v1.55):** BlinkBudget is already launched and free/open source at https://blinkbudget.netlify.app — there is no "launch" pending and no premium tier. The launch copy below contains invented stats (10,000+ users, 98% retention, $200 savings); replace every number with real analytics or remove the claim before posting — Product Hunt audiences punish fabricated metrics.
+
 ## 🎯 Platform Overview
 
 **Domain Authority**: DR 92  
@@ -72,15 +74,14 @@ Most budgeting apps fail because they're too slow. If logging an expense takes m
 • Freelancers tracking business expenses
 • Anyone who wants to understand their spending
 
-💰 Real Results:
-• 98% user compliance rate (vs 45% industry average)
-• Average user saves $200+ in first month
-• 10,000+ users across 47 countries
+💰 Why it's different:
+• 3 clicks to log an expense — the core flow is filmable in 5 seconds
+• Free and open source (GPL-3.0), no premium paywalls
+• Local-first: your data stays in your browser; optional sign-in for sync
+• Works offline as an installable PWA, plus an Android app
 
 🚀 What's Next:
-• Native iOS/Android apps (Q2 2026)
-• Advanced AI insights (Q3 2026)
-• Bank integration (Q4 2026)
+• [Replace with real roadmap items — e.g. bank import, multi-currency — only if actually planned]
 
 Try BlinkBudget free - no credit card required.
 ```
@@ -110,10 +111,7 @@ Our solution: 3-click expense tracking. So fast you'll actually use it.
 • Works offline (track anywhere)
 • Completely free (no premium paywalls)
 
-We've been beta testing for 6 months with 10,000+ users:
-• 98% stick with it (vs 45% industry average)
-• Average user saves $200+ in first month
-• Used in 47 countries
+[Replace with real traction — e.g. "X users", real retention, real stories. Do not publish invented numbers.]
 
 I'm here all day to answer questions about:
 • Why speed matters in budgeting
@@ -121,7 +119,7 @@ I'm here all day to answer questions about:
 • Our privacy-first approach
 • The technology behind the app
 
-Try it free: blinkbudget.app
+Try it free: blinkbudget.netlify.app
 
 Happy to answer any questions! 🚀
 ```
@@ -149,11 +147,11 @@ What is BlinkBudget?
 - 3-click expense tracking (fastest in the world)
 - Privacy-first approach (no data selling)
 - Works offline and completely free
-- 10,000+ beta users, 98% retention rate
+- [Real user count or beta story — replace placeholder]
 
 Why it might interest your audience:
 - Solves a real problem (80% of people quit budgeting)
-- Unique 3-click technology (patent-pending)
+- Unique 3-click workflow (simple, verifiable — film it)
 - Privacy-focused (timely with data concerns)
 - Great for remote workers/freelancers
 

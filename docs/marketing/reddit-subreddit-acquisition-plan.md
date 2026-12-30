@@ -1,5 +1,7 @@
 # Reddit Subreddit Acquisition Plan for BlinkBudget
 
+> **Reality check (December 2026, v1.55):** "Acquiring" existing subreddits is not possible — Reddit does not transfer community ownership, and approaching mods with link-exchange/widget deals reads as spam and risks bans. Reframe this as _building_ r/BlinkBudget and earning presence in existing finance subs through genuine participation. Live URL: https://blinkbudget.netlify.app.
+
 ## 🎯 Strategic Acquisition Strategy
 
 **Goal**: Acquire existing finance-related subreddits to leverage their authority and member base  
@@ -212,7 +214,9 @@ u/[YourUsername]
     Track expenses faster than any other app. Free, privacy-first, works
     offline.
   </p>
-  <a href="https://blinkbudget.app" target="_blank">Try BlinkBudget Free</a>
+  <a href="https://blinkbudget.netlify.app" target="_blank"
+    >Try BlinkBudget Free</a
+  >
 </div>
 ```
 

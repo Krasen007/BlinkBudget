@@ -1,0 +1,37 @@
+Credit balance
+Credits are spent in order of expiration, soonest first. Credit consumption may take a few minutes to be reflected.
+164.2 / 300 credits remaining
+Expires January 19, 2027
+
+Free plan credits · Granted December 19, 2026
+
+Credit usage breakdown
+Your current credit usage for this billing period. Credit consumption may take a few minutes to appear.
+Production deploys 
+9 deploys
+
+135 credits
+
+AI inference
+AI inference credits consumed by Agent Runners and the AI Gateway
+
+0 credits
+
+Web requests 
+1,985 web requests
+
+0.4 credits
+
+Compute
+Compute credits consumed by your sites and databases
+
+0 credits
+
+Bandwidth
+Bandwidth credits consumed by your sites and databases
+
+0.4 credits
+
+Total credits consumed
+
+135.8 credits

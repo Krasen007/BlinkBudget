@@ -1,5 +1,7 @@
 # Comprehensive SEO Master Plan for BlinkBudget
 
+> **Reality check (December 2026, v1.55):** BlinkBudget is live, free, and open source (GPL-3.0) at https://blinkbudget.netlify.app — there are no paid plans or premium tiers, and no custom domain yet. All user counts, revenue, and retention numbers in templates below are placeholders: replace with real analytics before publishing. DR figures refer to the third-party platforms, not BlinkBudget. Backlink acquisition should follow each platform's rules — several tactics described (widget links on subreddits you don't own, buying links) violate Reddit/Quora/Medium terms and risk penalties.
+
 ## 🎯 Executive Summary
 
 **Objective**: Increase BlinkBudget's Domain Authority from 0-10 to DR 40+ within 12 months  

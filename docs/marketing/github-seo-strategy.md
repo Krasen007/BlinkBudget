@@ -1,5 +1,7 @@
 # GitHub SEO Strategy for BlinkBudget
 
+> **Status check (December 2026, v1.55):** This is a proposal, not a description of current state. Today the only repository is `github.com/Krasen007/BlinkBudget` (GPL-3.0, yarn + Vite, vanilla JS — no npm package, no `blinkbudget` org, no secondary repos, no `blinkbudget.app` domain; the live site is `https://blinkbudget.netlify.app`). Treat `github.com/blinkbudget/*` names below as placeholders to be created; when writing real READMEs/badges, use `Krasen007/BlinkBudget`. Claims like "10,000+ users" and benchmark numbers in the templates are aspirational placeholders — verify or remove before publishing.
+
 ## 🎯 Platform Overview
 
 **Domain Authority**: DR 96  
@@ -48,7 +50,7 @@ blinkbudget/
 ├── examples/ (usage examples)
 ├── tests/ (test suite)
 ├── CONTRIBUTING.md (contribution guidelines)
-└── LICENSE.md (MIT License)
+└── LICENSE (GPL-3.0)
 ```
 
 **README.md Template**:
@@ -214,11 +216,12 @@ We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md).
 ### Development Setup
 
 ```bash
-git clone https://github.com/blinkbudget/core.git
-cd core
-npm install
-npm test
-npm run dev
+# Actual repo today: github.com/Krasen007/BlinkBudget
+git clone https://github.com/Krasen007/BlinkBudget.git
+cd BlinkBudget
+yarn install
+yarn test
+yarn run dev
 ```
 
 ### Contribution Areas
@@ -231,21 +234,21 @@ npm run dev
 
 ## 📄 License
 
-MIT License - see [LICENSE](LICENSE.md) for details.
+GPL-3.0 License - see [LICENSE](../LICENSE) for details.
 
 ## 🔗 Links
 
-- **Website**: [blinkbudget.app](https://blinkbudget.app)
-- **Documentation**: [docs.blinkbudget.app](https://docs.blinkbudget.app)
-- **Community**: [github.com/blinkbudget/discussions](https://github.com/blinkbudget/discussions)
-- **Issues**: [github.com/blinkbudget/core/issues](https://github.com/blinkbudget/core/issues)
+- **Website**: [blinkbudget.netlify.app](https://blinkbudget.netlify.app)
+- **Documentation**: [docs/](../docs) in the repository
+- **Community**: [github.com/Krasen007/BlinkBudget/discussions](https://github.com/Krasen007/BlinkBudget/discussions)
+- **Issues**: [github.com/Krasen007/BlinkBudget/issues](https://github.com/Krasen007/BlinkBudget/issues)
 
 ## 📊 Stats
 
-![GitHub stars](https://img.shields.io/github/stars/blinkbudget/core)
-![GitHub forks](https://img.shields.io/github/forks/blinkbudget/core)
-![GitHub issues](https://img.shields.io/github/issues/blinkbudget/core)
-![GitHub license](https://img.shields.io/github/license/blinkbudget/core)
+![GitHub stars](https://img.shields.io/github/stars/Krasen007/BlinkBudget)
+![GitHub forks](https://img.shields.io/github/forks/Krasen007/BlinkBudget)
+![GitHub issues](https://img.shields.io/github/issues/Krasen007/BlinkBudget)
+![GitHub license](https://img.shields.io/github/license/Krasen007/BlinkBudget)
 
 ---
 
@@ -382,15 +385,14 @@ _3-Click Budgeting: So fast you'll actually use it._
 We believe expense tracking should be so fast you don't even think about it.
 
 ## 🛠️ What We Build
-- **BlinkBudget App**: [blinkbudget.app](https://blinkbudget.app) - Free, fast, private
+- **BlinkBudget App**: [blinkbudget.netlify.app](https://blinkbudget.netlify.app) - Free, fast, private, open source
 - **BlinkBudget Core**: Open source expense tracking library
 - **Financial Tools**: Templates, calculators, and resources
 
 ## 📊 Our Impact
-- ⚡ 3-click expense tracking (fastest in the world)
-- 🔒 Privacy-first approach (no data selling)
-- 📱 10,000+ users and growing
-- 🌍 Used in 47 countries
+- ⚡ 3-click expense tracking
+- 🔒 Privacy-first, local-first approach (no data selling)
+- 🌍 Free and open source (GPL-3.0)
 
 ## 🔧 Technologies
 - **Frontend**: Vanilla JavaScript, CSS, PWA
@@ -402,25 +404,22 @@ We believe expense tracking should be so fast you don't even think about it.
 We believe in building in public. Our core components are open source.
 
 **Key Repositories**:
-- [blinkbudget/core](https://github.com/blinkbudget/core) - Expense tracking library
-- [blinkbudget/templates](https://github.com/blinkbudget/templates) - Free budgeting templates
-- [blinkbudget/calculators](https://github.com/blinkbudget/calculators) - Financial calculators
+- [Krasen007/BlinkBudget](https://github.com/Krasen007/BlinkBudget) - The app (GPL-3.0)
+<!-- Add secondary repos here if/when the org repos above are created -->
 
 ## 📈 Stats
-![GitHub followers](https://img.shields.io/github/followers/blinkbudget)
-![GitHub stars](https://img.shields.io/github/stars/blinkbudget/core)
-![Repository count](https://img.shields.io/github/repo-count/blinkbudget)
+![GitHub followers](https://img.shields.io/github/followers/Krasen007)
+![GitHub stars](https://img.shields.io/github/stars/Krasen007/BlinkBudget)
 
 ## 🔗 Links
-- **Website**: [blinkbudget.app](https://blinkbudget.app)
-- **Documentation**: [docs.blinkbudget.app](https://docs.blinkbudget.app)
-- **Community**: [github.com/blinkbudget/discussions](https://github.com/blinkbudget/discussions)
-- **Twitter**: [@BlinkBudget](https://twitter.com/BlinkBudget)
+- **Website**: [blinkbudget.netlify.app](https://blinkbudget.netlify.app)
+- **Documentation**: [docs/](https://github.com/Krasen007/BlinkBudget/tree/main/docs) in the repo
+- **Community**: [github.com/Krasen007/BlinkBudget/discussions](https://github.com/Krasen007/BlinkBudget/discussions)
+<!-- Add real social links here if they exist -->
 
 ## 💬 Get in Touch
-- **Issues**: [github.com/blinkbudget/core/issues](https://github.com/blinkbudget/core/issues)
-- **Discussions**: [github.com/blinkbudget/discussions](https://github.com/blinkbudget/discussions)
-- **Email**: [hello@blinkbudget.app](mailto:hello@blinkbudget.app)
+- **Issues**: [github.com/Krasen007/BlinkBudget/issues](https://github.com/Krasen007/BlinkBudget/issues)
+- **Discussions**: [github.com/Krasen007/BlinkBudget/discussions](https://github.com/Krasen007/BlinkBudget/discussions)
 
 ---
 

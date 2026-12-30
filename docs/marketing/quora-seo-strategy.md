@@ -1,5 +1,7 @@
 # Quora SEO Strategy for BlinkBudget
 
+> **Reality check (December 2026, v1.55):** Live URL is https://blinkbudget.netlify.app. Quora heavily penalizes undisclosed self-promotion and fabricated anecdotes — disclose affiliation (the draft does) and use only real user stories/metrics.
+
 ## 🎯 Platform Overview
 
 **Domain Authority**: DR 89  
@@ -89,7 +91,7 @@ After testing 20+ budgeting apps extensively, here's what I found:
    - Privacy-first (data stays on your device)
    - Works offline
    - Clean, simple interface
-   - Website: blinkbudget.app
+   - Website: blinkbudget.netlify.app
 
 2. [App 2] - Best for [specific feature]
    - Key features
@@ -158,7 +160,7 @@ That's it. You're budgeting.
 The goal isn't to restrict your life - it's to understand where your money goes so you can make intentional choices.
 
 **Tools I Recommend**:
-- **Tracking**: BlinkBudget (blinkbudget.app) - fastest, free, private
+- **Tracking**: BlinkBudget (blinkbudget.netlify.app) - fastest, free, private
 - **Analysis**: Export data to spreadsheet monthly
 - **Goals**: Simple weekly targets, not restrictive monthly budgets
 
@@ -192,7 +194,7 @@ If you're not paying for the product, you ARE the product. Most free budgeting a
 
 **Privacy-First Alternatives**:
 
-1. **BlinkBudget** (blinkbudget.app)
+1. **BlinkBudget** (blinkbudget.netlify.app)
    - Local-first storage (data stays on your device)
    - Optional cloud sync (you control it)
    - No data mining or selling
