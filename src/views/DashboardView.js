@@ -41,10 +41,6 @@ export const DashboardView = (params = {}) => {
   content.id = 'dashboard-content';
   container.appendChild(content);
 
-  // Guard against a stale/persisted account filter before the first render so
-  // the shown account name and the shown amount stay in sync.
-  filterState.normalizeStaleAccount(AccountService.getAccounts());
-
   let currentVisibleTransactions = [];
 
   const selection = createBulkSelectionController({
@@ -84,8 +80,8 @@ export const DashboardView = (params = {}) => {
       currentAccounts,
       snapshot
     );
-    selection.pruneSelection(data.visibleTransactionIds);
     currentVisibleTransactions = data.transactions;
+    selection.pruneSelection(data.visibleTransactionIds);
 
     content.appendChild(
       buildStatsSection({
@@ -136,8 +132,9 @@ export const DashboardView = (params = {}) => {
         renderDashboard();
       },
       onReturnToReports: () => {
-        filterState.saveReportsReturnContext();
-        Router.navigate('reports');
+        if (filterState.saveReportsReturnContext()) {
+          Router.navigate('reports');
+        }
       },
     });
     if (banner) content.appendChild(banner);

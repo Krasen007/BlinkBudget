@@ -200,7 +200,6 @@ export const computeDashboardData = (
   return {
     transactions,
     visibleTransactionIds: new Set(transactions.map(t => t.id)),
-    validTransactionsForStats,
     hasActiveFilters,
     totalAvailableBalance,
     filteredAvailableBalance,

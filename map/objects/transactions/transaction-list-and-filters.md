@@ -3,8 +3,8 @@ type: object
 cluster: transactions
 universe: live
 status: verified
-verified_on: 2026-12-06
-verified_ref: master@2ae5e57
+verified_on: 2026-12-30
+verified_ref: master@2c9c1e9
 entity: src/views/DashboardView.js
 ---
 
@@ -18,10 +18,16 @@ Dashboard is the main review surface; it composes many transaction behaviors (fi
 
 ## Shape
 
-- Large view module (1608 lines) coordinating list rendering, filters, selection/bulk edit, and summary stats.
+- Slim view orchestrator (~273 lines) composing six modules under `src/views/dashboard/`:
+  - `dashboard-filters.js`: filter state, `sessionStorage` sync, Reports drill-in hydration, account `<select>` options, status message & return context.
+  - `dashboard-calculations.js`: pure filtering, sorting, balance/spent aggregation.
+  - `dashboard-selection.js`: multi-select state, in-place UI updates, bulk toolbar, edit/delete actions.
+  - `dashboard-sections.js`: header/title, stats cards, quick presets, add button, Reports filter banner, category history strip.
+  - `dashboard-anomalies.js`: dismissed anomaly persistence and highlight lookup.
+  - `dashboard-preloads.js`: background reports/planning preloads and auth-switch cache invalidation.
 - Integrates with TransactionService/analytics/utilities and reports-driven filter state.
 
-Citations: `src/views/DashboardView.js:1`, `src/components/TransactionList.js:1`, `src/components/TransactionListItem.js:1`
+Citations: `src/views/DashboardView.js:1`, `src/views/dashboard/dashboard-filters.js:1`, `src/views/dashboard/dashboard-calculations.js:1`, `src/views/dashboard/dashboard-selection.js:1`, `src/components/TransactionList.js:1`, `src/components/TransactionListItem.js:1`
 
 ## Connected to
 
@@ -44,4 +50,5 @@ Citations: `src/views/DashboardView.js:1`, `src/components/TransactionList.js:1`
 ## See
 
 - Source: `src/views/DashboardView.js`
+- Source: `src/views/dashboard/`
 - Source: `src/components/TransactionList.js`

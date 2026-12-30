@@ -16,10 +16,10 @@ const sumSelected = (transactions, selectedIds) =>
       return sum; // transfers don't contribute to the net
     }, 0);
 
-const formatSelectedSum = sum =>
-  sum === 0
-    ? ''
-    : `${sum > 0 ? '+' : '-'}${CURRENCY_SYMBOL}${Math.abs(sum).toFixed(2)}`;
+const formatSelectedSum = sum => {
+  const sign = sum > 0 ? '+' : sum < 0 ? '-' : '';
+  return `${sign}${CURRENCY_SYMBOL}${Math.abs(sum).toFixed(2)}`;
+};
 
 export const createBulkSelectionController = ({
   content,
@@ -80,16 +80,15 @@ export const createBulkSelectionController = ({
   };
 
   // Drop selections no longer visible (e.g. after a filter change).
+  // Called during full re-renders right before the list and toolbar rebuild,
+  // so no in-place DOM update is needed here.
   const pruneSelection = visibleIds => {
     if (!isSelectionMode) return;
-    let pruned = false;
     selectedTransactionIds.forEach(id => {
       if (!visibleIds.has(id)) {
         selectedTransactionIds.delete(id);
-        pruned = true;
       }
     });
-    if (pruned) updateSelectionUI();
   };
 
   const handleBulkEdit = () => {

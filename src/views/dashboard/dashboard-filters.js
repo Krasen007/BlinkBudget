@@ -187,18 +187,6 @@ export const createDashboardFilterState = () => {
       dashboardFilter,
     }),
 
-    hasActiveFilters() {
-      return (
-        account !== 'all' ||
-        date !== null ||
-        category !== null ||
-        tag !== null ||
-        month !== null ||
-        dateRange !== null ||
-        type !== null
-      );
-    },
-
     isAccountTypeActive() {
       return isAccountTypeFilter(account);
     },
@@ -420,7 +408,7 @@ export const createDashboardFilterState = () => {
         const startDate = calMonth
           ? new Date(calMonth.year, calMonth.month, 1)
           : null;
-        if (!startDate) return;
+        if (!startDate) return false;
         const endDate = new Date(
           calMonth.year,
           calMonth.month + 1,
@@ -453,6 +441,7 @@ export const createDashboardFilterState = () => {
       if (category && category !== 'all') {
         NavigationState.saveReportsCategoryFilter(category);
       }
+      return true;
     },
   };
 };
