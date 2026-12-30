@@ -196,6 +196,7 @@ describe('ReportsView skeleton loading', () => {
 
     Object.defineProperty(window, 'requestIdleCallback', {
       writable: true,
+      configurable: true,
       value: vi.fn(callback => callback()),
     });
   });

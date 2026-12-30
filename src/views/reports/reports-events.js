@@ -77,7 +77,18 @@ export const createReportEventHandlers = ctx => {
     }
   };
 
+  const isEditableTarget = target => {
+    if (!(target instanceof HTMLElement)) return false;
+    return (
+      target.isContentEditable ||
+      ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
+    );
+  };
+
   const handleKeyboardShortcuts = e => {
+    // Don't hijack keys while the user is typing in a field.
+    if (isEditableTarget(e.target)) return;
+
     if (e.key === 'Escape' || (e.ctrlKey && e.key === 'b')) {
       e.preventDefault();
       Router.navigate('dashboard');

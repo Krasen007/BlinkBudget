@@ -332,24 +332,6 @@ export const createDashboardFilterState = () => {
       }
     },
 
-    clearListFilters() {
-      account = 'all';
-      date = null;
-      category = null;
-      tag = null;
-      month = null;
-      dateRange = null;
-      type = null;
-      dashboardFilter = null;
-      sessionStorage.removeItem(STORAGE_KEYS.DASHBOARD_FILTER);
-      sessionStorage.removeItem(STORAGE_KEYS.DASHBOARD_DATE_FILTER);
-      sessionStorage.removeItem(STORAGE_KEYS.DASHBOARD_CATEGORY_FILTER);
-      sessionStorage.removeItem(STORAGE_KEYS.DASHBOARD_TAG_FILTER);
-      sessionStorage.removeItem(STORAGE_KEYS.DASHBOARD_MONTH_FILTER);
-      sessionStorage.removeItem(STORAGE_KEYS.DASHBOARD_DATE_RANGE_FILTER);
-      NavigationState.clearDashboardTypeFilter();
-    },
-
     getFilterStatusMessage() {
       const monthDate = month
         ? (() => {

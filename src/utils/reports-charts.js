@@ -4,7 +4,7 @@
  * Chart creation and rendering functions for reports view.
  */
 
-import { COLORS, CATEGORY_COLORS } from './constants.js';
+import { BREAKPOINTS, COLORS, CATEGORY_COLORS } from './constants.js';
 import { getChartColors } from '../core/chart-config.js';
 import { formatCurrency } from './financial-planning-helpers.js';
 import { Router } from '../core/router.js';
@@ -116,7 +116,8 @@ function createCategoryTooltipConfig(detailsContainer) {
         if (typeof detailsContainer._updateDefaultText === 'function') {
           detailsContainer._updateDefaultText();
         } else {
-          const actionText = window.innerWidth < 768 ? 'Tap' : 'Hover';
+          const actionText =
+            window.innerWidth < BREAKPOINTS.MOBILE ? 'Tap' : 'Hover';
           setCategoryDetailsMessage(
             detailsContainer,
             `${actionText} on a category slice to see details`
@@ -353,7 +354,8 @@ export async function createCategoryBreakdownChart(
     'chart-mobile-details chart-mobile-details--compact';
 
   // Add default instruction text
-  const initialAction = window.innerWidth < 768 ? 'Tap' : 'Hover';
+  const initialAction =
+    window.innerWidth < BREAKPOINTS.MOBILE ? 'Tap' : 'Hover';
   setCategoryDetailsMessage(
     detailsContainer,
     `${initialAction} on a category slice to see details`
@@ -381,7 +383,7 @@ export async function createCategoryBreakdownChart(
       cutout: '60%',
       responsive: true,
       maintainAspectRatio: true,
-      aspectRatio: window.innerWidth < 768 ? 1.5 : 2, // Wider aspect ratio for better legend placement
+      aspectRatio: window.innerWidth < BREAKPOINTS.MOBILE ? 1.5 : 2, // Wider aspect ratio for better legend placement
       layout: {
         padding: 10,
       },
@@ -497,7 +499,8 @@ export async function createCategoryBreakdownChart(
         );
         detailsContainer.replaceChildren(message);
       } else {
-        const actionText = window.innerWidth < 768 ? 'Tap' : 'Hover';
+        const actionText =
+          window.innerWidth < BREAKPOINTS.MOBILE ? 'Tap' : 'Hover';
         setCategoryDetailsMessage(
           detailsContainer,
           `${actionText} on a category slice to see details`
@@ -675,10 +678,13 @@ export async function createIncomeExpenseChart(chartRenderer, currentData) {
       ? `rgba(${COLORS.SUCCESS_RGB}, 0.6)`
       : `rgba(${COLORS.ERROR_RGB}, 0.6)`;
 
+  // Canvas needs concrete colors: resolve the token, else fall back to the
+  // JS token mirror (never a raw literal).
   const incomeBorder =
-    resolveCssVarColor('--color-success', 1) || 'hsl(150, 100%, 35%)';
+    resolveCssVarColor('--color-success', 1) ||
+    `rgba(${COLORS.SUCCESS_RGB}, 1)`;
   const expensesBorder =
-    resolveCssVarColor('--color-error', 1) || 'hsl(0, 85%, 60%)';
+    resolveCssVarColor('--color-error', 1) || `rgba(${COLORS.ERROR_RGB}, 1)`;
   const netBorder =
     incomeExpenseData.netBalance >= 0 ? incomeBorder : expensesBorder;
 

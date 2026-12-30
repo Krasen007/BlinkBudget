@@ -16,19 +16,6 @@ const MONTH_NAMES = [
   'December',
 ];
 
-// Net sum of the selected transactions: expenses subtract, refunds and income
-// add, transfers contribute nothing.
-export const calculateSelectedNetAmount = (transactions, selectedIds) => {
-  const selectedTxs = transactions.filter(t => selectedIds.has(t.id));
-  return selectedTxs.reduce((sum, t) => {
-    const amount = Number(t.amount) || 0;
-    if (t.type === 'expense') return sum - amount;
-    if (t.type === 'refund') return sum + amount;
-    if (t.type === 'income') return sum + amount;
-    return sum;
-  }, 0);
-};
-
 // Pure: filters, sorts, and aggregates transactions for the dashboard. The
 // caller owns all state (selection pruning, DOM). `filters` is a plain snapshot
 // { account, date, category, tag, month, dateRange, type }.

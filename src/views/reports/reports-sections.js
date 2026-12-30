@@ -17,20 +17,13 @@ import { formatTimePeriod } from '../../utils/reports-utils.js';
 import { EMPTY_STATE_SCENARIOS } from '../../utils/enhanced-empty-states.js';
 import { scrollToSavedCategory } from './reports-navigation.js';
 
+// Heights live in reports.css on the `skeleton-<key>` classes.
 const SKELETON_SECTIONS = [
-  { key: 'budgetSummary', className: 'budget-summary', height: '120px' },
-  {
-    key: 'categoryBreakdown',
-    className: 'category-breakdown',
-    height: '300px',
-  },
-  { key: 'categorySelector', className: 'category-selector', height: '400px' },
-  {
-    key: 'financialInsights',
-    className: 'financial-insights',
-    height: '150px',
-  },
-  { key: 'incomeExpense', className: 'income-expense', height: '250px' },
+  { key: 'budgetSummary', className: 'budget-summary' },
+  { key: 'categoryBreakdown', className: 'category-breakdown' },
+  { key: 'categorySelector', className: 'category-selector' },
+  { key: 'financialInsights', className: 'financial-insights' },
+  { key: 'incomeExpense', className: 'income-expense' },
 ];
 
 /**
@@ -42,10 +35,9 @@ export const createSkeletonStates = () => {
     SKELETON_SECTIONS.map(section => [section.key, null])
   );
 
-  const createSkeleton = (className, height) => {
+  const createSkeleton = className => {
     const skeleton = document.createElement('div');
     skeleton.className = `skeleton-loader skeleton-${className}`;
-    skeleton.style.height = height;
     return skeleton;
   };
 
@@ -64,9 +56,9 @@ export const createSkeletonStates = () => {
   };
 
   const show = chartContainer => {
-    SKELETON_SECTIONS.forEach(({ key, className, height }) => {
+    SKELETON_SECTIONS.forEach(({ key, className }) => {
       clear(key);
-      const skeleton = createSkeleton(className, height);
+      const skeleton = createSkeleton(className);
       states[key] = skeleton;
       chartContainer.appendChild(skeleton);
     });
@@ -89,7 +81,6 @@ const createChartContainer = () => {
   const chartContainer = document.createElement('section');
   chartContainer.setAttribute('role', 'region');
   chartContainer.setAttribute('aria-labelledby', 'chart-section-title');
-  chartContainer.style.width = '100%';
 
   const sectionTitle = document.createElement('h2');
   sectionTitle.id = 'chart-section-title';

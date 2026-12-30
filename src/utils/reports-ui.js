@@ -13,14 +13,6 @@ import { Router } from '../core/router.js';
 import { dom } from './dom-factory.js';
 import { escapeHtml } from './security-utils.js';
 
-// Translucent semantic tints (rgba() literals replaced per design-token rule;
-// color-mix() over the base token keeps dev and prod identical).
-// Still consumed by ReportsView's fallback-warning inline styles.
-export const WARNING_TINT =
-  'color-mix(in srgb, var(--color-warning) 10%, transparent)';
-export const WARNING_BORDER =
-  'color-mix(in srgb, var(--color-warning) 30%, transparent)';
-
 /**
  * Create loading state component with progress indicator
  */

@@ -146,8 +146,24 @@ export const ReportsView = (params = {}) => {
     typeof text === 'string' &&
     (text.includes('ReportsView') || text.includes('/views/reports/'));
 
+  // Production builds bundle all first-party code into hashed chunks, so
+  // '/views/reports/' never appears in stack sources and marker matching
+  // alone is dead code there. While this view is mounted it is the active
+  // view, so unhandled errors are attributed to it — except errors whose
+  // source is clearly foreign (browser extensions, third-party scripts).
+  const isForeignErrorSource = text => {
+    if (typeof text !== 'string' || text === '') return false;
+    if (/^(chrome|moz|safari-web)-extension:/.test(text)) return true;
+    return text.startsWith('http') && !text.startsWith(window.location.origin);
+  };
+
+  const isReportsContext = sourceText => {
+    if (isReportsErrorSource(sourceText)) return true;
+    return container.isConnected && !isForeignErrorSource(sourceText);
+  };
+
   window.onerror = (message, source, lineno, colno, error) => {
-    if (isReportsErrorSource(source)) {
+    if (isReportsContext(source)) {
       handleGlobalError(error || new Error(message), 'JavaScript execution');
       return true;
     }
@@ -157,7 +173,11 @@ export const ReportsView = (params = {}) => {
   };
 
   window.onunhandledrejection = event => {
-    if (isReportsErrorSource(event.reason?.stack)) {
+    const reasonStack =
+      typeof event.reason?.stack === 'string' ? event.reason.stack : '';
+    // A rejection with no stack can't be source-matched; while mounted it is
+    // still safer to surface it than to drop it silently in production.
+    if (isReportsContext(reasonStack)) {
       handleGlobalError(event.reason, 'Promise rejection');
       event.preventDefault();
     } else if (originalOnUnhandledRejection) {

@@ -202,7 +202,7 @@ export const DashboardView = (params = {}) => {
         renderDashboard();
       },
       onFilterClear: () => {
-        filterState.clearListFilters();
+        filterState.clearAll();
         refreshAccountOptions();
         renderDashboard();
       },

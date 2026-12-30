@@ -140,9 +140,6 @@ vi.mock('../../src/utils/reports-ui.js', () => ({
   showBrowserWarning: () => {},
   showPerformanceWarning: () => {},
   showChartRenderingWarning: () => {},
-  // Real values, so the banner's styling is asserted against real tokens.
-  WARNING_TINT: 'color-mix(in srgb, var(--color-warning) 10%, transparent)',
-  WARNING_BORDER: 'color-mix(in srgb, var(--color-warning) 30%, transparent)',
 }));
 
 vi.mock('../../src/utils/reports-charts.js', () => ({

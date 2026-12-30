@@ -645,6 +645,30 @@
   margin-bottom: var(--spacing-xs);
 }
 
+.skeleton-budget-summary {
+  height: 120px;
+}
+
+.skeleton-category-breakdown {
+  height: 300px;
+}
+
+.skeleton-category-selector {
+  height: 400px;
+}
+
+.skeleton-financial-insights {
+  height: 150px;
+}
+
+.skeleton-income-expense {
+  height: 250px;
+}
+
+.reports-chart-container {
+  width: 100%;
+}
+
 /* =============================================
    Reports UI states — src/utils/reports-ui.js
    Loading / error / unsupported-browser / warning
