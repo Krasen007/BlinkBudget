@@ -1,6 +1,7 @@
 import { AuthService } from '../../src/core/auth-service.js';
 import { Router } from '../../src/core/router.js';
 import { routeGuard } from '../../src/router/guard.js';
+import { showGuestUpsellDialog } from '../../src/utils/guest-upsell.js';
 
 vi.mock('../../src/core/auth-service.js', () => ({
   AuthService: {
@@ -16,6 +17,10 @@ vi.mock('../../src/core/router.js', () => ({
 
 vi.mock('../../config/app.config.js', () => ({
   config: { localMode: false },
+}));
+
+vi.mock('../../src/utils/guest-upsell.js', () => ({
+  showGuestUpsellDialog: vi.fn(),
 }));
 
 describe('routeGuard guest access', () => {
@@ -34,10 +39,17 @@ describe('routeGuard guest access', () => {
     expect(Router.navigate).not.toHaveBeenCalled();
   });
 
-  test('keeps other protected routes behind authentication', () => {
+  test('shows the upsell dialog for guests on other protected routes', () => {
     AuthService.isGuestSession.mockReturnValue(true);
 
     expect(routeGuard('reports')).toBe(false);
+    expect(showGuestUpsellDialog).toHaveBeenCalledTimes(1);
+    expect(Router.navigate).not.toHaveBeenCalled();
+  });
+
+  test('redirects signed-out visitors to landing on protected routes', () => {
+    expect(routeGuard('reports')).toBe(false);
+    expect(showGuestUpsellDialog).not.toHaveBeenCalled();
     expect(Router.navigate).toHaveBeenCalledWith('landing');
   });
 

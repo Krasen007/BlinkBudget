@@ -136,7 +136,7 @@ export const LoginView = () => {
   container.className = 'view-login view-container';
 
   const title = document.createElement('h1');
-  title.textContent = 'BlinkBudget Sync';
+  title.textContent = 'BlinkBudget Login';
   title.className = 'login-title';
 
   const form = document.createElement('form');
@@ -403,7 +403,7 @@ export const LoginView = () => {
 
   toggleBtn.addEventListener('click', () => {
     isSignup = !isSignup;
-    title.textContent = isSignup ? 'Create Account' : 'BlinkBudget Sync';
+    title.textContent = isSignup ? 'Create Account' : 'BlinkBudget Login';
     submitBtn.textContent = isSignup ? 'Sign Up' : 'Login';
     toggleBtn.textContent = isSignup
       ? 'Already have an account? Login'

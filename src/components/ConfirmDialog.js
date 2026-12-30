@@ -9,6 +9,7 @@ export const ConfirmDialog = ({
   onConfirm,
   onCancel,
   confirmText = 'Delete',
+  cancelText = 'Cancel',
   title = 'Confirm Action',
   variant = 'danger',
   showSecondary = false,
@@ -21,7 +22,7 @@ export const ConfirmDialog = ({
       title,
       message,
       confirmText,
-      cancelText: 'Cancel',
+      cancelText,
       onConfirm,
       onCancel,
       variant,
@@ -50,7 +51,7 @@ export const ConfirmDialog = ({
   btnGroup.className = 'confirm-dialog-actions';
 
   const cancelBtn = ButtonComponent({
-    text: 'Cancel',
+    text: cancelText,
     variant: 'secondary',
     onClick: () => {
       document.body.removeChild(overlay);

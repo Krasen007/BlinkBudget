@@ -6,6 +6,12 @@
 import { AuthService } from '../core/auth-service.js';
 import { Router } from '../core/router.js';
 import { config } from '../../config/app.config.js';
+import { showGuestUpsellDialog } from '../utils/guest-upsell.js';
+
+// Last route a session was allowed to render. Used to restore the view
+// when a guest dismisses the upsell dialog instead of being left on a
+// URL whose view never rendered.
+let lastAllowedRoute = 'dashboard';
 
 export const routeGuard = route => {
   // Local mode: allow all routes without auth
@@ -17,6 +23,7 @@ export const routeGuard = route => {
     AuthService.isGuestSession() &&
     ['dashboard', 'add-expense'].includes(route)
   ) {
+    lastAllowedRoute = route;
     return true;
   }
 
@@ -26,6 +33,7 @@ export const routeGuard = route => {
       Router.navigate('dashboard');
       return false;
     }
+    lastAllowedRoute = route;
     return true;
   }
 
@@ -35,6 +43,7 @@ export const routeGuard = route => {
       Router.navigate('dashboard');
       return false;
     }
+    lastAllowedRoute = route;
     return true;
   }
 
@@ -50,10 +59,15 @@ export const routeGuard = route => {
   ];
   if (protectedRoutes.includes(route)) {
     if (!AuthService.isAuthenticated() && !AuthService.hasAuthHint()) {
+      if (AuthService.isGuestSession()) {
+        showGuestUpsellDialog(lastAllowedRoute);
+        return false;
+      }
       Router.navigate('landing');
       return false;
     }
   }
 
+  lastAllowedRoute = route;
   return true;
 };
